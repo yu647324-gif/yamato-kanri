@@ -245,6 +245,18 @@ button { font-family: inherit; cursor: pointer; }
 .picker-item .pi-name { font-size: 13px; font-weight: 700; color: var(--text); }
 .picker-item .pi-sub { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 2px; word-break: break-all; }
 .picker-empty { padding: 14px; font-size: 12px; color: var(--text3); text-align: center; }
+.tax-list { display: flex; flex-direction: column; gap: 10px; }
+.tax-row { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface2); }
+.tax-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; }
+.tax-amts { font-size: 13px; line-height: 1.5; }
+.tax-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 40px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+.tax-line input { width: 18px; height: 18px; accent-color: var(--orange); flex: none; }
+.tax-l { color: var(--text2); }
+.tax-arrow { color: var(--text3); font-size: 12px; }
+.tax-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.tax-btns .btn-action { min-height: 44px; }
+.tax-hint { font-size: 11px; color: var(--text3); margin-top: 4px; line-height: 1.5; }
+.tax-tag { font-size: 0.62em; font-weight: 500; color: var(--text3); margin-left: 3px; letter-spacing: 0; font-family: 'Noto Sans JP', sans-serif; vertical-align: 0.12em; white-space: nowrap; }
 .prod-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .form-group .prod-pick .pp-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; text-transform: none; letter-spacing: 0; margin: 0; line-height: 1.3; }
 .form-group .prod-pick .pp-opt input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; border: none; box-shadow: none; background: none; accent-color: var(--accent); flex: none; cursor: pointer; }
@@ -1000,7 +1012,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v30</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v31</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="chatter"><span class="nav-ic">💬</span> <span class="nav-lb">チャッター</span> <span class="badge" id="chatterBadge" style="display:none;">0</span></button>
@@ -1707,6 +1719,11 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div style="padding: 16px 18px;" id="accessPanel"></div>
       </div>
 
+      <div class="panel" id="taxPanel" style="display:none;">
+        <div class="panel-head"><div class="panel-title"><span class="mono">// TAX</span>金額の税込チェック</div></div>
+        <div style="padding: 16px 18px;" id="taxBody"></div>
+      </div>
+
       <div class="panel">
         <div class="panel-head"><div class="panel-title"><span class="mono">// HISTORY</span>変更履歴（全体）</div></div>
         <div style="padding: 16px 18px;">
@@ -1969,8 +1986,9 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
 
         <div class="form-group collapse" id="grp-init-amount">
-          <label for="f-init-amount">初期費用(円)</label>
-          <input type="number" id="f-init-amount" min="0" step="1" placeholder="0" inputmode="numeric" />
+          <label for="f-init-amount">初期費用（円・<strong style="color:var(--accent);">税込</strong>）</label>
+          <input type="number" id="f-init-amount" min="0" step="1" aria-describedby="f-init-amount-hint" placeholder="0" inputmode="numeric" />
+          <div class="tax-hint" id="f-init-amount-hint" data-for="f-init-amount">税込で入力（税抜30万なら330,000）</div>
         </div>
         <div class="form-group collapse" id="grp-init-due">
           <label for="f-init-due">初期費用 入金期限</label>
@@ -1982,8 +2000,9 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
 
         <div class="form-group collapse" id="grp-monthly-amount">
-          <label for="f-monthly-amount">月費(円)</label>
-          <input type="number" id="f-monthly-amount" min="0" step="1" placeholder="0" inputmode="numeric" />
+          <label for="f-monthly-amount">月費（円・<strong style="color:var(--accent);">税込</strong>）</label>
+          <input type="number" id="f-monthly-amount" min="0" step="1" aria-describedby="f-monthly-amount-hint" placeholder="0" inputmode="numeric" />
+          <div class="tax-hint" id="f-monthly-amount-hint" data-for="f-monthly-amount">税込で入力（税抜30万なら330,000）</div>
         </div>
         <div class="form-group collapse" id="grp-monthly-day">
           <label for="f-monthly-day">毎月の請求日(1-28)</label>
@@ -2512,12 +2531,14 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
 
         <div class="form-group collapse" id="grp-d-init">
-          <label for="d-init">初期費用(円・税抜)</label>
-          <input type="number" id="d-init" min="0" step="1" inputmode="numeric" placeholder="0" />
+          <label for="d-init">初期費用（円・<strong style="color:var(--accent);">税込</strong>）</label>
+          <input type="number" id="d-init" min="0" step="1" aria-describedby="d-init-hint" inputmode="numeric" placeholder="0" />
+          <div class="tax-hint" id="d-init-hint" data-for="d-init">税込で入力（税抜30万なら330,000）</div>
         </div>
         <div class="form-group collapse" id="grp-d-monthly">
-          <label for="d-monthly">月費(円・税抜)</label>
-          <input type="number" id="d-monthly" min="0" step="1" inputmode="numeric" placeholder="0" />
+          <label for="d-monthly">月費（円・<strong style="color:var(--accent);">税込</strong>）</label>
+          <input type="number" id="d-monthly" min="0" step="1" aria-describedby="d-monthly-hint" inputmode="numeric" placeholder="0" />
+          <div class="tax-hint" id="d-monthly-hint" data-for="d-monthly">税込で入力（税抜30万なら330,000）</div>
         </div>
 
         <div class="form-group collapse full" id="grp-d-kind">
@@ -2592,7 +2613,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 30;
+const APP_VERSION = 31;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -2779,6 +2800,9 @@ const state = {
 
 // ============== UTILS ==============
 const fmt = n => (Number(n) || 0).toLocaleString('ja-JP');
+// 金額はすべて税込。画面では「¥330,000 税込」、文章（チャッター・履歴・確認）では「¥330,000（税込）」と必ず書く
+const yenH = n => `¥${fmt(n)}<span class="tax-tag">税込</span>`;
+const yenT = n => `¥${fmt(n)}（税込）`;
 const todayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -3025,6 +3049,7 @@ function promoteAddOrder(upd) {
   });
   upd.phase = o.m3_paid_date ? 'm3_paid' : o.m2_paid_date ? 'm2_paid' : o.m1_paid_date ? 'm1_paid' : o.init_paid_date ? 'init_paid' : 'order';
   upd.addOrders = list.filter(x => x.dealId !== o.dealId);
+  upd.taxIn = !!o.taxIn;   // 繰り上がった受注の「税込で入れた印」も一緒に移す
   return true;
 }
 
@@ -3168,7 +3193,7 @@ function buildOrdersListHTML(rec) {
       <div class="order-top"><span class="order-tag ${r.tag === '1件目' ? 'first' : r.tag === '追加' ? 'add' : ''}">${esc(r.tag)}</span>
         ${r.dealId ? `<a class="ext" href="${routeHash({ type: 'deal', id: r.dealId })}">${esc(r.name)}</a>` : `<strong>${esc(r.name)}</strong>`}
         <span class="order-st">${esc(r.st)}</span></div>
-      <div class="order-sub">${r.date ? esc(fmtDate(r.date)) + '受注 ・ ' : ''}初期¥${fmt(r.init)} ・ 月¥${fmt(r.monthly)}${r.sum ? ` ・ 入金済 ¥${fmt(r.sum.paidAmt)}（${r.sum.paidN}回）${r.sum.unpaidN ? ` ・ 未入金${r.sum.unpaidN}件` : ''}${r.sum.overdueN ? ` <span style="color:var(--red);">期限切れ${r.sum.overdueN}件</span>` : ''}` : ''}</div>
+      <div class="order-sub">${r.date ? esc(fmtDate(r.date)) + '受注 ・ ' : ''}初期${yenH(r.init)} ・ 月${yenH(r.monthly)}${r.sum ? ` ・ 入金済 ${yenH(r.sum.paidAmt)}（${r.sum.paidN}回）${r.sum.unpaidN ? ` ・ 未入金${r.sum.unpaidN}件` : ''}${r.sum.overdueN ? ` <span style="color:var(--red);">期限切れ${r.sum.overdueN}件</span>` : ''}` : ''}</div>
     </div>`).join('')}</div>
   </div>`;
 }
@@ -3761,11 +3786,11 @@ const AUDIT_LABELS = {
   name: '屋号', rep_name: '代表者', tel: '電話', mobile: '携帯', email: 'メール', url: 'URL', url2: 'URL2', url3: 'URL3', pref: '都道府県',
   industry: '業種', place: '住所・場所', map: '地図', phase: 'フェーズ', kind: '種別', leadStatus: 'リードの状況', apo_owner: 'アポ取得者', sales_owner: '営業者',
   meetingDate: '商談日時', meetingEnd: '商談終了', meet_tool: '商談方法', zoom: 'Zoom', product: '商材', planType: 'プラン', service: 'サービス', tags: 'タグ',
-  init_amount: '初期費用', monthly_amount: '月額', orderDate: '受注日', contract_start: '契約開始日', cancelled_date: '解約日', cancel_reason: '解約理由',
+  init_amount: '初期費用(税込)', monthly_amount: '月額(税込)', orderDate: '受注日', contract_start: '契約開始日', cancelled_date: '解約日', cancel_reason: '解約理由',
   init_due: '初期費用の期限', init_paid_date: '初期費用の入金日', m1_due: '1ヶ月目の期限', m2_due: '2ヶ月目の期限', m3_due: '3ヶ月目の期限',
   m1_paid_date: '1ヶ月目の入金日', m2_paid_date: '2ヶ月目の入金日', m3_paid_date: '3ヶ月目の入金日', m3_confirmed: '継続確認',
   followupDate: '次回フォロー日', followupTime: '次回フォロー時刻', memo: 'メモ', apo_memo: 'アポメモ', addOrders: '追加受注', works: '制作物', contracts: '契約書',
-  dealName: '商談名', dealPhase: 'フェーズ', customerId: '取引先', customerName: '取引先名', amount_init: '初期費用', amount_monthly: '月額',
+  dealName: '商談名', dealPhase: 'フェーズ', customerId: '取引先', customerName: '取引先名', amount_init: '初期費用(税込)', amount_monthly: '月額(税込)',
   closeDate: '受注日・失注日', lostReason: '失注理由', apoOwner: 'アポ取得者', salesOwner: '営業者', firstMeetingDate: '初回商談日',
   meet_place: '商談場所', zoom_send: '会議URLの送り方', mapUrl: '地図URL', cancel_date: '解約日', cancel_detail: '解約の詳細',
   mail_sent: 'メール送付', mail_sent_at: 'メール送付日時', lost_reason: '失注理由', lost_date: '失注日', lost_detail: '失注の詳細',
@@ -4128,7 +4153,7 @@ function getActionItems() {
       else if (diff === 0) urgency = 'today';
       if (diff <= 7) {
         items.push({ id: r.id + '_' + p.key, type: 'payment', record: r, date: p.due, urgency, sortKey: dd.getTime(),
-          title: `💰 ${r.name} ${p.kind}入金期限`, sub: `¥${fmt(p.amount)} · ${fmtDate(p.due)} (${relativeDate(p.due)})` });
+          title: `💰 ${r.name} ${p.kind}入金期限`, sub: `${yenT(p.amount)} · ${fmtDate(p.due)} (${relativeDate(p.due)})` });
       }
     });
     // 3ヶ月目入金済の継続意思確認
@@ -4209,7 +4234,7 @@ function renderDashboard() {
   const monthOrders = state.records.flatMap(r => ordersOf(r)).filter(o => o.orderDate.startsWith(month));
   document.getElementById('statMonthOrders').innerHTML = monthOrders.length + '<span class="unit">件</span>';
   const monthRev = monthOrders.reduce((s, o) => s + o.init + o.monthly * 3, 0);
-  document.getElementById('statMonthRevenue').textContent = `¥${fmt(monthRev)}`;
+  document.getElementById('statMonthRevenue').innerHTML = `${yenH(monthRev)}`;
 
   // === 未入金(選択月に期限が来るもの) + 期限超過(全期間) ===
   const todayDate = new Date(today); todayDate.setHours(0,0,0,0);
@@ -4219,14 +4244,14 @@ function renderDashboard() {
     if (p.due && p.due.startsWith(month)) { unpaidTotal += p.amount; unpaidCount++; }
     if (p.due && new Date(p.due) < todayDate) { overdueCount++; overdueAmount += p.amount; }
   }));
-  document.getElementById('statUnpaid').textContent = `¥${fmt(unpaidTotal)}`;
+  document.getElementById('statUnpaid').innerHTML = `${yenH(unpaidTotal)}`;
   document.getElementById('statUnpaidCount').textContent = `${unpaidCount}件`;
   document.getElementById('statOverdue').textContent = overdueCount;
-  document.getElementById('statOverdueAmount').textContent = `¥${fmt(overdueAmount)}`;
+  document.getElementById('statOverdueAmount').innerHTML = `${yenH(overdueAmount)}`;
 
   const activeCount = state.records.filter(r => isActivePhase(r.phase)).length;
   document.getElementById('statActive').innerHTML = activeCount + '<span class="unit">件</span>';
-  document.getElementById('statMrr').textContent = `MRR ¥${fmt(getMonthlyMRR())}`;
+  document.getElementById('statMrr').innerHTML = `MRR ${yenH(getMonthlyMRR())}`;
 
   const actions = getActionItems();
   renderDashTeam();
@@ -5964,7 +5989,7 @@ function updateDealKindField() {
   grp.classList.toggle('show', show);
   const sel = document.getElementById('d-replace');
   const prevVal = sel.value;
-  sel.innerHTML = others.slice().reverse().map(d => `<option value="${esc(d.id)}">${d.closeDate ? esc(fmtDate(d.closeDate)) : '日付なし'} 初期¥${fmt(d.amount_init)} 月¥${fmt(d.amount_monthly)}／${esc(d.dealName || '')}</option>`).join('');
+  sel.innerHTML = others.slice().reverse().map(d => `<option value="${esc(d.id)}">${d.closeDate ? esc(fmtDate(d.closeDate)) : '日付なし'} 初期${yenT(d.amount_init)} 月${yenT(d.amount_monthly)}／${esc(d.dealName || '')}</option>`).join('');
   if (prevVal && others.some(d => d.id === prevVal)) sel.value = prevVal;
   const kind = (document.querySelector('input[name="d-kind"]:checked') || {}).value;
   sel.style.display = show && kind === 'replace' && others.length ? '' : 'none';
@@ -6104,8 +6129,17 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       }
     }
   }
-  const init = Number(document.getElementById('d-init').value) || 0;
-  const monthly = Number(document.getElementById('d-monthly').value) || 0;
+  let init = Number(document.getElementById('d-init').value) || 0;
+  let monthly = Number(document.getElementById('d-monthly').value) || 0;
+  // 開いた時から金額を触っていなければ、今の保存値を使う（開いている間に他の人が直した金額・税込に直した金額を戻さない）
+  {
+    const nowDeal = state.editingDealId ? state.deals.find(x => x.id === state.editingDealId) : null;
+    const b = state.dealEditBase;
+    if (nowDeal && b) {
+      if (init === (Number(b.amount_init) || 0)) init = Number(nowDeal.amount_init) || 0;
+      if (monthly === (Number(b.amount_monthly) || 0)) monthly = Number(nowDeal.amount_monthly) || 0;
+    }
+  }
   const closeDate = document.getElementById('d-close').value || ((isWin || isLost || isNagare) ? todayStr() : '');
 
   // 受注済みの商談を別の取引先に付け替える場合: 元の取引先の受注・入金の記録をどうするか先に確認
@@ -6141,6 +6175,10 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       salesOwner: sales,
       updatedAt: isoNow()
     };
+    // 税込で入れた金額（この画面は税込で入力）。金額を入れ直した時だけ印を付ける（前の税抜の金額は「税込チェック」で確かめる）
+    // 印を付けるのは「金額が初めて入った」時だけ（前の税抜の金額を一部だけ直した時は付けず、税込チェックで確かめる）
+    const taxNew = isWin && (init > 0 || monthly > 0) && (!prev || !!prev.taxChecked || (!(Number(prev.amount_init) > 0) && !(Number(prev.amount_monthly) > 0)));
+    if (taxNew) deal.taxChecked = { mode: 'input', at: isoNow(), by: getMe() || '' };
     if (prev && state.dealEditBase) deal[BASE] = state.dealEditBase;
     await saveDeal(deal);
 
@@ -6190,9 +6228,9 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           replacedPrimary = true;
           upd.primaryDealId = '';
           ['init_due', 'init_paid_date', 'm1_due', 'm1_paid_date', 'm2_due', 'm2_paid_date', 'm3_due', 'm3_paid_date', 'contract_start'].forEach(k => { upd[k] = ''; });
-          upd.init_amount = 0; upd.monthly_amount = 0;
+          upd.init_amount = 0; upd.monthly_amount = 0; upd.taxIn = false;
         }
-        act.unshift({ at: isoNow(), type: 'system', text: `🔁 契約変更: 「${replaceDeal.dealName}」(初期¥${fmt(replaceDeal.amount_init)}/月¥${fmt(replaceDeal.amount_monthly)}) → 「${dealName}」(初期¥${fmt(init)}/月¥${fmt(monthly)}) (${sales})` });
+        act.unshift({ at: isoNow(), type: 'system', text: `🔁 契約変更: 「${replaceDeal.dealName}」(初期${yenT(replaceDeal.amount_init)}/月${yenT(replaceDeal.amount_monthly)}) → 「${dealName}」(初期${yenT(init)}/月${yenT(monthly)}) (${sales})` });
       }
       // クロスセル判定: この取引先に「他の受注商談」があるか / この商談が既に追加受注か
       const otherWon = state.deals.filter(x => x.customerId === customer.id && x.id !== deal.id && isWonDealPhase(x.dealPhase) && !(replaceDeal && x.id === replaceDeal.id))
@@ -6236,12 +6274,13 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         o.orderDate = closeDate || o.orderDate || startDay;
         o.contract_start = o.contract_start || startDay;
         o.init_amount = init; o.monthly_amount = monthly;
+        if (taxNew && (!existingAdd || existingAdd.taxIn)) o.taxIn = true; else if (!taxNew) delete o.taxIn;
         o.salesOwner = sales;
         if (init && !o.init_due) o.init_due = addDays(o.contract_start, 14);
         if (monthly) [1, 2, 3].forEach(m => { if (!o[`m${m}_due`]) o[`m${m}_due`] = addMonths(o.contract_start, m); });
         upd.addOrders = [...addOrdersOf(upd).filter(x => x.dealId !== deal.id), o];
         syncProduct('add');
-        act.unshift({ at: isoNow(), type: 'system', text: `🎉 追加受注「${o.dealName}」(${sales}) 初期¥${fmt(init)} / 月費¥${fmt(monthly)}` });
+        act.unshift({ at: isoNow(), type: 'system', text: `🎉 追加受注「${o.dealName}」(${sales}) 初期${yenT(init)} / 月費${yenT(monthly)}` });
       } else if (isWin) {
         upd.primaryDealId = deal.id;
         syncProduct(addOrdersOf(upd).length ? 'add' : 'replace');
@@ -6251,6 +6290,10 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         // 受注日は商談の「受注日・失注日」に合わせる（商談側で直したらダッシュボードにも反映）
         upd.orderDate = closeDate || customer.orderDate || startDay;
         upd.lost_reason = ''; upd.lost_date = ''; upd.lost_detail = '';
+        // 1件目の金額が税込で入った印は「取引先にまだ金額が無かった」時だけ
+        // 1件目の金額はこの商談の金額で丸ごと置き換わるので、印も商談に合わせる
+        if (taxNew) upd.taxIn = true;
+        else if (!taxNew && ((Number(customer.init_amount) || 0) !== init || (Number(customer.monthly_amount) || 0) !== monthly)) delete upd.taxIn;
         upd.init_amount = init; upd.monthly_amount = monthly;
         upd.planType = (init && monthly) ? 'full' : init ? 'init_only' : monthly ? 'monthly_only' : 'none';
         // 入金期限の基準日。未設定だと作成日基準になり即「期限超過」になるため必ず入れる
@@ -6264,7 +6307,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         if (replacedPrimary) { upd.orderDate = closeDate || startDay; upd.phase = 'order'; }
         // 新しい受注（まだ入金が1件も無い）・契約変更（入金が無い時だけ起きる）は、受注後の進み具合を「受注」から記録し直す
         if (replacedPrimary || (!upd.prodStage && !hasAnyPayment(customer))) { upd.prodStage = 'order'; upd.prodStageDates = { order: upd.orderDate || startDay }; }
-        act.unshift({ at: isoNow(), type: 'system', text: `🎉 受注 (${sales}) 初期¥${fmt(init)} / 月費¥${fmt(monthly)}` });
+        act.unshift({ at: isoNow(), type: 'system', text: `🎉 受注 (${sales}) 初期${yenT(init)} / 月費${yenT(monthly)}` });
       } else if (isLost && (otherWon.length || (PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && !prevCounted))) {
         // 既存のお客さん（他に受注あり）への追加提案が失注 → 取引先は失注にしない
         dropAddOrder();
@@ -6323,8 +6366,8 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
 【商談名】${dealName}
 【フェーズ】${dealPhaseInfo(phase).label}
 【商材】${deal.product || '—'}${isWin ? `
-【初期費用】¥${fmt(init)}
-【月費】¥${fmt(monthly)}` : ''}${isLost ? `
+【初期費用】${yenT(init)}
+【月費】${yenT(monthly)}` : ''}${isLost ? `
 【失注理由】${LOST_REASONS[lostReason] || '—'}` : ''}
 【アポ取得者】${deal.apoOwner || '—'}
 【営業者】${sales}
@@ -6367,7 +6410,7 @@ function renderDealList() {
       <td>${dealPhaseBadge(d.dealPhase)}</td>
       <td><strong>${esc(d.dealName)}</strong>${dealContracts(d).length ? ` <span title="契約書 ${dealContracts(d).length}件">📄</span>` : ''}<br><span style="font-size:11px;color:var(--text3);">${esc(liveName(d))}</span></td>
       <td style="font-size:11px;">${esc(d.product || '—')}</td>
-      <td class="mono">${amt ? '¥' + fmt(amt) : '—'}</td>
+      <td class="mono">${amt ? yenH(amt) : '—'}</td>
       <td class="mono" style="font-size:11px;">${d.closeDate ? fmtDate(d.closeDate) : '—'}</td>
       <td style="font-size:11px; color:var(--red);">${d.lostReason ? esc(LOST_REASONS[d.lostReason] || d.lostReason) : '—'}</td>
       <td style="font-size:11px;">${esc(d.apoOwner || '—')}</td>
@@ -7299,7 +7342,7 @@ function renderRecordSide(rec) {
     return `<div class="rel-row" data-godeal="${esc(d.id)}">
       ${dealPhaseBadge(d.dealPhase)}
       <div class="rel-main"><strong>${esc(d.dealName)}</strong>
-        <div class="rel-sub">${d.closeDate ? esc(fmtDate(d.closeDate)) : '決着前'}${amt ? ' ／ ¥' + fmt(amt) : ''}${d.lostReason ? ' ／ ' + esc(LOST_REASONS[d.lostReason] || d.lostReason) : ''} ／ 営業 ${esc(d.salesOwner || '—')}</div>
+        <div class="rel-sub">${d.closeDate ? esc(fmtDate(d.closeDate)) : '決着前'}${amt ? ' ／ ' + yenH(amt) : ''}${d.lostReason ? ' ／ ' + esc(LOST_REASONS[d.lostReason] || d.lostReason) : ''} ／ 営業 ${esc(d.salesOwner || '—')}</div>
       </div></div>`;
   }).join('') : '<div class="rel-empty">商談はまだありません</div>';
 
@@ -7419,7 +7462,7 @@ function renderDealPage() {
           ${row('受注日・失注日', d.closeDate ? esc(fmtDate(d.closeDate)) : '—')}
           ${row('アポ取得者', esc(d.apoOwner || '—'))}
           ${row('営業者', esc(d.salesOwner || '—'))}
-          ${isWin ? row('初期費用', '¥' + fmt(d.amount_init)) + row('月費', '¥' + fmt(d.amount_monthly)) : ''}
+          ${isWin ? row('初期費用', yenH(d.amount_init)) + row('月費', yenH(d.amount_monthly)) : ''}
           ${d.lostReason ? row('失注理由', `<span style="color:var(--red);">${esc(LOST_REASONS[d.lostReason] || d.lostReason)}</span>`) : ''}
         </div>
       </div>
@@ -7619,7 +7662,7 @@ function renderAllTable() {
       <td><strong>${esc(r.name)}</strong>${(st => st && st !== 'started' ? `<span class="stage-badge">${esc(prodLabel(st))}</span>` : '')(prodStageOf(r))}</td>
       <td class="mono">${r.tel ? `<a class="tel-link" href="tel:${esc(r.tel)}">${esc(r.tel)}</a>` : '—'}<br><span style="color:var(--text3); font-size:11px;">${esc(r.email || '')}</span>${r.url ? `<div style="font-size:11px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${extLink(r.url)}</div>` : ''}</td>
       <td style="font-size:11px;">${esc(planLabel)}</td>
-      <td class="right mono">¥${fmt(total)}</td>
+      <td class="right mono">${yenH(total)}</td>
       <td>${healthHTML(r)}</td>
       <td class="right mono" style="font-size:11px; color:var(--text3);">${r.updatedAt ? relativeDate(r.updatedAt.slice(0,10)) : '—'}</td>
       <td class="right"><button class="btn-action" style="padding:5px 9px; font-size:11px; min-height:30px;" data-deal="${esc(r.id)}">🤝 商談報告</button></td>
@@ -7662,16 +7705,16 @@ function renderPayments() {
 
   // Stats
   const unpaidList = allPayments.filter(p => !p.isPaid);
-  document.getElementById('payUnpaidTotal').textContent = `¥${fmt(unpaidList.reduce((s, p) => s + p.amount, 0))}`;
+  document.getElementById('payUnpaidTotal').innerHTML = `${yenH(unpaidList.reduce((s, p) => s + p.amount, 0))}`;
   document.getElementById('payUnpaidCount').textContent = `${unpaidList.length}件`;
   const overdueList = unpaidList.filter(p => p.due && new Date(p.due) < today);
-  document.getElementById('payOverdueTotal').textContent = `¥${fmt(overdueList.reduce((s, p) => s + p.amount, 0))}`;
+  document.getElementById('payOverdueTotal').innerHTML = `${yenH(overdueList.reduce((s, p) => s + p.amount, 0))}`;
   document.getElementById('payOverdueCount').textContent = `${overdueList.length}件`;
   const paidMonth = allPayments.filter(p => p.isPaid && p.paid && p.paid.startsWith(monthStr));
-  document.getElementById('payPaidMonth').textContent = `¥${fmt(paidMonth.reduce((s, p) => s + p.amount, 0))}`;
+  document.getElementById('payPaidMonth').innerHTML = `${yenH(paidMonth.reduce((s, p) => s + p.amount, 0))}`;
   document.getElementById('payPaidMonthCount').textContent = `${paidMonth.length}件`;
   const nextMo = unpaidList.filter(p => p.due && p.due.startsWith(nextMonthStr));
-  document.getElementById('payNextMonth').textContent = `¥${fmt(nextMo.reduce((s, p) => s + p.amount, 0))}`;
+  document.getElementById('payNextMonth').innerHTML = `${yenH(nextMo.reduce((s, p) => s + p.amount, 0))}`;
   document.getElementById('payNextMonthCount').textContent = `${nextMo.length}件`;
 
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
@@ -7699,7 +7742,7 @@ function renderPayments() {
       <td><strong>${esc(p.record.name)}</strong></td>
       <td class="mono" style="${overdueStyle}">${p.due ? fmtDate(p.due) : '—'}</td>
       <td>${statusLabel}</td>
-      <td class="right mono">¥${fmt(p.amount)}</td>
+      <td class="right mono">${yenH(p.amount)}</td>
       <td onclick="event.stopPropagation()">${actionBtn}</td>
     </tr>`;
   }).join('');
@@ -7722,7 +7765,7 @@ async function paymentQuickAction(recId, key, action) {
   // 画面が古いまま押された（もう入金済み/もう未入金）時は何もしない
   if (action === 'mark-paid' && pay.isPaid) return;
   if (action === 'undo-paid' && !pay.isPaid) return;
-  if (action === 'undo-paid' && !confirm(`${rec.name}\n「${pay.kind} ¥${fmt(pay.amount)}」の入金済みを取り消して、未入金に戻しますか？`)) return;
+  if (action === 'undo-paid' && !confirm(`${rec.name}\n「${pay.kind} ${yenT(pay.amount)}」の入金済みを取り消して、未入金に戻しますか？`)) return;
   const label = pay ? pay.kind : (key === 'init' ? '初期費用' : String(key).replace('m', '') + 'ヶ月目');
   let updated = { ...rec };
   let activityText = '';
@@ -7760,7 +7803,7 @@ function renderActive() {
   const today = new Date(); today.setHours(0,0,0,0);
 
   // Stats
-  document.getElementById('actMrr').textContent = `¥${fmt(getMonthlyMRR())}`;
+  document.getElementById('actMrr').innerHTML = `${yenH(getMonthlyMRR())}`;
   const active = state.records.filter(r => isActivePhase(r.phase));
   document.getElementById('actCount').innerHTML = active.length + '<span class="unit">件</span>';
   const m3near = state.records.filter(r => r.phase === 'm3_paid' && !r.m3_confirmed).length;
@@ -7802,7 +7845,7 @@ function renderActive() {
       <td style="font-size:11px;">${esc(plan.label)}</td>
       <td>${progressHTML}</td>
       <td class="mono">${fmtDate(r.contract_start)}</td>
-      <td class="right mono">¥${fmt(totalReceived(r))}</td>
+      <td class="right mono">${yenH(totalReceived(r))}</td>
       <td>${healthHTML(r)}</td>
     </tr>`;
   }).join('');
@@ -8071,7 +8114,7 @@ function renderReports() {
   document.getElementById('repTotal').textContent = state.records.length;
   let totalRev = 0;
   state.records.forEach(r => totalRev += totalReceived(r));
-  document.getElementById('repRevenue').textContent = `¥${fmt(totalRev)}`;
+  document.getElementById('repRevenue').innerHTML = `${yenH(totalRev)}`;
 
   // 3ヶ月完走率
   const orderedRecs = state.records.filter(r => {
@@ -8138,7 +8181,7 @@ function renderReports() {
         <div style="flex:1; background:var(--bg); height:8px; border-radius:100px; overflow:hidden;">
           <div style="height:100%; width:${pct}%; background:var(--green); transition:width 0.4s;"></div>
         </div>
-        <div style="width:140px; text-align:right; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text2);">¥${fmt(rev)}</div>
+        <div style="width:140px; text-align:right; font-family:'JetBrains Mono', monospace; font-size:12px; color:var(--text2);">${yenH(rev)}</div>
       </div>`;
     }).join('');
   }
@@ -8186,6 +8229,7 @@ function renderReports() {
 
 // ============== SETTINGS ==============
 function renderSettings() {
+  renderTaxPanel();
   const ns = document.getElementById('notifStatus');
   if (!('Notification' in window)) { ns.textContent = '対応していないブラウザ'; ns.style.color = 'var(--red)'; }
   else if (Notification.permission === 'granted') { ns.textContent = '✓ 有効'; ns.style.color = 'var(--green)'; }
@@ -8452,6 +8496,18 @@ document.getElementById('leadSaveBtn').addEventListener('click', async () => {
 
   // 受注日: 手で入れた値を最優先。空なら既存値を保持、それも無ければ受注系フェーズの時だけ今日
   const existingForOrder = state.editingId ? state.records.find(r => r.id === state.editingId) : null;
+  // 開いた時から金額を触っていなければ、今の保存値を使う（他の人・税込チェックで直した金額を戻さない）
+  if (existingForOrder && state.editBase) {
+    if (rec.init_amount === (Number(state.editBase.init_amount) || 0)) rec.init_amount = Number(existingForOrder.init_amount) || 0;
+    if (rec.monthly_amount === (Number(state.editBase.monthly_amount) || 0)) rec.monthly_amount = Number(existingForOrder.monthly_amount) || 0;
+  }
+  // 税込で入れた印: 金額が初めて入った時だけ（前の金額を一部だけ直した時は付けない）
+  {
+    const had = existingForOrder && (Number(existingForOrder.init_amount) > 0 || Number(existingForOrder.monthly_amount) > 0);
+    const changed = existingForOrder && ((Number(existingForOrder.init_amount) || 0) !== rec.init_amount || (Number(existingForOrder.monthly_amount) || 0) !== rec.monthly_amount);
+    if ((rec.init_amount > 0 || rec.monthly_amount > 0) && (!had || existingForOrder.taxIn)) rec.taxIn = true;
+    else if (changed && existingForOrder && !existingForOrder.taxIn) rec.taxIn = false;
+  }
   const formOrderDate = document.getElementById('f-order-date').value;
   rec.followupTime = rec.followupDate ? document.getElementById('f-followup-time').value : '';
   if (formOrderDate) {
@@ -8598,7 +8654,7 @@ function buildDetailBody(id) {
         : s === 'unpaid' && p.due ? `${fmtDate(p.due)}` : p.waitStart ? '契約スタート待ち' : '未設定';
       return `<div class="payment-cell ${s}">
         <div class="lbl">${esc(p.kind)}</div>
-        <div class="amt">¥${fmt(p.amount)}</div>
+        <div class="amt">${yenH(p.amount)}</div>
         <div class="status ${s}">${esc(statusLabel)}</div>
       </div>`;
     }).join('') + `</div>`;
@@ -8612,7 +8668,7 @@ function buildDetailBody(id) {
   const kaishuHTML = kaishuLinked.length ? `<div class="detail-section" style="border:1px solid var(--orange, #e8a33d); border-radius:4px; padding:12px;">
       <div class="detail-section-title" style="color:var(--orange, #e8a33d);">// ⚠ 回収待ちの商談が受注として入金欄に入っています</div>
       <div style="font-size:13px; line-height:1.7; margin:6px 0 10px;">回収待ちは受注ではないので、入金欄・受注件数から外します（商談はそのまま残ります）。受注になったら、その商談を「受注」にしてください。<br>
-      ${kaishuLinked.map(d => `・${esc(d.dealName || '')}（初期¥${fmt(d.amount_init)}・月費¥${fmt(d.amount_monthly)}）`).join('<br>')}</div>
+      ${kaishuLinked.map(d => `・${esc(d.dealName || '')}（初期${yenH(d.amount_init)}・月費${yenH(d.amount_monthly)}）`).join('<br>')}</div>
       <button class="qa" data-act="unlink-kaishu">受注から外す</button>
     </div>` : '';
 
@@ -8620,14 +8676,14 @@ function buildDetailBody(id) {
   const aoMonthly = addOrdersOf(rec).filter(o => Number(o.monthly_amount) > 0);
   const aoHTML = aoMonthly.length ? `<div class="quick-actions" style="margin-top:6px;">${aoMonthly.map(o => o.cancelled_date
       ? `<button class="qa unpay" data-act="ao-uncancel" data-key="${esc(o.dealId)}">↩ ${esc(addOrderLabel(o))} の解約を取消（${esc(fmtDate(o.cancelled_date))}解約）</button><button type="button" class="qa" data-stage="ao-date" data-to="${esc(o.dealId)}">✏ ${esc(addOrderLabel(o))} の解約日を直す</button>`
-      : `<button class="qa unpay" data-act="ao-cancel" data-key="${esc(o.dealId)}">⏹ ${esc(addOrderLabel(o))}（月¥${fmt(o.monthly_amount)}）を解約</button>`).join('')}</div>` : '';
+      : `<button class="qa unpay" data-act="ao-cancel" data-key="${esc(o.dealId)}">⏹ ${esc(addOrderLabel(o))}（月${yenH(o.monthly_amount)}）を解約</button>`).join('')}</div>` : '';
 
   // v13以前に2件目の受注で上書きされた取引先 → 分けて直すボタン
   const unsplit = unsplitWonDeals(rec);
   const splitHTML = unsplit.length ? `<div class="detail-section" style="border:1px solid var(--red); border-radius:4px; padding:12px;">
       <div class="detail-section-title" style="color:var(--red);">// ⚠ 受注が${unsplit.length}件あるのに入金欄が1件分です</div>
       <div style="font-size:13px; line-height:1.7; margin:6px 0 10px;">以前の版で、2件目の受注が1件目の金額を上書きしていました。下のボタンで受注ごとに分けて直せます。<br>
-      ${unsplit.map((d, i) => `${i === 0 ? '1件目' : '追加'}：${esc(d.dealName || '')}（${d.closeDate ? fmtDate(d.closeDate) : '日付なし'}／初期¥${fmt(d.amount_init)}・月費¥${fmt(d.amount_monthly)}）`).join('<br>')}</div>
+      ${unsplit.map((d, i) => `${i === 0 ? '1件目' : '追加'}：${esc(d.dealName || '')}（${d.closeDate ? fmtDate(d.closeDate) : '日付なし'}／初期${yenH(d.amount_init)}・月費${yenH(d.amount_monthly)}）`).join('<br>')}</div>
       <button class="qa paid" data-act="split-orders">受注ごとに分けて直す</button>
     </div>` : '';
 
@@ -8711,7 +8767,7 @@ function buildDetailBody(id) {
       <div class="detail-section-title">// 入金状況${addOrdersOf(rec).length ? `（受注${1 + addOrdersOf(rec).length}件）` : ''}</div>
       <div class="detail-row"><div class="label">サービス</div><div class="value">${esc(rec.service || '—')}</div></div>
       <div class="detail-row"><div class="label">契約開始</div><div class="value">${fmtDate(rec.contract_start)}</div></div>
-      <div class="detail-row"><div class="label">合計受領</div><div class="value mono" style="color:var(--green); font-weight:700;">¥${fmt(totalReceived(rec))}</div></div>
+      <div class="detail-row"><div class="label">合計受領</div><div class="value mono" style="color:var(--green); font-weight:700;">${yenH(totalReceived(rec))}</div></div>
       ${paymentGridHTML}
       ${aoHTML}
     ${quickActionsHTML ? `<div class="quick-actions">${quickActionsHTML}</div>` : ''}
@@ -8862,7 +8918,7 @@ async function stageAction(kind, to) {
   if (kind === 'go') {
     if (!PROD_MANUAL.includes(to) || PROD_STAGE_KEYS.indexOf(to) <= PROD_STAGE_KEYS.indexOf(cur)) return;
     if (to === 'started') { openStartFlow(rec); return; }
-    const warn = to === 'hearing' && !initDone(rec) ? `<p class="stage-note" style="color:var(--red);">⚠ 初期費用（¥${fmt(rec.init_amount)}）はまだ入金されていません。このまま進めることもできます。</p>` : '';
+    const warn = to === 'hearing' && !initDone(rec) ? `<p class="stage-note" style="color:var(--red);">⚠ 初期費用（${yenH(rec.init_amount)}）はまだ入金されていません。このまま進めることもできます。</p>` : '';
     openFlow(`▶ ${prodLabel(to)}に進める`, `${warn}<div class="form-group"><label for="flow-stage-date">${esc(prodLabel(to))}の日付</label><input type="date" id="flow-stage-date" value="${esc(todayStr())}"></div>`, `${prodLabel(to)}にする`, async () => {
       const d = document.getElementById('flow-stage-date').value;
       if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { alert('日付を入れてください'); return false; }
@@ -9013,7 +9069,7 @@ function openMidCancelFlow(rec) {
     <div class="form-group"><label for="flow-cancel-date">解約日</label><input type="date" id="flow-cancel-date" value="${esc(todayStr())}"></div>
     <div class="form-group" style="margin-top:10px;"><label for="flow-cancel-reason">理由</label><select id="flow-cancel-reason"><option value="">選択してください</option>${reasons}</select></div>
     <div class="form-group" style="margin-top:10px;"><label for="flow-cancel-detail">詳細（任意）</label><textarea id="flow-cancel-detail" rows="3" maxlength="2000"></textarea></div>
-    ${aos.length ? `<div class="form-group" style="margin-top:10px;"><label>追加受注もまとめて解約する</label>${aos.map(o => `<label class="chk"><input type="checkbox" data-ao="${esc(o.dealId)}" checked> ${esc(addOrderLabel(o))}（月¥${fmt(o.monthly_amount)}）</label>`).join('')}</div>` : ''}`;
+    ${aos.length ? `<div class="form-group" style="margin-top:10px;"><label>追加受注もまとめて解約する</label>${aos.map(o => `<label class="chk"><input type="checkbox" data-ao="${esc(o.dealId)}" checked> ${esc(addOrderLabel(o))}（月${yenH(o.monthly_amount)}）</label>`).join('')}</div>` : ''}`;
   openFlow('⏹ 中途解約', html, '中途解約する', async () => {
     const d = document.getElementById('flow-cancel-date').value;
     const reason = document.getElementById('flow-cancel-reason').value;
@@ -9047,10 +9103,10 @@ async function detailQuickAction(act, key) {
   if (act === 'unpay') {
     const p = paymentsOf(rec).find(x => x.key === key);
     if (!p || !p.isPaid) return;
-    if (!confirm(`「${p.kind} ¥${fmt(p.amount)}」の入金済み（${fmtDate(p.paid)}）を取り消して、未入金に戻しますか？`)) return;
+    if (!confirm(`「${p.kind} ${yenT(p.amount)}」の入金済み（${fmtDate(p.paid)}）を取り消して、未入金に戻しますか？`)) return;
     Object.assign(updated, withPaidDate(rec, key, ''), { activity: updated.activity });
     updated.phase = phaseAfterUnpay(rec, key);
-    activityText = `↩ ${p.kind}入金取消 (¥${fmt(p.amount)})`;
+    activityText = `↩ ${p.kind}入金取消 (${yenT(p.amount)})`;
   } else if (act === 'pay') {
     const p = paymentsOf(rec).find(x => x.key === key);
     if (!p || p.isPaid) return;
@@ -9064,12 +9120,12 @@ async function detailQuickAction(act, key) {
       // 3ヶ月目以降の月費が入ったら「4ヶ月目以降継続」に（解約を押すまで続く）
       if (/^m(\d+)$/.test(key) && Number(key.slice(1)) >= 3 && Number(rec.monthly_amount) > 0 && rec.phase !== 'cancelled' && rec.phase !== 'lost') { updated.phase = 'continuing'; updated.m3_confirmed = true; }
     }
-    activityText = `💰 ${p.kind}入金完了 (¥${fmt(p.amount)})`;
+    activityText = `💰 ${p.kind}入金完了 (${yenT(p.amount)})`;
   } else if (act === 'ao-cancel' || act === 'ao-uncancel') {
     const o = addOrdersOf(rec).find(x => x.dealId === key);
     if (!o) return;
     if (act === 'ao-cancel') {
-      if (!confirm(`追加受注「${o.dealName || ''}」（月¥${fmt(o.monthly_amount)}）を今日付けで解約しますか？\n\n・次回以降の請求は出なくなります\n・入金済みの記録と、最低3ヶ月分の請求は残ります\n・取引先や他の受注には影響しません`)) return;
+      if (!confirm(`追加受注「${o.dealName || ''}」（月${yenT(o.monthly_amount)}）を今日付けで解約しますか？\n\n・次回以降の請求は出なくなります\n・入金済みの記録と、最低3ヶ月分の請求は残ります\n・取引先や他の受注には影響しません`)) return;
       updated.addOrders = addOrdersOf(rec).map(x => x.dealId === key ? { ...x, cancelled_date: todayStr() } : x);
       activityText = `⏹ 追加受注「${o.dealName || ''}」を解約`;
     } else {
@@ -9089,14 +9145,15 @@ async function detailQuickAction(act, key) {
     if (!won.length) return;
     const first = won[0], rest = won.slice(1);
     const msg = `受注を分けて直します。\n\n` +
-      `■1件目: ${first.dealName}（${first.closeDate || '日付なし'}）初期¥${fmt(first.amount_init)} / 月費¥${fmt(first.amount_monthly)}\n` +
+      `■1件目: ${first.dealName}（${first.closeDate || '日付なし'}）初期${yenT(first.amount_init)} / 月費${yenT(first.amount_monthly)}\n` +
       `  → 今までの入金済みの記録はこの1件目に付けます\n` +
-      rest.map(d => `■追加: ${d.dealName}（${d.closeDate || '日付なし'}）初期¥${fmt(d.amount_init)} / 月費¥${fmt(d.amount_monthly)} → 未入金で登録`).join('\n') +
+      rest.map(d => `■追加: ${d.dealName}（${d.closeDate || '日付なし'}）初期${yenT(d.amount_init)} / 月費${yenT(d.amount_monthly)} → 未入金で登録`).join('\n') +
       `\n\n入金済みが2件目の分だった場合は、直した後に入金管理で付け替えてください。よろしいですか？`;
     if (!confirm(msg)) return;
     const fi = Number(first.amount_init) || 0, fm = Number(first.amount_monthly) || 0;
     updated.primaryDealId = first.id;
     updated.init_amount = fi; updated.monthly_amount = fm;
+    updated.taxIn = !!first.taxChecked;   // 1件目の金額は商談の金額。税込の印も商談に合わせる
     updated.planType = (fi && fm) ? 'full' : fi ? 'init_only' : fm ? 'monthly_only' : 'none';
     if (first.closeDate) updated.orderDate = first.closeDate;
     updated.contract_start = rec.contract_start || first.closeDate || todayStr();
@@ -9108,7 +9165,7 @@ async function detailQuickAction(act, key) {
       if (have.has(d.id)) return;
       const st = d.closeDate || todayStr();
       const o = { dealId: d.id, dealName: String(d.dealName || '').slice(0, 100), product: d.product || '', orderDate: st, contract_start: st,
-        init_amount: Number(d.amount_init) || 0, monthly_amount: Number(d.amount_monthly) || 0, salesOwner: d.salesOwner || '' };
+        init_amount: Number(d.amount_init) || 0, monthly_amount: Number(d.amount_monthly) || 0, salesOwner: d.salesOwner || '', taxIn: !!d.taxChecked };
       if (o.init_amount) o.init_due = addDays(st, 14);
       if (o.monthly_amount) [1, 2, 3].forEach(m => { o[`m${m}_due`] = addMonths(st, m); });
       keep.push(o);
@@ -9774,7 +9831,7 @@ async function restoreFromAutoBackup(b) {
 }
 document.getElementById('exportCsvBtn').addEventListener('click', () => {
   const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const header = ['ID','屋号','電話','メール','URL','フェーズ','プラン','契約開始','初期費用','初期入金日','月費','m1期限','m1入金','m2期限','m2入金','m3期限','m3入金','合計受領','タグ','メモ','解約日','解約理由','登録','更新'];
+  const header = ['ID','屋号','電話','メール','URL','フェーズ','プラン','契約開始','初期費用(税込)','初期入金日','月費(税込)','m1期限','m1入金','m2期限','m2入金','m3期限','m3入金','合計受領(税込)','タグ','メモ','解約日','解約理由','登録','更新'];
   const rows = state.records.map(r => [
     r.id, r.name, r.tel, r.email, r.url, phaseInfo(r.phase).label, (PLAN_TYPES[r.planType] || {}).label || '',
     r.contract_start, r.init_amount, r.init_paid_date, r.monthly_amount,
@@ -9833,6 +9890,138 @@ document.getElementById('resetConfigBtn')?.addEventListener('click', () => {
   doLogout(true);
   so.then(() => location.reload());
 });
+
+
+// ============== 金額の税込チェック（前に入れた金額が税込か税抜か、取引先ごとに確かめる） ==============
+// 金額は税込で持つ。前は欄が「税抜」だったので、人によって税抜で入れた取引先がある。管理者が1社ずつ、金額ごとに確かめて直す
+function taxGuess(x) {
+  x = Number(x) || 0;
+  if (x <= 0) return null;
+  if ((x * 10) % 11 === 0 && ((x * 10) / 11) % 1000 === 0) return 'incl';   // 330,000 / 33,000 のように「切りのいい額×1.1」
+  if (x % 1000 === 0) return 'excl';                                         // 300,000 / 30,000 のように切りがいい
+  return 'unknown';
+}
+const taxUp = v => Math.floor((Number(v) || 0) * 11 / 10);   // 1.1倍（1円未満は切り捨て）
+// この取引先で、まだ確かめていない金額（1行ずつ）
+function taxLinesOf(rec) {
+  const lines = [];
+  const dealOf = id => state.deals.find(d => d.id === id);
+  const push = (key, label, v, where, field, dealId, dealField) => { if (Number(v) > 0) lines.push({ key, label, v: Number(v), where, field, dealId, dealField }); };
+  const pd = rec.primaryDealId ? dealOf(rec.primaryDealId) : null;
+  if (!rec.taxIn) {
+    push('p_init', '初期', rec.init_amount, 'rec', 'init_amount', pd && !pd.taxChecked ? pd.id : '', 'amount_init');
+    push('p_monthly', '月費', rec.monthly_amount, 'rec', 'monthly_amount', pd && !pd.taxChecked ? pd.id : '', 'amount_monthly');
+  }
+  const aoIds = new Set();
+  addOrdersOf(rec).forEach(o => {
+    aoIds.add(o.dealId);
+    if (o.taxIn) return;
+    const d = dealOf(o.dealId);
+    const n = addOrderLabel(o);
+    push('ao_init_' + o.dealId, `追加「${n}」初期`, o.init_amount, 'ao', 'init_amount', d && !d.taxChecked ? d.id : '', 'amount_init');
+    push('ao_monthly_' + o.dealId, `追加「${n}」月費`, o.monthly_amount, 'ao', 'monthly_amount', d && !d.taxChecked ? d.id : '', 'amount_monthly');
+  });
+  // 取引先の金額に入っていない商談（契約変更で置き換えた・失注など）の金額も、画面に出るので確かめる
+  state.deals.filter(d => d.customerId === rec.id && !d.taxChecked && d.id !== rec.primaryDealId && !aoIds.has(d.id)).forEach(d => {
+    const n = String(d.dealName || '商談').slice(0, 16);
+    push('d_init_' + d.id, `商談「${n}」初期`, d.amount_init, 'deal', '', d.id, 'amount_init');
+    push('d_monthly_' + d.id, `商談「${n}」月費`, d.amount_monthly, 'deal', '', d.id, 'amount_monthly');
+  });
+  return lines;
+}
+function taxVerdict(lines) {
+  const g = lines.map(a => taxGuess(a.v));
+  if (g.includes('excl')) return 'excl';
+  if (g.length && g.every(x => x === 'incl')) return 'incl';
+  return 'unknown';
+}
+function taxTargets() {
+  // 確認済みかどうかは金額ごとの印で決める（後から付け替え・繰り上げで入った古い金額も出す）
+  return state.records.filter(r => recKind(r) !== 'lead' && taxLinesOf(r).length);
+}
+state.taxBusy = false;
+state.taxTicks = new Map();   // 管理者が付け外ししたチェック（画面が描き直されても戻さない）
+function renderTaxPanel() {
+  const panel = document.getElementById('taxPanel');
+  if (!panel) return;
+  const show = !!(state.appEntered && iAmAdmin());
+  panel.style.display = show ? '' : 'none';
+  if (!show) return;
+  const body = document.getElementById('taxBody');
+  const rank = { excl: 0, unknown: 1, incl: 2 };
+  const rows = taxTargets().map(r => { const lines = taxLinesOf(r); return { r, lines, v: taxVerdict(lines) }; })
+    .sort((a, b) => rank[a.v] - rank[b.v] || String(a.r.name || '').localeCompare(String(b.r.name || ''), 'ja'));
+  const badge = v => v === 'excl' ? '<span class="dphase lost">税抜かも</span>' : v === 'incl' ? '<span class="dphase win">税込らしい</span>' : '<span class="dphase">要確認</span>';
+  body.innerHTML = `
+    <p style="font-size:12px; color:var(--text2); line-height:1.8; margin-bottom:10px;">
+      金額はすべて<strong>税込</strong>で扱います。前は入力欄が「税抜」だったため、税抜で入れた金額が混ざっています。<br>
+      取引先ごとに、<strong>税抜で入れていた金額にだけチェック</strong>を入れて「確認完了」を押してください。チェックした金額は1.1倍（1円未満切り捨て）にして、商談の金額も一緒に直します。チェックが無ければ金額はそのままで確認済みになります。<br>
+      <span style="color:var(--text3);">「税抜かも／税込らしい」は金額の切りのよさから出した目安です（11万・22万のように両方ありえる額もあります）。直すと、入金済みの合計・売上もその分増えます。</span>
+    </p>
+    ${rows.length ? `<div style="font-size:12px; color:var(--text2); margin-bottom:8px;">確認待ち <strong>${rows.length}</strong> 社</div>` : '<div style="font-size:13px; color:var(--green);">✓ 確認待ちの取引先はありません</div>'}
+    <div class="tax-list">${rows.map(({ r, lines, v }) => `
+      <div class="tax-row" data-tax-id="${esc(r.id)}">
+        <div class="tax-row-head"><strong>${esc(r.name || '(名前なし)')}</strong> ${badge(v)}</div>
+        <div class="tax-amts">${lines.map(a => `<label class="tax-line"><input type="checkbox" data-tax-line="${esc(a.key)}"${(state.taxTicks.has(r.id + '|' + a.key) ? state.taxTicks.get(r.id + '|' + a.key) : taxGuess(a.v) === 'excl') ? ' checked' : ''}><span class="tax-l">${esc(a.label)}</span> <span class="mono">¥${fmt(a.v)}</span> <span class="tax-arrow">→ 税込なら ¥${fmt(taxUp(a.v))}</span></label>`).join('')}</div>
+        <div class="tax-btns"><button type="button" class="btn-action" data-tax-go="${esc(r.id)}"></button></div>
+      </div>`).join('')}</div>`;
+  const label = row => {
+    const n = row.querySelectorAll('[data-tax-line]:checked').length;
+    const btn = row.querySelector('[data-tax-go]');
+    btn.textContent = n ? `✓ 確認完了（チェックした${n}つを税込に直す）` : '✓ 確認完了（全部税込で合ってる）';
+    btn.style.borderColor = n ? 'var(--orange)' : ''; btn.style.color = n ? 'var(--orange)' : '';
+  };
+  body.querySelectorAll('.tax-row').forEach(row => {
+    label(row);
+    row.querySelectorAll('[data-tax-line]').forEach(cb => cb.addEventListener('change', () => { state.taxTicks.set(row.dataset.taxId + '|' + cb.dataset.taxLine, cb.checked); label(row); }));
+    row.querySelector('[data-tax-go]').addEventListener('click', () => taxConfirm(row.dataset.taxId, [...row.querySelectorAll('[data-tax-line]:checked')].map(cb => cb.dataset.taxLine)));
+  });
+}
+async function taxConfirm(id, keys) {
+  if (state.taxBusy) return;
+  if (!iAmAdmin()) { toast('管理者だけができます', true); return; }
+  const rec = state.records.find(r => r.id === id);
+  if (!rec) return;
+  const lines = taxLinesOf(rec);
+  if (!lines.length) { renderTaxPanel(); return; }   // 他の人が先に確かめた
+  const conv = lines.filter(l => keys.includes(l.key));
+  if (conv.length && !confirm(`「${rec.name}」の次の金額を税抜→税込に直します（1.1倍・1円未満切り捨て）。\n\n${conv.map(a => `${a.label}: ¥${fmt(a.v)} → ¥${fmt(taxUp(a.v))}`).join('\n')}\n\n商談の金額も一緒に直します。チェックしていない金額はそのままです。よろしいですか？`)) return;
+  state.taxBusy = true;
+  const mark = { mode: conv.length ? 'converted' : 'incl', at: isoNow(), by: getMe() || '' };
+  const dealPatch = new Map();   // dealId → 変更
+  const patchDeal = (dealId, field, v) => { if (!dealId) return; const p = dealPatch.get(dealId) || {}; p[field] = v; dealPatch.set(dealId, p); };
+  try {
+    // 確かめた金額にはすべて「税込」の印（1件目＝taxIn、追加受注＝o.taxIn、商談＝taxChecked）
+    const upd = { ...rec, taxChecked: mark, taxIn: true, updatedAt: isoNow() };
+    if (Array.isArray(rec.addOrders)) upd.addOrders = rec.addOrders.map(o => (o && o.dealId) ? { ...o, taxIn: true } : o);
+    conv.forEach(l => {
+      const nv = taxUp(l.v);
+      if (l.where === 'rec') upd[l.field] = nv;
+      else if (l.where === 'ao') { const o = upd.addOrders.find(x => x && ('ao_' + (l.field === 'init_amount' ? 'init' : 'monthly') + '_' + x.dealId) === l.key); if (o) o[l.field] = nv; }
+      patchDeal(l.dealId, l.dealField, nv);
+    });
+    if (conv.length) {
+      const act = Array.isArray(rec.activity) ? [...rec.activity] : [];
+      act.unshift({ at: isoNow(), type: 'system', text: `💴 金額を税抜→税込に直しました（1.1倍）: ${conv.map(a => `${a.label} ¥${fmt(a.v)}→${yenT(taxUp(a.v))}`).join(' / ')} (${getMe() || ''})` });
+      upd.activity = act.slice(0, 50);
+    }
+    // 先に取引先（入金・売上はこちらの金額で動く）。失敗したら何も変えない
+    await saveRecord(upd);
+    // 商談: 直す金額＋確認済みの印。この取引先の金額のある商談はすべて確認済みにする
+    const failed = [];
+    const deals = state.deals.filter(d => d.customerId === rec.id && !d.taxChecked && (Number(d.amount_init) > 0 || Number(d.amount_monthly) > 0));
+    for (const d of deals) {
+      try { await saveDeal({ ...d, ...(dealPatch.get(d.id) || {}), taxChecked: mark, updatedAt: isoNow() }); }
+      catch (e) { console.error(e); failed.push(d.dealName || d.id); }
+    }
+    lines.forEach(l => state.taxTicks.delete(rec.id + '|' + l.key));
+    if (failed.length) alert(`取引先は直しましたが、次の商談の金額を直せませんでした。商談を開いて金額を確かめてください。\n${failed.join('\n')}`);
+    toast(conv.length ? `✓ ${rec.name}: ${conv.length}つの金額を税込に直しました` : `✓ ${rec.name} は税込で確認済みにしました`);
+  } catch (e) {
+    console.error(e);
+    alert('保存できませんでした（何も変えていません）: ' + (e.message || e));
+  } finally { state.taxBusy = false; renderTaxPanel(); }
+}
 
 // ============== 緊急：全削除（保管庫に暗号化して移してから消す） ==============
 // ・押せるのは access.wipers に入っている管理者だけ（ルールでも同じ制限）
