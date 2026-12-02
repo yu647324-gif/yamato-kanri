@@ -245,6 +245,13 @@ button { font-family: inherit; cursor: pointer; }
 .picker-item .pi-name { font-size: 13px; font-weight: 700; color: var(--text); }
 .picker-item .pi-sub { font-size: 11px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 2px; word-break: break-all; }
 .picker-empty { padding: 14px; font-size: 12px; color: var(--text3); text-align: center; }
+.prod-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.form-group .prod-pick .pp-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; text-transform: none; letter-spacing: 0; margin: 0; line-height: 1.3; }
+.form-group .prod-pick .pp-opt input { width: 18px; height: 18px; min-height: 0; padding: 0; margin: 0; border: none; box-shadow: none; background: none; accent-color: var(--accent); flex: none; cursor: pointer; }
+.form-group .prod-pick .pp-opt input:focus { box-shadow: none; }
+.form-group .prod-pick .pp-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.form-group .prod-pick .pp-opt.on { border-color: var(--accent); background: var(--accent-dim); }
+.form-group .prod-pick .pp-opt.extra { border-style: dashed; }
 .member-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface2); border: 1px solid var(--border2); border-radius: 100px; padding: 5px 12px; font-size: 12px; margin: 0 6px 6px 0; }
 .member-chip button { background: none; border: none; color: var(--text3); font-size: 14px; padding: 0; }
 .member-chip button:hover { color: var(--red); }
@@ -993,7 +1000,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v29</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v30</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="chatter"><span class="nav-ic">💬</span> <span class="nav-lb">チャッター</span> <span class="badge" id="chatterBadge" style="display:none;">0</span></button>
@@ -1915,8 +1922,8 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
           <select id="f-sales-owner"></select>
         </div>
         <div class="form-group">
-          <label for="f-product">商材</label>
-          <select id="f-product"></select>
+          <label id="f-product-label">商材 <span style="font-weight:400; color:var(--text3);">（いくつでも選べます）</span></label>
+          <div id="f-product" class="prod-pick" role="group" aria-labelledby="f-product-label"></div>
         </div>
         <div class="form-group">
           <label for="f-place">訪問先 / 住所</label>
@@ -2429,8 +2436,8 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
           </label>
         </div>
         <div class="form-group">
-          <label for="a-product">商材</label>
-          <select id="a-product"></select>
+          <label id="a-product-label">商材 <span style="font-weight:400; color:var(--text3);">（いくつでも選べます）</span></label>
+          <div id="a-product" class="prod-pick" role="group" aria-labelledby="a-product-label"></div>
         </div>
         <div class="form-group">
           <label for="a-industry">業種</label>
@@ -2484,8 +2491,8 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
           <select id="d-phase"></select>
         </div>
         <div class="form-group">
-          <label for="d-product">商材</label>
-          <select id="d-product"></select>
+          <label id="d-product-label">商材 <span style="font-weight:400; color:var(--text3);">（いくつでも選べます）</span></label>
+          <div id="d-product" class="prod-pick" role="group" aria-labelledby="d-product-label"></div>
         </div>
         <div class="form-group">
           <label for="d-first">初回商談日</label>
@@ -2585,7 +2592,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 29;
+const APP_VERSION = 30;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -4837,6 +4844,62 @@ applyTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'dark');
 // ==================================================================
 const LEAD_STATUSES = ['新規', '案件化', '完了'];
 const DEFAULT_PRODUCTS = ['SNS広告', '口コミ', 'LP', 'チャットボット', 'その他'];
+// ---- 商材は複数選べる（保存は「SNS広告、LP」のように読点でつないだ1つの文字。前の形のデータもそのまま読める） ----
+const PRODUCT_SEP = '、';
+function productList() { return state.products && state.products.length ? state.products : DEFAULT_PRODUCTS; }
+function splitProducts(v) {
+  const t = String(v || '').trim();
+  if (!t) return [];
+  // 名前そのものに「、」が入った古い商材もあるので、登録済みの名前に一番長く合う所で区切る
+  const known = new Set(productList());
+  const parts = t.split(PRODUCT_SEP).map(x => x.trim());
+  const out = [];
+  for (let i = 0; i < parts.length;) {
+    let hit = 0;
+    for (let j = parts.length; j > i + 1; j--) { if (known.has(parts.slice(i, j).join(PRODUCT_SEP))) { hit = j; break; } }
+    if (hit) { out.push(parts.slice(i, hit).join(PRODUCT_SEP)); i = hit; }
+    else { if (parts[i]) out.push(parts[i]); i++; }
+  }
+  return [...new Set(out)];
+}
+// 選んだ順ではなく、設定の並び順でつなぐ（同じ組み合わせが毎回同じ文字になる）
+function joinProducts(arr) {
+  const sel = [...new Set((arr || []).map(x => String(x).trim()).filter(Boolean))];
+  const order = productList();
+  sel.sort((a, b) => { const ia = order.indexOf(a), ib = order.indexOf(b); return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib); });
+  return sel.join(PRODUCT_SEP);
+}
+function renderProdPick(el, value) {
+  if (!el) return;
+  const sel = splitProducts(value);
+  const list = productList();
+  const extras = sel.filter(x => !list.includes(x));   // 設定から消した商材でも、選ばれていれば残す
+  const opts = [...list, ...extras];
+  el.innerHTML = opts.map((pr, i) => {
+    const on = sel.includes(pr);
+    return `<label class="pp-opt${on ? ' on' : ''}${extras.includes(pr) ? ' extra' : ''}"><input type="checkbox" value="${esc(pr)}"${on ? ' checked' : ''}><span>${esc(pr)}</span></label>`;
+  }).join('');
+  el.querySelectorAll('input').forEach(cb => cb.addEventListener('change', () => cb.closest('.pp-opt').classList.toggle('on', cb.checked)));
+}
+// どの画面からも el.value で読み書きできるようにする（読む: 「SNS広告、LP」／書く: その文字で選び直す）
+function setupProdPick(id) {
+  const el = document.getElementById(id);
+  if (!el || el.__pp) return;
+  el.__pp = true;
+  Object.defineProperty(el, 'value', {
+    configurable: true,
+    // 選び方が開いた時と同じなら、保存されていた文字をそのまま返す（並び順の違いだけで「変更あり」にしない）
+    get() {
+      const sel = [...el.querySelectorAll('input:checked')].map(cb => cb.value);
+      const orig = splitProducts(el.__orig);
+      if (sel.length === orig.length && sel.every(x => orig.includes(x))) return String(el.__orig || '');
+      return joinProducts(sel);
+    },
+    set(v) { el.__orig = String(v || ''); el.__listKey = productList().join('\n'); renderProdPick(el, v); }
+  });
+  renderProdPick(el, '');
+}
+['f-product', 'a-product', 'd-product'].forEach(setupProdPick);
 
 const DEAL_PHASES = [
   { key: 'shodanka',  label: '商談化',                   cls: 'hot'  },
@@ -4971,13 +5034,13 @@ function refreshMemberSelects() {
     if (cur && state.members.includes(cur)) el.value = cur;
   });
   applyIdentityLock();
-  ['a-product', 'd-product'].forEach(id => {
+  ['a-product', 'd-product', 'f-product'].forEach(id => {
     const el = document.getElementById(id);
-    if (!el) return;
-    const cur = el.value;
-    el.innerHTML = '<option value="">--なし--</option>' +
-      (state.products.length ? state.products : DEFAULT_PRODUCTS).map(pr => `<option value="${esc(pr)}">${esc(pr)}</option>`).join('');
-    if (cur) el.value = cur;
+    // 商材の一覧が変わった時だけ並べ直す（選んでいる物・開いた時の値はそのまま）
+    if (el && el.__listKey !== productList().join('\n')) {
+      const orig = el.__orig, cur = el.value;
+      el.value = cur; el.__orig = orig;
+    }
   });
   const dp = document.getElementById('d-phase');
   if (dp && !dp.options.length) dp.innerHTML = DEAL_PHASES.map(d => `<option value="${d.key}">${esc(d.label)}</option>`).join('');
@@ -5673,7 +5736,7 @@ const apoModal = document.getElementById('apoModal');
 initPicker('a-target', {
   getItems: () => pickerItemsFromRecords().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ja')),
   onPick: id => applyApoTarget(id),
-  onClear: () => { ['a-name','a-tel','a-industry','a-rep'].forEach(id => document.getElementById(id).value = ''); updateApoRedoWarning(); }
+  onClear: () => { ['a-name','a-tel','a-industry','a-rep','a-product'].forEach(id => document.getElementById(id).value = ''); updateApoRedoWarning(); }
 });
 function openApoModal(recordId, prefillDate) {
   if (!ensureMe()) return;
@@ -5716,6 +5779,7 @@ function applyApoTarget(id) {
   document.getElementById('a-rep').value = r.rep_name || '';
   document.getElementById('a-url').value = r.url || '';
   if (r.zoom_send) document.getElementById('a-zoom').value = r.zoom_send;
+  document.getElementById('a-product').value = r.product || '';   // 取引先の商材を消さないように、今の商材を入れておく
 }
 function apoCheckConflict() {
   const date = document.getElementById('a-date').value;
@@ -5920,6 +5984,7 @@ function openDealModal(dealId, customerId) {
   document.getElementById('d-sales').value = getMe();
 
   setPickerValue('d-target', '');
+  document.getElementById('d-product').value = '';   // 前に開いた商談の商材を持ち越さない
   const d = dealId ? state.deals.find(x => x.id === dealId) : null;
   if (d) {
     setPickerValue('d-target', d.customerId || '');
@@ -5939,7 +6004,8 @@ function openDealModal(dealId, customerId) {
     const c = state.records.find(r => r.id === customerId);
     if (c) {
       document.getElementById('d-name').value = c.name || '';
-      document.getElementById('d-product').value = c.product || '';
+      // 受注済みの取引先（追加の提案）では、今の商材を最初からチェックしない（足し間違いを防ぐ）
+      document.getElementById('d-product').value = accountHasOrder(c) ? '' : (c.product || '');
       document.getElementById('d-apo-owner').value = c.apo_owner || '';
       if (c.meetingDate) document.getElementById('d-first').value = c.meetingDate.slice(0, 10);
     }
@@ -5947,12 +6013,13 @@ function openDealModal(dealId, customerId) {
   updateDealFields();
   shodanModal.classList.add('open');
 }
+function accountHasOrder(c) { return !!(c && (c.primaryDealId || addOrdersOf(c).length)); }
 function applyDealTarget(id) {
   const c = state.records.find(r => r.id === id);
   if (!c) return;
   if (!document.getElementById('d-name').value) document.getElementById('d-name').value = c.name || '';
   if (c.apo_owner) document.getElementById('d-apo-owner').value = c.apo_owner;
-  if (c.product) document.getElementById('d-product').value = c.product;
+  if (c.product && !document.getElementById('d-product').value && !accountHasOrder(c)) document.getElementById('d-product').value = c.product;
   if (c.meetingDate && !document.getElementById('d-first').value) document.getElementById('d-first').value = c.meetingDate.slice(0, 10);
   updateDealKindField();
 }
@@ -6107,6 +6174,13 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
     if (customer) {
       const upd = { ...customer, kind: 'account', updatedAt: isoNow() };
       const act = Array.isArray(customer.activity) ? [...customer.activity] : [];
+      // 商材を取引先にも反映: 1件目の受注ならその商材に、追加受注なら足す、まだ受注前なら取引先が空の時だけ入れる
+      const syncProduct = (mode) => {
+        if (!deal.product) return;
+        if (mode === 'replace') upd.product = deal.product;
+        else if (mode === 'add') upd.product = joinProducts([...splitProducts(upd.product), ...splitProducts(deal.product)]);
+        else if (!String(upd.product || '').trim()) upd.product = deal.product;
+      };
       if (replaceDeal) {
         const rAdd = addOrdersOf(customer).find(o => o.dealId === replaceDeal.id);
         if (rAdd) {
@@ -6166,9 +6240,11 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         if (init && !o.init_due) o.init_due = addDays(o.contract_start, 14);
         if (monthly) [1, 2, 3].forEach(m => { if (!o[`m${m}_due`]) o[`m${m}_due`] = addMonths(o.contract_start, m); });
         upd.addOrders = [...addOrdersOf(upd).filter(x => x.dealId !== deal.id), o];
+        syncProduct('add');
         act.unshift({ at: isoNow(), type: 'system', text: `🎉 追加受注「${o.dealName}」(${sales}) 初期¥${fmt(init)} / 月費¥${fmt(monthly)}` });
       } else if (isWin) {
         upd.primaryDealId = deal.id;
+        syncProduct(addOrdersOf(upd).length ? 'add' : 'replace');
         const startDay = closeDate || todayStr();
         // 入金が進んでいる案件のフェーズは巻き戻さない（受注→入金済み等を保持）
         if (!(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && customer.phase !== 'order')) upd.phase = 'order';
@@ -6232,6 +6308,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           toast('⚠ 入金済みのため、取引先のフェーズはそのままにしています。必要なら取引先の「編集」で直してください', true);
         }
       }
+      if (!isWin) syncProduct('fill');
       upd.activity = act.slice(0, 50);
       await saveRecord(upd);
     }
@@ -6376,6 +6453,7 @@ document.getElementById('addProductBtn').addEventListener('click', async () => {
   const input = document.getElementById('newProductName');
   const name = input.value.trim().slice(0, 40);
   if (!name) { toast('商材名を入力してください', true); return; }
+  if (name.includes(PRODUCT_SEP)) { toast('商材名に「、」は使えません（複数はチェックで選べます）', true); return; }
   const cur = state.products.length ? state.products : DEFAULT_PRODUCTS;
   if (cur.includes(name)) { toast('すでに登録されています', true); return; }
   try { await saveMeta('products', [...cur, name]); input.value = ''; toast('✓ 追加しました'); }
@@ -8210,7 +8288,7 @@ function openLeadModal(id, prefill) {
     const people = [getMe(), ...state.members].filter(Boolean);
     document.getElementById('f-apo-owner').innerHTML = optionsWithCurrent(people, r0 ? r0.apo_owner : '', '—');
     document.getElementById('f-sales-owner').innerHTML = optionsWithCurrent(people, r0 ? r0.sales_owner : '', '—');
-    document.getElementById('f-product').innerHTML = optionsWithCurrent(state.products.length ? state.products : DEFAULT_PRODUCTS, r0 ? r0.product : '', '--なし--');
+    document.getElementById('f-product').value = r0 ? (r0.product || '') : '';
     document.getElementById('f-tool').innerHTML = '<option value="">未設定</option>' + toolOptions(r0 ? inferTool(r0) : '');
     document.getElementById('f-tool').value = r0 ? inferTool(r0) : '';
   }
