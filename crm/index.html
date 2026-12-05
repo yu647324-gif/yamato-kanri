@@ -249,13 +249,46 @@ button { font-family: inherit; cursor: pointer; }
 .tax-row { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: var(--surface2); }
 .tax-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; }
 .tax-amts { font-size: 13px; line-height: 1.5; }
-.tax-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 40px; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
-.tax-line input { width: 18px; height: 18px; accent-color: var(--orange); flex: none; }
+.tax-line { display: flex; align-items: flex-start; gap: 10px; flex-wrap: nowrap; min-height: 44px; padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer; font-family: 'Noto Sans JP', sans-serif; }
+.tax-line:first-child { border-top: none; }
+.tax-line input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--orange); flex: none; }
+.tax-txt { flex: 1; min-width: 0; line-height: 1.6; }
+.tax-txt .nw { white-space: nowrap; }
+.tax-note { display: block; font-size: 11px; color: var(--text3); }
+.tax-owner { font-size: 11px; color: var(--text3); }
 .tax-l { color: var(--text2); }
 .tax-arrow { color: var(--text3); font-size: 12px; }
 .tax-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .tax-btns .btn-action { min-height: 44px; }
+.todo-head { flex-wrap: wrap; gap: 8px; }
+.todo-filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px 4px; }
+.todo-showdone { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text2); min-height: 44px; cursor: pointer; }
+.todo-showdone input { width: 18px; height: 18px; accent-color: var(--accent); }
+.todo-sec { margin-top: 14px; }
+.todo-sec-title { font-size: 12px; font-weight: 700; color: var(--text2); margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+.todo-sec-title.warn { color: var(--orange); }
+.todo-row { display: flex; align-items: flex-start; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--border); }
+.todo-row:first-child { border-top: none; }
+.todo-check { width: 26px; height: 26px; margin: 0; flex: none; accent-color: var(--green); cursor: pointer; }
+.todo-hit { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; margin: -9px -9px -9px -9px; cursor: pointer; }
+.todo-main { flex: 1; min-width: 0; cursor: pointer; }
+.todo-title { font-size: 15px; line-height: 1.5; word-break: break-word; }
+.todo-row.done .todo-title { text-decoration: line-through; color: var(--text3); }
+.todo-sub { font-size: 12px; color: var(--text3); margin-top: 2px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.todo-rec { color: var(--accent); text-decoration: underline; cursor: pointer; background: none; border: none; padding: 4px 8px 4px 0; font: inherit; font-size: 13px; min-height: 44px; display: inline-flex; align-items: center; text-align: left; }
+.todo-left { color: var(--orange); font-weight: 700; }
+.todo-side .todo-row { padding-left: 14px; padding-right: 14px; }
+.todo-side .rel-empty { padding-left: 14px; }
+@media (max-width: 900px), (pointer: coarse) {
+  #view-todo .cal-nav button, #view-todo .cal-view-toggle button { min-height: 44px; min-width: 44px; }
+}
+.todo-memo { font-size: 12px; color: var(--text2); white-space: pre-wrap; margin-top: 4px; }
+.todo-mini { min-height: 36px; padding: 4px 10px; font-size: 12px; flex: none; }
+.todo-empty { font-size: 13px; color: var(--text3); padding: 10px 4px; }
+.todo-cal .cal-event { cursor: pointer; margin-bottom: 4px; }
+.tax-banner { display: block; width: 100%; text-align: left; margin: 0 0 14px; padding: 12px 14px; min-height: 44px; border: 1px solid var(--orange); background: var(--orange-dim); color: var(--text); border-radius: 8px; font-size: 13px; line-height: 1.5; }
 .tax-hint { font-size: 11px; color: var(--text3); margin-top: 4px; line-height: 1.5; }
+.yen { white-space: nowrap; }
 .tax-tag { font-size: 0.62em; font-weight: 500; color: var(--text3); margin-left: 3px; letter-spacing: 0; font-family: 'Noto Sans JP', sans-serif; vertical-align: 0.12em; white-space: nowrap; }
 .prod-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .form-group .prod-pick .pp-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border2); border-radius: 8px; background: var(--surface2); color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; user-select: none; -webkit-user-select: none; text-transform: none; letter-spacing: 0; margin: 0; line-height: 1.3; }
@@ -1012,9 +1045,10 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v31</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v33</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
+      <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
       <button class="nav-tab" data-tab="chatter"><span class="nav-ic">💬</span> <span class="nav-lb">チャッター</span> <span class="badge" id="chatterBadge" style="display:none;">0</span></button>
       <button class="nav-tab" data-tab="calendar"><span class="nav-ic">📅</span> <span class="nav-lb">カレンダー</span></button>
       <button class="nav-tab" data-tab="leadlist"><span class="nav-ic">📇</span> <span class="nav-lb">リード</span> <span class="badge" id="leadBadge">0</span></button>
@@ -1058,6 +1092,11 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
           </div>
           <button class="btn-action primary" id="quickAddBtn">+ 新規リード</button>
         </div>
+      </div>
+      <button type="button" id="taxPendingBanner" class="tax-banner" style="display:none;"></button>
+      <div class="panel" id="todoDashPanel" style="margin-bottom:14px;">
+        <div class="panel-head"><div class="panel-title"><span class="mono">// TODO</span>今日の自分のTODO</div><button type="button" class="btn-action" id="todoDashAll" style="min-height:36px; padding:6px 12px; font-size:12px;">すべて見る →</button></div>
+        <div style="padding: 4px 14px 12px;" id="todoDashBody"></div>
       </div>
 
       <div class="stats-grid">
@@ -1146,6 +1185,37 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
     </section>
 
     <!-- CHATTER -->
+    <section class="view" id="view-todo">
+      <div class="section-head">
+        <div>
+          <div class="section-title"><span class="eyebrow">// TODO</span></div>
+          <div style="font-size: 22px; font-weight: 700; margin-top: 6px;">やること（TODO）</div>
+          <p class="section-sub">みんなで共有。取引先にひも付けると「どの案件の何をするか」が一目で分かります</p>
+        </div>
+        <div class="section-actions">
+          <button class="btn-action primary" id="todoAddBtn">＋ TODOを追加</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head todo-head">
+          <div class="panel-title"><span class="mono">// </span><span id="todoDateLabel">—</span></div>
+          <div class="cal-nav">
+            <button type="button" id="todoPrev" aria-label="前の日">◀</button>
+            <button type="button" id="todoToday">今日</button>
+            <button type="button" id="todoNext" aria-label="次の日">▶</button>
+          </div>
+        </div>
+        <div class="todo-filters">
+          <div class="cal-view-toggle" role="group" aria-label="だれの分">
+            <button type="button" id="todoMineBtn" class="active">自分</button>
+            <button type="button" id="todoAllBtn">全員</button>
+          </div>
+          <label class="todo-showdone"><input type="checkbox" id="todoShowDone" /> 完了も表示</label>
+        </div>
+        <div style="padding: 0 14px 14px;" id="todoBody"></div>
+      </div>
+    </section>
+
     <section class="view" id="view-chatter">
       <div class="section-head">
         <div>
@@ -1216,6 +1286,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
               <button class="btn-action" id="recCallBtn">☎ 架電</button>
               <button class="btn-action primary" id="recApoBtn">📞 アポ報告</button>
               <button class="btn-action primary" id="recDealBtn">🤝 商談報告</button>
+              <button class="btn-action" id="recTodoBtn">✅ TODO</button>
               <button class="btn-action" id="recCopyBtn">🔗 リンクをコピー</button>
               <button class="btn-action primary" id="detailEditBtn">編集</button>
               <button class="btn-action" id="detailCloneBtn">複製</button>
@@ -2002,7 +2073,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div class="form-group collapse" id="grp-monthly-amount">
           <label for="f-monthly-amount">月費（円・<strong style="color:var(--accent);">税込</strong>）</label>
           <input type="number" id="f-monthly-amount" min="0" step="1" aria-describedby="f-monthly-amount-hint" placeholder="0" inputmode="numeric" />
-          <div class="tax-hint" id="f-monthly-amount-hint" data-for="f-monthly-amount">税込で入力（税抜30万なら330,000）</div>
+          <div class="tax-hint" id="f-monthly-amount-hint" data-for="f-monthly-amount">税込で入力（税抜3万なら33,000）</div>
         </div>
         <div class="form-group collapse" id="grp-monthly-day">
           <label for="f-monthly-day">毎月の請求日(1-28)</label>
@@ -2279,6 +2350,49 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 </div>
 
 <!-- ==================== 予定 MODAL ==================== -->
+<div class="modal-overlay" id="todoModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="todoModalTitle">✅ TODOを追加</div>
+      <button class="modal-close" id="todoModalClose" aria-label="閉じる">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="required" for="t-title">やること</label>
+          <input type="text" id="t-title" maxlength="120" placeholder="例: 見積書を送る / 原稿の確認を依頼 / 入金の確認" />
+        </div>
+        <div class="form-group full">
+          <label>どの会社（取引先・リード）※任意</label>
+          <div class="picker">
+            <input type="text" class="picker-input" id="t-target-search" placeholder="🔍 屋号・代表者・電話・URLなど" autocomplete="off" />
+            <button type="button" class="picker-clear" id="t-target-clear" title="クリア">×</button>
+            <div class="picker-list" id="t-target-list"></div>
+          </div>
+          <input type="hidden" id="t-target" />
+        </div>
+        <div class="form-group">
+          <label class="required" for="t-date">やる日</label>
+          <input type="date" id="t-date" />
+        </div>
+        <div class="form-group">
+          <label for="t-member">担当</label>
+          <select id="t-member"></select>
+        </div>
+        <div class="form-group full">
+          <label for="t-memo">メモ</label>
+          <textarea id="t-memo" rows="3" maxlength="1000" placeholder="細かい内容・期限の時間など"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-action danger" id="todoDeleteBtn" style="margin-right:auto; display:none;">削除</button>
+      <button class="btn-action" id="todoCancelBtn">キャンセル</button>
+      <button class="btn-action primary" id="todoSaveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="eventModal">
   <div class="modal">
     <div class="modal-head">
@@ -2512,6 +2626,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div class="form-group">
           <label id="d-product-label">商材 <span style="font-weight:400; color:var(--text3);">（いくつでも選べます）</span></label>
           <div id="d-product" class="prod-pick" role="group" aria-labelledby="d-product-label"></div>
+          <div class="tax-hint" id="d-product-hint" style="display:none;">受注済みの取引先です。今回追加で受注する商材だけ選んでください</div>
         </div>
         <div class="form-group">
           <label for="d-first">初回商談日</label>
@@ -2538,7 +2653,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div class="form-group collapse" id="grp-d-monthly">
           <label for="d-monthly">月費（円・<strong style="color:var(--accent);">税込</strong>）</label>
           <input type="number" id="d-monthly" min="0" step="1" aria-describedby="d-monthly-hint" inputmode="numeric" placeholder="0" />
-          <div class="tax-hint" id="d-monthly-hint" data-for="d-monthly">税込で入力（税抜30万なら330,000）</div>
+          <div class="tax-hint" id="d-monthly-hint" data-for="d-monthly">税込で入力（税抜3万なら33,000）</div>
         </div>
 
         <div class="form-group collapse full" id="grp-d-kind">
@@ -2613,7 +2728,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 31;
+const APP_VERSION = 33;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -2801,8 +2916,10 @@ const state = {
 // ============== UTILS ==============
 const fmt = n => (Number(n) || 0).toLocaleString('ja-JP');
 // 金額はすべて税込。画面では「¥330,000 税込」、文章（チャッター・履歴・確認）では「¥330,000（税込）」と必ず書く
-const yenH = n => `¥${fmt(n)}<span class="tax-tag">税込</span>`;
+const yenH = n => `<span class="yen">¥${fmt(n)}<span class="tax-tag">税込</span></span>`;
 const yenT = n => `¥${fmt(n)}（税込）`;
+// 税込か確かめていない（前の税抜の欄で入れたかもしれない）金額の文章
+const yenQ = (n, ok) => ok ? yenT(n) : `¥${fmt(n)}（税込か未確認）`;
 const todayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -3710,13 +3827,18 @@ function doLogout(fromAuth) {
   state.recPristine = new Map(); state.dealPristine = new Map(); state.likeNotified = new Set();
   state.notifs = []; state.notifSeen = null; renderBell(); closeNotifPanel();
   { const bb = document.getElementById('bellBtn'); if (bb) bb.style.display = 'none'; }
-  ['chatterUnsub', 'dealsUnsub', 'callsUnsub', 'eventsUnsub', 'metaUnsub', 'accessUnsub', 'notifUnsub'].forEach(k => {
+  ['chatterUnsub', 'dealsUnsub', 'callsUnsub', 'eventsUnsub', 'todosUnsub', 'metaUnsub', 'accessUnsub', 'notifUnsub'].forEach(k => {
     if (state[k]) { try { state[k](); } catch {} state[k] = null; }
   });
   if (state.chatterTimer) { clearInterval(state.chatterTimer); state.chatterTimer = null; }
   if (state.autoCancelInterval) { clearInterval(state.autoCancelInterval); state.autoCancelInterval = null; }
   clearTimeout(autoCancelTimer);
-  state.chatter = []; state.deals = []; state.calls = []; state.events = []; state.dealsLoaded = false;
+  state.chatter = []; state.deals = []; state.calls = []; state.events = []; state.todos = []; state.dealsLoaded = false;
+  state.todosLoaded = false; state.editingTodoId = null; state.todoEditBase = null; state.todoDate = null;
+  Object.values(state.todoJustTimers || {}).forEach(clearTimeout); state.todoJustTimers = {}; state.todoJustDone = new Set();
+  { const tb = document.getElementById('todoBadge'); if (tb) tb.style.display = 'none'; }
+  ['todoBody', 'todoDashBody'].forEach(id => { const x = document.getElementById(id); if (x) x.innerHTML = ''; });
+  ['t-title', 't-memo', 't-target', 't-target-search'].forEach(id => { const x = document.getElementById(id); if (x) x.value = ''; });
   state.detailId = null; state.dealPageId = null;
   document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
   state.records = []; state.isInitialLoad = true; state.notifiedIds.clear();
@@ -3781,16 +3903,16 @@ function updatePristine(map, snap) {
   snap.forEach(d => { const x = d.data(); if (x) { try { all.set(d.id, JSON.parse(JSON.stringify(x))); } catch {} } });
   return all;
 }
-const AUDIT_IGNORE = new Set(['id', 'updatedAt', 'updatedBy', '_updatedServer', 'createdAt', 'activity', 'callCount', 'lastCallAt', 'lastCallResult', 'primaryDealId']);
+const AUDIT_IGNORE = new Set(['id', 'updatedAt', 'updatedBy', '_updatedServer', 'createdAt', 'activity', 'callCount', 'lastCallAt', 'lastCallResult', 'primaryDealId', 'taxIn', 'taxChecked', 'taxRetyped']);
 const AUDIT_LABELS = {
   name: '屋号', rep_name: '代表者', tel: '電話', mobile: '携帯', email: 'メール', url: 'URL', url2: 'URL2', url3: 'URL3', pref: '都道府県',
   industry: '業種', place: '住所・場所', map: '地図', phase: 'フェーズ', kind: '種別', leadStatus: 'リードの状況', apo_owner: 'アポ取得者', sales_owner: '営業者',
   meetingDate: '商談日時', meetingEnd: '商談終了', meet_tool: '商談方法', zoom: 'Zoom', product: '商材', planType: 'プラン', service: 'サービス', tags: 'タグ',
-  init_amount: '初期費用(税込)', monthly_amount: '月額(税込)', orderDate: '受注日', contract_start: '契約開始日', cancelled_date: '解約日', cancel_reason: '解約理由',
+  init_amount: '初期費用(税込)', monthly_amount: '月費(税込)', orderDate: '受注日', contract_start: '契約開始日', cancelled_date: '解約日', cancel_reason: '解約理由',
   init_due: '初期費用の期限', init_paid_date: '初期費用の入金日', m1_due: '1ヶ月目の期限', m2_due: '2ヶ月目の期限', m3_due: '3ヶ月目の期限',
   m1_paid_date: '1ヶ月目の入金日', m2_paid_date: '2ヶ月目の入金日', m3_paid_date: '3ヶ月目の入金日', m3_confirmed: '継続確認',
   followupDate: '次回フォロー日', followupTime: '次回フォロー時刻', memo: 'メモ', apo_memo: 'アポメモ', addOrders: '追加受注', works: '制作物', contracts: '契約書',
-  dealName: '商談名', dealPhase: 'フェーズ', customerId: '取引先', customerName: '取引先名', amount_init: '初期費用(税込)', amount_monthly: '月額(税込)',
+  dealName: '商談名', dealPhase: 'フェーズ', customerId: '取引先', customerName: '取引先名', amount_init: '初期費用(税込)', amount_monthly: '月費(税込)',
   closeDate: '受注日・失注日', lostReason: '失注理由', apoOwner: 'アポ取得者', salesOwner: '営業者', firstMeetingDate: '初回商談日',
   meet_place: '商談場所', zoom_send: '会議URLの送り方', mapUrl: '地図URL', cancel_date: '解約日', cancel_detail: '解約の詳細',
   mail_sent: 'メール送付', mail_sent_at: 'メール送付日時', lost_reason: '失注理由', lost_date: '失注日', lost_detail: '失注の詳細',
@@ -3964,6 +4086,10 @@ async function loadGlobalHistory() {
   } catch (e) { box.innerHTML = '<div class="rel-empty">変更履歴を読み込めませんでした</div>'; console.warn('global history', e); }
 }
 document.getElementById('globalHistBtn').addEventListener('click', loadGlobalHistory);
+document.getElementById('taxPendingBanner').addEventListener('click', () => {
+  switchTab('settings');
+  setTimeout(() => { const p = document.getElementById('taxPanel'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+});
 function renderHistoryInto() {
   const el = document.getElementById('histBox');
   if (el && el.dataset.for === state.histFor) el.innerHTML = historyHTML(state.histList);
@@ -4036,7 +4162,7 @@ async function addActivity(rec, type, text) {
 }
 
 // ============== TAB SWITCH ==============
-const VIEW_NAMES = ['dashboard','chatter','calendar','leadlist','all','deals','payments','active','dup','reports','settings','record','dealpage'];
+const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','dup','reports','settings','record','dealpage'];
 // タブ切替はURL（#/タブ名）経由で行う。戻るボタン・ブックマークが効くようにするため
 function switchTab(name) { navigate({ type: 'tab', name }); if (name === 'settings' && iAmAdmin()) loadRequests().then(renderAccessPanel); }
 function showTab(name) {
@@ -4055,6 +4181,7 @@ function showTab(name) {
   else if (name === 'active') renderActive();
   else if (name === 'dup') renderDup();
   else if (name === 'chatter') renderChatter();
+  else if (name === 'todo') renderTodo();
   else if (name === 'calendar') renderCalendar();
   else if (name === 'reports') renderReports();
   else if (name === 'settings') renderSettings();
@@ -4092,6 +4219,7 @@ function renderAll() {
   // Re-render currently active view
   const active = document.querySelector('.nav-tab.active')?.dataset.tab || 'dashboard';
   if (active === 'dashboard') renderDashboard();
+  else if (active === 'todo') renderTodo();
   else if (active === 'leadlist') renderLeadList();
   else if (active === 'deals') renderDealList();
   else if (active === 'all') renderAllTable();
@@ -4217,7 +4345,16 @@ function isCurrentDashMonth() {
   const n = new Date();
   return state.dashYear === n.getFullYear() && state.dashMonth === n.getMonth();
 }
+function renderTaxBanner() {
+  const el = document.getElementById('taxPendingBanner');
+  if (!el) return;
+  const n = state.appEntered && iAmAdmin() ? taxPendingCount() : 0;
+  el.style.display = n ? '' : 'none';
+  el.textContent = n ? `💴 税込か税抜か確認していない金額がある取引先：${n}社（タップで確認）` : '';
+}
 function renderDashboard() {
+  renderTaxBanner();
+  renderTodoDash();
   const today = new Date();
   const month = dashMonthKey();
   const monthLabelShort = isCurrentDashMonth() ? '今月' : `${state.dashMonth+1}月`;
@@ -4481,6 +4618,7 @@ function notifText(n) {
   if (n.type === 'like') return `${who}さんがあなたの投稿にいいねしました ${snip}`;
   if (n.type === 'comment') return `${who}さんがあなたの投稿にコメントしました ${snip}`;
   if (n.type === 'apo') return `${who}さんが取ったアポの営業者になりました ${snip}`;
+  if (n.type === 'todo') return `${who}さんがあなたにTODOを入れました ${snip}`;
   return `${who}さんがあなたをメンションしました ${snip}`;
 }
 function systemNotify(n) {
@@ -4502,7 +4640,7 @@ function renderNotifPanel() {
   const el = document.getElementById('notifList');
   const list = (state.notifs || []).slice(0, 100);
   el.innerHTML = list.length ? list.map(n => `<button type="button" class="notif-row${n.read ? '' : ' unread'}" data-nid="${esc(n.id)}">
-      <span class="notif-ic">${n.type === 'like' ? '👍' : n.type === 'comment' ? '💬' : n.type === 'apo' ? '📞' : '＠'}</span>
+      <span class="notif-ic">${n.type === 'like' ? '👍' : n.type === 'comment' ? '💬' : n.type === 'apo' ? '📞' : n.type === 'todo' ? '✅' : '＠'}</span>
       <span class="notif-main"><span class="notif-text">${esc(notifText(n))}</span><span class="notif-time">${esc(chatterTimeLabel(n.at))}</span></span>
     </button>`).join('') : '<div class="rel-empty" style="padding:16px;">通知はまだありません</div>';
   el.querySelectorAll('[data-nid]').forEach(b => b.addEventListener('click', () => openNotif(b.dataset.nid)));
@@ -4523,6 +4661,15 @@ function openNotif(id) {
   if (!n) return;
   if (!n.read) { n.read = true; renderBell(); markNotifRead([id]); }
   closeNotifPanel();
+  if (n.type === 'todo' || /^todo:/.test(n.postId || '')) {
+    const tid = String(n.postId || '').replace(/^todo:/, '');
+    const t = (state.todos || []).find(x => x.id === tid);
+    if (!t && state.todosLoaded) { toast('このTODOは削除されています', true); return; }
+    state.todoDate = !t || t.date === todayStr() ? null : t.date;
+    state.todoScope = t && !todoMine(t) ? 'all' : 'mine';
+    navigate({ type: 'tab', name: 'todo' });
+    return;
+  }
   if (n.postId && state.chatter.some(p => p.id === n.postId)) {
     state.chatterFilter = ''; state.chatterSearch = '';
     const si = document.getElementById('chSearch'); if (si) si.value = '';
@@ -4916,6 +5063,7 @@ function setupProdPick(id) {
     // 選び方が開いた時と同じなら、保存されていた文字をそのまま返す（並び順の違いだけで「変更あり」にしない）
     get() {
       const sel = [...el.querySelectorAll('input:checked')].map(cb => cb.value);
+      if (!sel.length) return '';
       const orig = splitProducts(el.__orig);
       if (sel.length === orig.length && sel.every(x => orig.includes(x))) return String(el.__orig || '');
       return joinProducts(sel);
@@ -5165,6 +5313,7 @@ function subscribeDeals() {
     if (active === 'deals') renderDealList();
     else if (active === 'dashboard') renderDashboard();
     else if (active === 'reports') renderPerformance();
+    else if (active === 'settings') renderTaxPanel();   // 税込チェックは商談の印も見るので、商談が変わったら出し直す
   }, err => console.error('deals onSnapshot:', err));
 }
 
@@ -5996,10 +6145,17 @@ function updateDealKindField() {
 }
 document.querySelectorAll('input[name="d-kind"]').forEach(r => r.addEventListener('change', updateDealKindField));
 function openDealModal(dealId, customerId) {
+  if (state.dealSaving) { toast('商談を保存中です。終わってから開いてください', true); return; }
   if (!ensureMe()) return;
   refreshMemberSelects();
   state.editingDealId = dealId || null;
+  state.dealModalSeq = (state.dealModalSeq || 0) + 1;
+  state.dealOpenedAsNew = !dealId;
   state.dealEditBase = dealId ? (((state.deals.find(x => x.id === dealId)) || {})[BASE] || null) : null;
+  // 新しい商談のIDは開いた時に1つだけ決める（保存が途中で止まって押し直しても、2件目を作らない）
+  state.newDealId = dealId ? null : 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  state.newDealAt = isoNow();
+  document.getElementById('d-product-hint').style.display = 'none';
   document.getElementById('shodanTitle').textContent = dealId ? '🤝 商談を編集' : '🤝 商談報告';
   document.getElementById('shodanDeleteBtn').style.display = dealId ? '' : 'none';
   ['d-name','d-init','d-monthly','d-memo','d-first','d-close'].forEach(id => document.getElementById(id).value = '');
@@ -6010,6 +6166,7 @@ function openDealModal(dealId, customerId) {
 
   setPickerValue('d-target', '');
   document.getElementById('d-product').value = '';   // 前に開いた商談の商材を持ち越さない
+  state.dealAutoProd = '';
   const d = dealId ? state.deals.find(x => x.id === dealId) : null;
   if (d) {
     setPickerValue('d-target', d.customerId || '');
@@ -6031,6 +6188,8 @@ function openDealModal(dealId, customerId) {
       document.getElementById('d-name').value = c.name || '';
       // 受注済みの取引先（追加の提案）では、今の商材を最初からチェックしない（足し間違いを防ぐ）
       document.getElementById('d-product').value = accountHasOrder(c) ? '' : (c.product || '');
+      state.dealAutoProd = document.getElementById('d-product').value;
+      document.getElementById('d-product-hint').style.display = accountHasOrder(c) ? '' : 'none';
       document.getElementById('d-apo-owner').value = c.apo_owner || '';
       if (c.meetingDate) document.getElementById('d-first').value = c.meetingDate.slice(0, 10);
     }
@@ -6038,13 +6197,39 @@ function openDealModal(dealId, customerId) {
   updateDealFields();
   shodanModal.classList.add('open');
 }
+// 取引先・商談を1件ずつサーバーから読み直して、手元の一覧を最新にする（読めなければ手元のまま）
+async function refreshDocsFromServer(recordId, dealId) {
+  const swap = (arr, id, data) => {
+    const i = arr.findIndex(x => x.id === id);
+    if (i < 0 || !data) return;
+    const item = { ...data, id }; item[BASE] = arr[i][BASE]; arr[i] = item;
+  };
+  try {
+    const [r, d] = await withTimeout(Promise.all([
+      recordId ? getDoc(doc(state.db, COLLECTION, recordId)) : null,
+      dealId ? getDoc(doc(state.db, DEALS_COLLECTION, dealId)) : null
+    ]), 3000);
+    if (r && r.exists()) swap(state.records, recordId, r.data());
+    if (d && d.exists()) {
+      // 押し直し（前の保存で商談だけ入った）の時は、まだ手元に無いので足す
+      if (!state.deals.some(x => x.id === dealId) && d.data().dealName) { const item = { ...d.data(), id: dealId }; item[BASE] = null; state.deals.unshift(item); }
+      else swap(state.deals, dealId, d.data());
+    }
+  } catch (e) { /* 電波が悪い時は手元の値で続ける */ }
+}
 function accountHasOrder(c) { return !!(c && (c.primaryDealId || addOrdersOf(c).length)); }
 function applyDealTarget(id) {
   const c = state.records.find(r => r.id === id);
   if (!c) return;
   if (!document.getElementById('d-name').value) document.getElementById('d-name').value = c.name || '';
   if (c.apo_owner) document.getElementById('d-apo-owner').value = c.apo_owner;
-  if (c.product && !document.getElementById('d-product').value && !accountHasOrder(c)) document.getElementById('d-product').value = c.product;
+  // 新しい商談で、商材が「前に自動で入れた値のまま」なら、選び直した取引先の商材に入れ替える（前の取引先の商材を持ち越さない）
+  const dp = document.getElementById('d-product');
+  if (state.dealOpenedAsNew && dp.value === (state.dealAutoProd || '')) {
+    dp.value = accountHasOrder(c) ? '' : (c.product || '');
+    state.dealAutoProd = dp.value;
+  } else if (c.product && !dp.value && !accountHasOrder(c)) dp.value = c.product;
+  if (state.dealOpenedAsNew) document.getElementById('d-product-hint').style.display = accountHasOrder(c) ? '' : 'none';
   if (c.meetingDate && !document.getElementById('d-first').value) document.getElementById('d-first').value = c.meetingDate.slice(0, 10);
   updateDealKindField();
 }
@@ -6056,12 +6241,13 @@ initPicker('d-target', {
 document.getElementById('d-phase').addEventListener('change', updateDealFields);
 document.getElementById('shodanReportBtn').addEventListener('click', () => openDealModal(null, null));
 document.getElementById('newDealBtn').addEventListener('click', () => openDealModal(null, null));
-document.getElementById('shodanModalClose').addEventListener('click', () => shodanModal.classList.remove('open'));
-document.getElementById('shodanCancelBtn').addEventListener('click', () => shodanModal.classList.remove('open'));
-shodanModal.addEventListener('click', e => { if (e.target === shodanModal) shodanModal.classList.remove('open'); });
+// 保存中は閉じない（保存の途中で別の商談を開いて混ざらないように）
+document.getElementById('shodanModalClose').addEventListener('click', () => { if (!state.dealSaving) shodanModal.classList.remove('open'); });
+document.getElementById('shodanCancelBtn').addEventListener('click', () => { if (!state.dealSaving) shodanModal.classList.remove('open'); });
+shodanModal.addEventListener('click', e => { if (e.target === shodanModal && !state.dealSaving) shodanModal.classList.remove('open'); });
 
 document.getElementById('shodanDeleteBtn').addEventListener('click', async () => {
-  if (!state.editingDealId) return;
+  if (!state.editingDealId || state.dealSaving) return;
   if (!confirm('この商談を削除しますか?')) return;
   try {
     const deletedId = state.editingDealId;
@@ -6112,10 +6298,58 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
   if (!isNagare && !sales) { toast('営業者を選択してください', true); return; }
   if (isLost && !lostReason) { toast('失注理由を選択してください', true); return; }
 
+  // 押した瞬間のサーバーの値で、取引先と商談を最新にしてから計算する（画面の更新が遅れていても、他の人や税込チェックの変更を戻さない）
+  if (state.dealSaving) return;
+  state.dealSaving = true;
+  const seqAtPress = state.dealModalSeq;
+  const sb = document.getElementById('shodanConfirmBtn'); sb.disabled = true;
+  const sbText = sb.textContent; sb.textContent = '保存中…';
+  showLoading(true);   // 読み直しの間は画面を触れないようにする（別の商談を開いて混ざらないように）
+  // 付け替えの時は元の取引先も読み直す（古い手元の値で元の取引先を書き戻さない）
+  const editingNow = state.deals.find(x => x.id === (state.editingDealId || state.newDealId));
+  const fromCust = editingNow && editingNow.customerId && editingNow.customerId !== customerId ? editingNow.customerId : null;
+  try {
+    if (navigator.onLine !== false) {
+      await refreshDocsFromServer(customerId, state.editingDealId || state.newDealId);
+      if (fromCust) await refreshDocsFromServer(fromCust, null);
+    }
+  } finally { sb.textContent = sbText; }
+  if (state.dealModalSeq !== seqAtPress || !document.getElementById('shodanModal').classList.contains('open')) {   // 途中で画面が変わったら保存しない
+    state.dealSaving = false; sb.disabled = false; showLoading(false); return;
+  }
+  // 保存が終わるまで読み込み画面のまま（別の画面を開いて混ざらないように）。最後に必ず外す
+  // 電波が弱く書き込みの返事が来ない時は、8秒で画面を戻す（保存は電波が戻ったら続く。2件目の商談は保存が終わるまで開けない）
+  state.dealSaveSlow = false;
+  const slowTimer = setTimeout(() => {
+    state.dealSaveSlow = true;
+    showLoading(false);
+    document.getElementById('shodanModal').classList.remove('open');
+    toast('電波が弱いため保存を待っています。つながると保存されます（アプリは閉じないでください）', true);
+  }, 8000);
+  let saved = false;
+  try { saved = await saveDealReport(); } finally {
+    clearTimeout(slowTimer); state.dealSaving = false; sb.disabled = false;
+    if (!state.dealSaveSlow) showLoading(false);   // 先に戻していた時は、他の操作の読み込み画面を消さない
+  }
+  // 電波待ちで画面を閉じた後に失敗した時は、入力を残したまま画面を開き直す
+  if (!saved && state.dealSaveSlow && state.dealModalSeq === seqAtPress && !document.querySelector('.modal-overlay.open')) {
+    document.getElementById('shodanModal').classList.add('open');
+    toast('保存できませんでした。入力は残っています。電波を確認してもう一度保存してください', true);
+  }
+  async function saveDealReport() {
   const customer = state.records.find(r => r.id === customerId);
   // 他に受注がある取引先で新しく受注にする時は「追加受注か契約変更か」を必ず選ぶ
   let replaceDeal = null;
-  if (document.getElementById('grp-d-kind').classList.contains('show')) {
+  // 契約変更の保存が途中で止まった後の押し直し: 置き換え済みにした前の受注をそのまま使う（選び直しで止まらない）
+  const myDealId = state.editingDealId || state.newDealId;
+  const custNow = state.records.find(r => r.id === customerId);
+  // 取引先がまだ前の受注を数えている時だけ（置き換えが最後まで終わっていれば、普通の保存として扱う）
+  const halfReplaced = myDealId && custNow ? state.deals.find(x => x.customerId === customerId && x.dealPhase === 'changed' && x.replacedBy === myDealId
+    && (custNow.primaryDealId === x.id || addOrdersOf(custNow).some(o => o.dealId === x.id))
+    && custNow.primaryDealId !== myDealId && !addOrdersOf(custNow).some(o => o.dealId === myDealId)
+    && isWonDealPhase(document.getElementById('d-phase').value)) : null;
+  if (halfReplaced) replaceDeal = halfReplaced;
+  else if (document.getElementById('grp-d-kind').classList.contains('show')) {
     const kind = (document.querySelector('input[name="d-kind"]:checked') || {}).value;
     if (!kind) { toast('「追加受注」か「契約変更」かを選んでください', true); return; }
     if (kind === 'replace') {
@@ -6160,11 +6394,17 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
   try {
     const prev = state.editingDealId ? state.deals.find(x => x.id === state.editingDealId) : null;
     const deal = {
-      ...(prev || { id: 'd_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), createdAt: isoNow() }),
+      ...(prev || state.deals.find(x => x.id === state.newDealId) || { id: state.newDealId || ('d_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)), createdAt: state.newDealAt || isoNow() }),
       customerId, customerName: customer ? customer.name : '',
       dealName,
       dealPhase: phase,
-      product: document.getElementById('d-product').value,
+      product: (() => {
+        const v = document.getElementById('d-product').value;
+        const b = state.dealEditBase;
+        // 開いた時から商材を触っていなければ、今の保存値（他の人が直した値）を使う
+        if (prev && b && v === String(b.product || '')) return prev.product || '';
+        return v;
+      })(),
       firstMeetingDate: document.getElementById('d-first').value || '',
       closeDate,
       amount_init: isWin ? init : 0,
@@ -6177,10 +6417,20 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
     };
     // 税込で入れた金額（この画面は税込で入力）。金額を入れ直した時だけ印を付ける（前の税抜の金額は「税込チェック」で確かめる）
     // 印を付けるのは「金額が初めて入った」時だけ（前の税抜の金額を一部だけ直した時は付けず、税込チェックで確かめる）
+    // この保存で金額を変えたか（変えていなければ、取引先側の金額（取引先の編集で直した額・税込に直した額）を商談の額で上書きしない）
+    // 比べるのは「開いた時の値」（読み直した今の値ではない。押し直しの時に変えた分を取りこぼさない）
+    const eb = state.dealEditBase;
+    const amountsTouched = !prev || !eb || eb.customerId !== customerId || !isWonDealPhase(eb.dealPhase) || (Number(eb.amount_init) || 0) !== init || (Number(eb.amount_monthly) || 0) !== monthly;
     const taxNew = isWin && (init > 0 || monthly > 0) && (!prev || !!prev.taxChecked || (!(Number(prev.amount_init) > 0) && !(Number(prev.amount_monthly) > 0)));
-    if (taxNew) deal.taxChecked = { mode: 'input', at: isoNow(), by: getMe() || '' };
+    if (taxNew) deal.taxChecked = (prev && prev.taxChecked) ? prev.taxChecked : { mode: 'input', at: isoNow(), by: getMe() || '' };
+    // 確認前の古い商談で金額を打ち直した時は、その金額に「税込の欄で入れ直した」印（税込チェックで最初からチェックを付けない）
+    else if (isWin && prev) {
+      const rt = { ...(prev.taxRetyped || {}) };
+      if ((Number(prev.amount_init) || 0) !== init && init > 0) rt.amount_init = true;
+      if ((Number(prev.amount_monthly) || 0) !== monthly && monthly > 0) rt.amount_monthly = true;
+      if (Object.keys(rt).length) deal.taxRetyped = rt;
+    }
     if (prev && state.dealEditBase) deal[BASE] = state.dealEditBase;
-    await saveDeal(deal);
 
     // 付け替え: 元の取引先からこの商談の受注を外す（1件目だった場合は追加受注を繰り上げる）
     if (moveFrom) {
@@ -6202,6 +6452,11 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       }
     }
 
+    // 商談の保存は、元の取引先から外した後（途中で止まって押し直しても、元の取引先に受注が残らない）
+    await saveDeal(deal);
+    // ここから先で止まって押し直した時は「この商談の編集」として扱う（取引先を変えて押し直しても、元の取引先に残らない）
+    if (!state.editingDealId) { state.editingDealId = deal.id; state.dealEditBase = null; }
+
     // 契約変更: 前の受注商談を「契約変更(置き換え済)」にする
     let replacedPrimary = false;
     if (replaceDeal) {
@@ -6213,8 +6468,11 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       const upd = { ...customer, kind: 'account', updatedAt: isoNow() };
       const act = Array.isArray(customer.activity) ? [...customer.activity] : [];
       // 商材を取引先にも反映: 1件目の受注ならその商材に、追加受注なら足す、まだ受注前なら取引先が空の時だけ入れる
+      // 取引先に反映するのは「商材を変えた」「新しい商談」「受注になった」「取引先を付け替えた」時だけ（メモだけの保存で取引先の商材を上書きしない）
+      const ebp = state.dealEditBase;
+      const productChanged = !prev || !ebp || String(ebp.product || '') !== String(deal.product || '') || !isWonDealPhase(ebp.dealPhase) || ebp.customerId !== customer.id;
       const syncProduct = (mode) => {
-        if (!deal.product) return;
+        if (!deal.product || !productChanged) return;
         if (mode === 'replace') upd.product = deal.product;
         else if (mode === 'add') upd.product = joinProducts([...splitProducts(upd.product), ...splitProducts(deal.product)]);
         else if (!String(upd.product || '').trim()) upd.product = deal.product;
@@ -6230,7 +6488,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           ['init_due', 'init_paid_date', 'm1_due', 'm1_paid_date', 'm2_due', 'm2_paid_date', 'm3_due', 'm3_paid_date', 'contract_start'].forEach(k => { upd[k] = ''; });
           upd.init_amount = 0; upd.monthly_amount = 0; upd.taxIn = false;
         }
-        act.unshift({ at: isoNow(), type: 'system', text: `🔁 契約変更: 「${replaceDeal.dealName}」(初期${yenT(replaceDeal.amount_init)}/月${yenT(replaceDeal.amount_monthly)}) → 「${dealName}」(初期${yenT(init)}/月${yenT(monthly)}) (${sales})` });
+        act.unshift({ at: isoNow(), type: 'system', text: `🔁 契約変更: 「${replaceDeal.dealName}」(初期${yenQ(replaceDeal.amount_init, !!replaceDeal.taxChecked)}/月${yenQ(replaceDeal.amount_monthly, !!replaceDeal.taxChecked)}) → 「${dealName}」(初期${yenQ(init, !!deal.taxChecked)}/月${yenQ(monthly, !!deal.taxChecked)}) (${sales})` });
       }
       // クロスセル判定: この取引先に「他の受注商談」があるか / この商談が既に追加受注か
       const otherWon = state.deals.filter(x => x.customerId === customer.id && x.id !== deal.id && isWonDealPhase(x.dealPhase) && !(replaceDeal && x.id === replaceDeal.id))
@@ -6273,14 +6531,18 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         o.dealId = deal.id; o.dealName = dealName.slice(0, 100); o.product = deal.product || '';
         o.orderDate = closeDate || o.orderDate || startDay;
         o.contract_start = o.contract_start || startDay;
-        o.init_amount = init; o.monthly_amount = monthly;
-        if (taxNew && (!existingAdd || existingAdd.taxIn)) o.taxIn = true; else if (!taxNew) delete o.taxIn;
+        const keepAo = existingAdd && !amountsTouched;
+        if (!keepAo) { o.init_amount = init; o.monthly_amount = monthly; }
+        if (keepAo) { /* 金額を変えていない保存: 追加受注の金額・印はそのまま */ }
+        else if (taxNew) o.taxIn = true;
+        else if (existingAdd && ((Number(existingAdd.init_amount) || 0) !== init || (Number(existingAdd.monthly_amount) || 0) !== monthly)) delete o.taxIn;
+        if (!taxNew && deal.taxRetyped) o.taxRetyped = { ...(o.taxRetyped || {}), ...(deal.taxRetyped.amount_init ? { init_amount: true } : {}), ...(deal.taxRetyped.amount_monthly ? { monthly_amount: true } : {}) };
         o.salesOwner = sales;
-        if (init && !o.init_due) o.init_due = addDays(o.contract_start, 14);
-        if (monthly) [1, 2, 3].forEach(m => { if (!o[`m${m}_due`]) o[`m${m}_due`] = addMonths(o.contract_start, m); });
+        if (Number(o.init_amount) && !o.init_due) o.init_due = addDays(o.contract_start, 14);
+        if (Number(o.monthly_amount)) [1, 2, 3].forEach(m => { if (!o[`m${m}_due`]) o[`m${m}_due`] = addMonths(o.contract_start, m); });
         upd.addOrders = [...addOrdersOf(upd).filter(x => x.dealId !== deal.id), o];
         syncProduct('add');
-        act.unshift({ at: isoNow(), type: 'system', text: `🎉 追加受注「${o.dealName}」(${sales}) 初期${yenT(init)} / 月費${yenT(monthly)}` });
+        act.unshift({ at: isoNow(), type: 'system', text: `🎉 追加受注「${o.dealName}」(${sales}) 初期${yenQ(o.init_amount, !!deal.taxChecked)} / 月費${yenQ(o.monthly_amount, !!deal.taxChecked)}` });
       } else if (isWin) {
         upd.primaryDealId = deal.id;
         syncProduct(addOrdersOf(upd).length ? 'add' : 'replace');
@@ -6292,14 +6554,19 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         upd.lost_reason = ''; upd.lost_date = ''; upd.lost_detail = '';
         // 1件目の金額が税込で入った印は「取引先にまだ金額が無かった」時だけ
         // 1件目の金額はこの商談の金額で丸ごと置き換わるので、印も商談に合わせる
-        if (taxNew) upd.taxIn = true;
-        else if (!taxNew && ((Number(customer.init_amount) || 0) !== init || (Number(customer.monthly_amount) || 0) !== monthly)) delete upd.taxIn;
-        upd.init_amount = init; upd.monthly_amount = monthly;
-        upd.planType = (init && monthly) ? 'full' : init ? 'init_only' : monthly ? 'monthly_only' : 'none';
+        const keepAcc = !amountsTouched && customer.primaryDealId === deal.id && !replacedPrimary && (Number(customer.init_amount) > 0 || Number(customer.monthly_amount) > 0);
+        const pI = keepAcc ? (Number(customer.init_amount) || 0) : init, pM = keepAcc ? (Number(customer.monthly_amount) || 0) : monthly;
+        if (!keepAcc) {
+          if (taxNew) upd.taxIn = true;
+          else if ((Number(customer.init_amount) || 0) !== init || (Number(customer.monthly_amount) || 0) !== monthly) delete upd.taxIn;
+          if (!taxNew && deal.taxRetyped) upd.taxRetyped = { ...(customer.taxRetyped || {}), ...(deal.taxRetyped.amount_init ? { init_amount: true } : {}), ...(deal.taxRetyped.amount_monthly ? { monthly_amount: true } : {}) };
+        }
+        upd.init_amount = pI; upd.monthly_amount = pM;
+        upd.planType = (pI && pM) ? 'full' : pI ? 'init_only' : pM ? 'monthly_only' : 'none';
         // 入金期限の基準日。未設定だと作成日基準になり即「期限超過」になるため必ず入れる
         upd.contract_start = upd.contract_start || startDay;
-        if (init && !upd.init_due) upd.init_due = addDays(startDay, 14);
-        if (monthly) {
+        if (pI && !upd.init_due) upd.init_due = addDays(startDay, 14);
+        if (pM) {
           if (!upd.m1_due) upd.m1_due = addMonths(upd.contract_start, 1);
           if (!upd.m2_due) upd.m2_due = addMonths(upd.contract_start, 2);
           if (!upd.m3_due) upd.m3_due = addMonths(upd.contract_start, 3);
@@ -6307,7 +6574,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         if (replacedPrimary) { upd.orderDate = closeDate || startDay; upd.phase = 'order'; }
         // 新しい受注（まだ入金が1件も無い）・契約変更（入金が無い時だけ起きる）は、受注後の進み具合を「受注」から記録し直す
         if (replacedPrimary || (!upd.prodStage && !hasAnyPayment(customer))) { upd.prodStage = 'order'; upd.prodStageDates = { order: upd.orderDate || startDay }; }
-        act.unshift({ at: isoNow(), type: 'system', text: `🎉 受注 (${sales}) 初期${yenT(init)} / 月費${yenT(monthly)}` });
+        act.unshift({ at: isoNow(), type: 'system', text: `🎉 受注 (${sales}) 初期${yenQ(pI, !!deal.taxChecked)} / 月費${yenQ(pM, !!deal.taxChecked)}` });
       } else if (isLost && (otherWon.length || (PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && !prevCounted))) {
         // 既存のお客さん（他に受注あり）への追加提案が失注 → 取引先は失注にしない
         dropAddOrder();
@@ -6366,8 +6633,8 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
 【商談名】${dealName}
 【フェーズ】${dealPhaseInfo(phase).label}
 【商材】${deal.product || '—'}${isWin ? `
-【初期費用】${yenT(init)}
-【月費】${yenT(monthly)}` : ''}${isLost ? `
+【初期費用】${yenQ(init, !!deal.taxChecked)}
+【月費】${yenQ(monthly, !!deal.taxChecked)}` : ''}${isLost ? `
 【失注理由】${LOST_REASONS[lostReason] || '—'}` : ''}
 【アポ取得者】${deal.apoOwner || '—'}
 【営業者】${sales}
@@ -6379,9 +6646,13 @@ ${memo}`;
 
     shodanModal.classList.remove('open');
     toast(ok ? '✓ 商談報告をチャッターに流しました' : '⚠ 保存しましたがチャッター投稿に失敗', !ok);
-    if (currentRoute.type === 'tab') switchTab('chatter'); else refreshOpenPage();
-  } catch (e) { console.error(e); toast('失敗: ' + (e.message || ''), true); }
+    // 電波待ちで先に画面を戻した時は、別の画面に勝手に移らない
+    if (state.dealSaveSlow) refreshOpenPage();
+    else if (currentRoute.type === 'tab') switchTab('chatter'); else refreshOpenPage();
+    return true;
+  } catch (e) { console.error(e); toast('失敗: ' + (e.message || ''), true); return false; }
   finally { btn.disabled = false; }
+  }
 });
 
 // ================== 4. 商談一覧 ==================
@@ -7195,7 +7466,7 @@ function monthInCallsWindow(y, m) { return new Date(y, m, 1).getTime() >= callsC
 // ==================================================================
 // ============ 会社ごとのURL / 全画面ページ（Salesforce型） ============
 // ==================================================================
-const ROUTE_TABS = new Set(['dashboard','chatter','calendar','leadlist','all','deals','payments','active','dup','reports','settings']);
+const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','dup','reports','settings']);
 let currentRoute = { type: 'tab', name: 'dashboard' };
 function parseHash() {
   const h = String(location.hash || '').replace(/^#\/?/, '');
@@ -7332,6 +7603,7 @@ function relPanel(title, count, btnHTML, bodyHTML) {
   </div>`;
 }
 function renderRecordSide(rec) {
+  try { state._recTodoSig = recTodoSig(rec.id); } catch {}
   const el = document.getElementById('recordSide');
   const isLead = recKind(rec) === 'lead';
   const small = 'style="padding:4px 10px; min-height:28px; font-size:11px;"';
@@ -7366,6 +7638,11 @@ function renderRecordSide(rec) {
         <div class="rel-sub">${ev.time ? esc(ev.time) + (ev.endTime ? '〜' + esc(ev.endTime) : '') : '時間未定'}${ev.member ? ' ／ ' + esc(ev.member) : ''}</div>
       </div></div>`).join('') : '<div class="rel-empty">予定はありません</div>';
 
+  const recTodos = (state.todos || []).filter(t => t.recordId === rec.id).sort(todoSort);
+  const recTodoOpen = recTodos.filter(t => !t.done || state.todoJustDone.has(t.id));
+  const todosHTML = recTodos.length
+    ? recTodoOpen.slice(0, 30).map(t => todoRowHTML(t, { showDate: true, compact: true, noRec: true })).join('') + (recTodoOpen.length ? '' : '<div class="rel-empty">残っているTODOはありません</div>') + (recTodos.length - recTodoOpen.length ? `<div class="rel-empty">完了 ${recTodos.length - recTodoOpen.length}件</div>` : '')
+    : '<div class="rel-empty">TODOはありません</div>';
   const posts = state.chatter.filter(pp => pp.recordId === rec.id);
   const postsHTML = posts.length ? posts.map(pp => {
     const t = CH_TYPES[pp.type] || CH_TYPES.manual;
@@ -7382,11 +7659,13 @@ function renderRecordSide(rec) {
   el.innerHTML =
     (isLead ? '' : relPanel('🤝 商談', deals.length, `<button class="btn-action primary" ${small} data-sideact="deal">＋ 商談報告</button>`, dealsHTML)) +
     (isLead ? '' : relPanel('📄 契約書', ctItems.length, contractFolderBtnHTML(), contractHTML)) +
+    relPanel('✅ TODO（残り）', recTodoOpen.length, `<button class="btn-action" ${small} data-sideact="todo">＋ TODO</button>`, `<div class="todo-side">${todosHTML}</div>`) +
     relPanel('☎ 架電履歴', calls.length, `<button class="btn-action" ${small} data-sideact="call">☎ 架電</button>`, callsHTML) +
     relPanel('📅 予定', evs.length, `<button class="btn-action" ${small} data-sideact="event">＋ 予定</button>`, evsHTML) +
     relPanel('💬 チャッター（全期間）', posts.length, '', postsHTML);
 
   bindContractPanel(el);
+  el.querySelectorAll('.todo-side').forEach(bindTodoRows);
   el.querySelectorAll('[data-godeal]').forEach(r => r.addEventListener('click', () => openDealPage(r.dataset.godeal)));
   el.querySelectorAll('[data-goevent]').forEach(r => r.addEventListener('click', () => openEventModal(r.dataset.goevent, null)));
   el.querySelectorAll('[data-editcall]').forEach(r => r.addEventListener('click', () => openCallEditModal(r.dataset.editcall)));
@@ -7394,6 +7673,7 @@ function renderRecordSide(rec) {
     const a = b.dataset.sideact;
     if (a === 'deal') openDealModal(null, rec.id);
     else if (a === 'call') openCallModal(rec.id);
+    else if (a === 'todo') openTodoModal(null, { recordId: rec.id, date: todayStr() });
     else if (a === 'event') {
       openEventModal(null, todayStr());
       setPickerValue('e-target', rec.id);
@@ -8506,7 +8786,13 @@ document.getElementById('leadSaveBtn').addEventListener('click', async () => {
     const had = existingForOrder && (Number(existingForOrder.init_amount) > 0 || Number(existingForOrder.monthly_amount) > 0);
     const changed = existingForOrder && ((Number(existingForOrder.init_amount) || 0) !== rec.init_amount || (Number(existingForOrder.monthly_amount) || 0) !== rec.monthly_amount);
     if ((rec.init_amount > 0 || rec.monthly_amount > 0) && (!had || existingForOrder.taxIn)) rec.taxIn = true;
-    else if (changed && existingForOrder && !existingForOrder.taxIn) rec.taxIn = false;
+    else if (changed && existingForOrder && !existingForOrder.taxIn) {
+      rec.taxIn = false;
+      const rt = { ...(existingForOrder.taxRetyped || {}) };
+      if ((Number(existingForOrder.init_amount) || 0) !== rec.init_amount && rec.init_amount > 0) rt.init_amount = true;
+      if ((Number(existingForOrder.monthly_amount) || 0) !== rec.monthly_amount && rec.monthly_amount > 0) rt.monthly_amount = true;
+      rec.taxRetyped = rt;
+    }
   }
   const formOrderDate = document.getElementById('f-order-date').value;
   rec.followupTime = rec.followupDate ? document.getElementById('f-followup-time').value : '';
@@ -8768,6 +9054,7 @@ function buildDetailBody(id) {
       <div class="detail-row"><div class="label">サービス</div><div class="value">${esc(rec.service || '—')}</div></div>
       <div class="detail-row"><div class="label">契約開始</div><div class="value">${fmtDate(rec.contract_start)}</div></div>
       <div class="detail-row"><div class="label">合計受領</div><div class="value mono" style="color:var(--green); font-weight:700;">${yenH(totalReceived(rec))}</div></div>
+      ${recKind(rec) !== 'lead' && taxLinesOf(rec).length ? `<div class="tax-hint" style="color:var(--orange); margin:4px 0 8px;">⚠ この取引先には、税込か税抜かまだ確認していない金額があります（管理者が設定の「金額の税込チェック」で確認します）</div>` : ''}
       ${paymentGridHTML}
       ${aoHTML}
     ${quickActionsHTML ? `<div class="quick-actions">${quickActionsHTML}</div>` : ''}
@@ -9270,8 +9557,11 @@ document.getElementById('leadModal').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    const gl = document.getElementById('globalLoading');
+    if ((gl && gl.classList.contains('show')) || state.dealSaving) return;   // 保存中は閉じない
     const open = document.querySelector('.modal-overlay.open');
     if (open && open.id === 'leadModal') closeLeadModal();
+    else if (open && open.id === 'todoModal') closeTodoModal();
     else if (open) open.classList.remove('open');
   }
 });
@@ -9294,13 +9584,348 @@ document.getElementById('allClearBtn').addEventListener('click', () => {
 document.getElementById('paymentsFilter').addEventListener('change', () => { state.paymentsFilter = document.getElementById('paymentsFilter').value; state.paymentsPage = 1; renderPayments(); });
 document.getElementById('activeFilter').addEventListener('change', () => { state.activeFilter = document.getElementById('activeFilter').value; state.activePage = 1; renderActive(); });
 
+// ================== TODO（その日にやること・みんなで共有） ==================
+const TODOS_COLLECTION = 'crm_todos';
+state.todos = []; state.todoDate = null; state.todoScope = 'mine'; state.todoShowDone = false; state.editingTodoId = null;
+state.todoBusy = new Set(); state.todoJustDone = new Set();
+function todoShift(ds, n) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ds || ''));
+  const d = m ? new Date(+m[1], +m[2] - 1, +m[3] + n) : new Date();
+  return ymd(d);
+}
+function todoViewDate() { return state.todoDate || todayStr(); }
+function todoValidDate(ds) { return /^\d{4}-\d{2}-\d{2}$/.test(String(ds || '')) && todoShift(ds, 0) === ds; }
+function todoDateLabel(ds) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ds); if (!m) return ds;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  const t = todayStr();
+  const rel = ds === t ? '（今日）' : ds === todoShift(t, 1) ? '（明日）' : ds === todoShift(t, -1) ? '（昨日）' : '';
+  return `${+m[2]}月${+m[3]}日 (${'日月火水木金土'[d.getDay()]})${rel}`;
+}
+function todoMine(t) { const me = selfName(); return !!me && t.assignee === me; }
+function todoInScope(t) { return state.todoScope === 'all' || todoMine(t) || !t.assignee; }
+function todoSort(a, b) {
+  // 完了直後（取り消しできる間）は元の場所に残す。押した所に別の行が来ないように
+  const dn = x => x.done && !state.todoJustDone.has(x.id) ? 1 : 0;
+  return dn(a) - dn(b) || String(a.date).localeCompare(String(b.date)) || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id));
+}
+function subscribeTodos() {
+  if (state.todosUnsub) { try { state.todosUnsub(); } catch {} state.todosUnsub = null; }
+  try {
+    state.todosUnsub = onSnapshot(query(collection(state.db, TODOS_COLLECTION)), snap => {
+      const list = [];
+      snap.forEach(d => { const x = d.data(); if (x && todoValidDate(x.date) && x.title) list.push({ ...x, id: d.id, done: x.done === true }); });
+      state.todos = list; state.todosLoaded = true;
+      todoRefreshViews();
+    }, err => console.error('todos onSnapshot:', err));
+  } catch (e) { console.error('todos watch', e); }
+}
+function recTodoSig(rid) {
+  return rid + JSON.stringify((state.todos || []).filter(t => t.recordId === rid).sort((a, b) => String(a.id).localeCompare(String(b.id)))
+    .map(t => [t.id, t.title, t.date, t.assignee, t.done, t.doneBy, t.createdBy, state.todoJustDone.has(t.id), state.todoBusy.has(t.id)]));
+}
+function todoRefreshViews() {
+  if (!state.appEntered) return;
+  updateTodoBadge();
+  const act = document.querySelector('.nav-tab.active')?.dataset.tab;
+  if (currentRoute.type !== 'tab') {
+    // 開いている会社のTODOが変わった時だけ描き直す（入力中のキーボードを閉じないように）
+    if (state.detailId && (currentRoute.type === 'account' || currentRoute.type === 'lead')) {
+      if (state._recTodoSig !== recTodoSig(state.detailId)) refreshOpenPage();
+    }
+  }
+  else if (act === 'todo') renderTodo();
+  else if (act === 'dashboard') renderTodoDash();
+}
+// 自分の分で、今日まで（今日＋前の日から残っている）の終わっていない数
+function todoOpenCountMine() {
+  const t = todayStr();
+  return (state.todos || []).filter(x => !x.done && x.date <= t && todoMine(x)).length;
+}
+function updateTodoBadge() {
+  const b = document.getElementById('todoBadge'); if (!b) return;
+  const n = todoOpenCountMine();
+  b.textContent = n > 99 ? '99+' : String(n);
+  b.style.display = n ? '' : 'none';
+}
+function todoWhenHTML(t) {
+  const today = todayStr();
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(t.date); if (!m) return '';
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  const md = `${+m[2]}/${+m[3]}(${'日月火水木金土'[d.getDay()]})`;
+  if (!t.done && t.date < today) return `<span class="todo-left">⚠ ${md}から残り</span>`;
+  if (t.date === today) return '<span>今日</span>';
+  if (t.date === todoShift(today, 1)) return '<span>明日</span>';
+  return `<span>${md}</span>`;
+}
+function todoRowHTML(t, opts) {
+  opts = opts || {};
+  const rec = t.recordId ? state.records.find(r => r.id === t.recordId) : null;
+  const recName = rec ? rec.name : (t.recordName || '');
+  const recHTML = t.recordId
+    ? (rec ? `<button type="button" class="todo-rec" data-todorec="${esc(t.recordId)}">🏢 ${esc(recName || '（名前なし）')}</button>` : `<span>🏢 ${esc(recName || '—')}（削除済み）</span>`)
+    : '';
+  const sub = [
+    opts.showDate ? todoWhenHTML(t) : '',
+    opts.noRec ? '' : recHTML,
+    opts.hideMine && t.assignee && todoMine(t) ? '' : `<span>👤 ${esc(t.assignee || '担当未定')}</span>`,
+    t.createdBy && t.createdBy !== t.assignee && !(!t.assignee && t.createdBy === selfName()) ? `<span>📝 ${esc(t.createdBy)}から</span>` : '',
+    t.done && t.doneBy ? `<span>✓ ${esc(t.doneBy)}が完了</span>` : '',
+    opts.moveToday ? `<button type="button" class="btn-action todo-mini" data-todotoday="${esc(t.id)}">今日へ</button>` : ''
+  ].filter(Boolean).join('');
+  return `<div class="todo-row${t.done ? ' done' : ''}" data-todoid="${esc(t.id)}">
+    <label class="todo-hit" title="${t.done ? '未完了に戻す' : '完了にする'}"><input type="checkbox" class="todo-check" data-todocheck="${esc(t.id)}" ${t.done ? 'checked' : ''} ${state.todoBusy.has(t.id) ? 'disabled' : ''} aria-label="${esc(t.title)} を${t.done ? '未完了に戻す' : '完了にする'}" /></label>
+    <div class="todo-main" data-todoedit="${esc(t.id)}">
+      <div class="todo-title">${esc(t.title)}</div>
+      <div class="todo-sub">${sub}</div>
+      ${t.note && !opts.compact ? `<div class="todo-memo">${esc(String(t.note).slice(0, 300))}</div>` : ''}
+    </div>
+  </div>`;
+}
+function bindTodoRows(root) {
+  root.querySelectorAll('[data-todocheck]').forEach(cb => cb.addEventListener('change', e => { e.stopPropagation(); toggleTodoDone(cb.dataset.todocheck, cb.checked); }));
+  root.querySelectorAll('[data-todorec]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const id = b.dataset.todorec;
+    if (state.records.some(r => r.id === id)) openDetail(id); else toast('この取引先は削除されています', true);
+  }));
+  root.querySelectorAll('[data-todotoday]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); moveTodoToToday(b.dataset.todotoday); }));
+  root.querySelectorAll('[data-todoedit]').forEach(el => el.addEventListener('click', e => {
+    if (e.target.closest('[data-todorec],[data-todotoday]')) return;
+    openTodoModal(el.dataset.todoedit);
+  }));
+}
+function renderTodo() {
+  const body = document.getElementById('todoBody'); if (!body) return;
+  const date = todoViewDate();
+  const today = todayStr();
+  document.getElementById('todoDateLabel').textContent = todoDateLabel(date);
+  document.getElementById('todoMineBtn').classList.toggle('active', state.todoScope !== 'all');
+  document.getElementById('todoAllBtn').classList.toggle('active', state.todoScope === 'all');
+  document.getElementById('todoShowDone').checked = !!state.todoShowDone;
+  const scoped = (state.todos || []).filter(todoInScope);
+  let html = '';
+  if (date === today) {
+    const left = scoped.filter(t => !t.done && t.date < today).sort(todoSort);
+    if (left.length) {
+      html += `<div class="todo-sec"><div class="todo-sec-title warn">⚠ 前の日から残っている（${left.length}件）</div>
+        ${left.slice(0, 100).map(t => todoRowHTML(t, { showDate: true, moveToday: true, hideMine: state.todoScope !== 'all' })).join('')}
+        ${left.length > 100 ? `<div class="todo-empty">ほか ${left.length - 100}件</div>` : ''}</div>`;
+    }
+  }
+  const dayAll = scoped.filter(t => t.date === date).sort(todoSort);
+  const doneN = dayAll.filter(t => t.done).length;
+  const day = state.todoShowDone ? dayAll : dayAll.filter(t => !t.done || state.todoJustDone.has(t.id));
+  html += `<div class="todo-sec"><div class="todo-sec-title">📝 ${date === today ? '今日' : 'この日'}のTODO（残り ${dayAll.length - doneN}件${doneN ? ` ／ 完了 ${doneN}件` : ''}）</div>
+    ${day.length ? day.map(t => todoRowHTML(t, { hideMine: state.todoScope !== 'all' })).join('') : `<div class="todo-empty">${dayAll.length ? 'すべて完了しています 🎉（「完了も表示」で見られます）' : 'この日のTODOはありません。「＋ TODOを追加」で入れられます'}</div>`}</div>`;
+  // 参考: この日の予定（カレンダー・入金期限など）
+  let cal = [];
+  try { cal = (buildCalendarEvents()[date] || []); } catch {}
+  if (state.todoScope !== 'all') {
+    const me = selfName();
+    cal = cal.filter(ev => ev.kind !== 'event' || !me || (state.events.find(x => x.id === ev.id) || {}).member === me || !(state.events.find(x => x.id === ev.id) || {}).member);
+  }
+  html += `<div class="todo-sec todo-cal"><div class="todo-sec-title">📅 この日の予定・期限（カレンダーから）</div>
+    ${cal.length ? cal.slice(0, 50).map(calEventHTML).join('') : '<div class="todo-empty">予定はありません</div>'}</div>`;
+  body.innerHTML = html;
+  bindTodoRows(body);
+  body.querySelectorAll('.todo-cal .cal-event').forEach(el => el.addEventListener('click', e => {
+    e.stopPropagation();
+    const kind = el.dataset.kind, id = el.dataset.id;
+    if (kind === 'event') openEventModal(id, null);
+    else if (kind === 'call') openCallModal(id);
+    else if (kind === 'meet') openMeetModal(id);
+    else openDetail(id);
+  }));
+}
+function renderTodoDash() {
+  updateTodoBadge();
+  const el = document.getElementById('todoDashBody'); if (!el) return;
+  const t = todayStr();
+  const list = (state.todos || []).filter(x => (!x.done || state.todoJustDone.has(x.id)) && x.date <= t && todoMine(x)).sort(todoSort);
+  el.innerHTML = list.length
+    ? list.slice(0, 5).map(x => todoRowHTML(x, { showDate: true, compact: true, hideMine: true })).join('') + (list.length > 5 ? `<div class="todo-empty">ほか ${list.length - 5}件 →「すべて見る」</div>` : '')
+    : '<div class="todo-empty">今日やることは登録されていません</div>';
+  bindTodoRows(el);
+}
+// 書き込みが8秒たっても返らない（圏外など）時は、押せないままにせず先に進める。
+// 本物は電波が戻れば送られる。最終的に失敗したら onFail で表示を戻す。
+const TODO_SLOW_MS = 8000;
+async function todoWrite(p, onFail) {
+  let slow = false;
+  const r = await Promise.race([p.then(() => 'ok'), new Promise(res => setTimeout(() => res('slow'), TODO_SLOW_MS))]);
+  if (r === 'slow') {
+    slow = true;
+    p.catch(e => { if (onFail && state.appEntered) onFail(e); });
+    if (state.appEntered) toast('通信待ちです。電波が戻ると保存されます（その前にアプリを閉じると消えます）', true);
+  }
+  return slow;
+}
+async function toggleTodoDone(id, done) {
+  const t = state.todos.find(x => x.id === id);
+  if (!t || state.todoBusy.has(id)) return;
+  const prev = { done: t.done, doneAt: t.doneAt, doneBy: t.doneBy };
+  state.todoBusy.add(id);
+  Object.assign(t, { done: !!done, doneAt: done ? isoNow() : '', doneBy: done ? (selfName() || '') : '' });
+  // 押し間違えても戻せるように、完了にした行は少しの間そのまま見せる
+  state.todoJustTimers = state.todoJustTimers || {};
+  clearTimeout(state.todoJustTimers[id]);
+  if (done) { state.todoJustDone.add(id); state.todoJustTimers[id] = setTimeout(() => { state.todoJustDone.delete(id); delete state.todoJustTimers[id]; todoRefreshViews(); }, 4000); }
+  else state.todoJustDone.delete(id);
+  todoRefreshViews();
+  const fail = e => {
+    const cur = state.todos.find(x => x.id === id);
+    if (cur && cur.done === !!done) Object.assign(cur, prev);
+    toast('保存できませんでした（消されたか、通信が切れています）: ' + ((e && e.message) || ''), true);
+    todoRefreshViews();
+  };
+  try {
+    const slow = await todoWrite(updateDoc(doc(state.db, TODOS_COLLECTION, id), { done: !!done, doneAt: done ? isoNow() : '', doneBy: done ? (selfName() || '') : '', updatedAt: isoNow(), _updatedServer: serverTimestamp() }), fail);
+    if (done && !slow) toast('✓ 完了（もう一度押すと戻ります）');
+  } catch (e) { fail(e); }
+  finally {
+    state.todoBusy.delete(id);
+    // 書き込み待ちで押せなかった分、押せるようになってから4秒は戻せるようにする
+    if (done && state.todoJustDone.has(id)) { clearTimeout(state.todoJustTimers[id]); state.todoJustTimers[id] = setTimeout(() => { state.todoJustDone.delete(id); delete state.todoJustTimers[id]; todoRefreshViews(); }, 4000); }
+    todoRefreshViews();
+  }
+}
+async function moveTodoToToday(id) {
+  const t = state.todos.find(x => x.id === id);
+  if (!t || state.todoBusy.has(id)) return;
+  const prevDate = t.date;
+  state.todoBusy.add(id);
+  t.date = todayStr(); todoRefreshViews();
+  const fail = e => { const cur = state.todos.find(x => x.id === id); if (cur) cur.date = prevDate; toast('移せませんでした: ' + ((e && e.message) || ''), true); todoRefreshViews(); };
+  try {
+    await todoWrite(updateDoc(doc(state.db, TODOS_COLLECTION, id), { date: todayStr(), updatedAt: isoNow(), _updatedServer: serverTimestamp() }), fail);
+  } catch (e) { fail(e); }
+  finally { state.todoBusy.delete(id); todoRefreshViews(); }
+}
+const todoModal = document.getElementById('todoModal');
+initPicker('t-target', {
+  getItems: () => pickerItemsFromRecords().sort((a, b) => String(a.name).localeCompare(String(b.name), 'ja')),
+  onPick: () => {}, onClear: () => {}
+});
+function openTodoModal(todoId, prefill) {
+  if (!ensureMe()) return;
+  prefill = prefill || {};
+  const t = todoId ? state.todos.find(x => x.id === todoId) : null;
+  if (todoId && !t) { toast('このTODOは削除されています', true); return; }
+  state.editingTodoId = t ? t.id : null;
+  state.todoEditBase = t ? { ...t } : null;
+  state.todoModalSeq = (state.todoModalSeq || 0) + 1;
+  document.getElementById('todoSaveBtn').disabled = false; document.getElementById('todoDeleteBtn').disabled = false;
+  const me = selfName();
+  const assignee = t ? (t.assignee || '') : (prefill.assignee || me);
+  const sel = document.getElementById('t-member');
+  sel.innerHTML = '<option value="">未定（だれでも）</option>' + memberOptions(assignee) + (assignee && ![...new Set([getMe(), ...state.members])].includes(assignee) ? `<option value="${esc(assignee)}" selected>${esc(assignee)}</option>` : '');
+  sel.value = assignee;
+  document.getElementById('t-title').value = t ? t.title : (prefill.title || '');
+  document.getElementById('t-date').value = t ? t.date : (prefill.date || todoViewDate());
+  document.getElementById('t-memo').value = t ? (t.note || '') : '';
+  setPickerValue('t-target', t ? (t.recordId || '') : (prefill.recordId || ''));
+  if (t && t.recordId && !document.getElementById('t-target').value) {
+    // 取引先が消されている時は名前だけ見せて、ひも付けはそのまま残す
+    const s2 = document.getElementById('t-target-search'); s2.value = (t.recordName || '') + '（削除済み）';
+  }
+  document.getElementById('todoDeleteBtn').style.display = t ? '' : 'none';
+  document.getElementById('todoModalTitle').textContent = t ? '✅ TODOを編集' : '✅ TODOを追加';
+  todoModal.classList.add('open');
+  if (!t) setTimeout(() => { try { document.getElementById('t-title').focus(); } catch {} }, 50);
+}
+function closeTodoModal() { todoModal.classList.remove('open'); state.editingTodoId = null; state.todoEditBase = null; }
+document.getElementById('todoModalClose').addEventListener('click', closeTodoModal);
+document.getElementById('todoCancelBtn').addEventListener('click', closeTodoModal);
+todoModal.addEventListener('click', e => { if (e.target === todoModal) closeTodoModal(); });
+document.getElementById('t-title').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); document.getElementById('todoSaveBtn').click(); } });
+document.getElementById('todoSaveBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('todoSaveBtn');
+  if (btn.disabled) return;
+  const title = document.getElementById('t-title').value.replace(/\s+/g, ' ').trim().slice(0, 120);
+  const date = document.getElementById('t-date').value;
+  if (!title) { toast('やることを入力してください', true); return; }
+  if (!todoValidDate(date)) { toast('やる日を入力してください', true); return; }
+  const assignee = document.getElementById('t-member').value || '';
+  const base = state.todoEditBase;
+  let recordId = document.getElementById('t-target').value || '';
+  let recordName = '';
+  if (recordId) { const r = state.records.find(x => x.id === recordId); recordName = r ? String(r.name || '') : ''; }
+  else if (base && base.recordId && !state.records.some(r => r.id === base.recordId) && /（削除済み）$/.test(document.getElementById('t-target-search').value)) {
+    recordId = base.recordId; recordName = base.recordName || '';
+  }
+  const note = document.getElementById('t-memo').value.trim().slice(0, 1000);
+  const seq = state.todoModalSeq;
+  // 保存を待つ間に閉じて別のTODOを開いていたら、そちらは閉じない
+  const closeIfSame = () => { if (state.todoModalSeq === seq) closeTodoModal(); };
+  btn.disabled = true;
+  try {
+    if (base) {
+      // 変えた所だけ書く（同時に別の人が完了にしても消さない）
+      const ch = {};
+      if (title !== base.title) ch.title = title;
+      if (date !== base.date) ch.date = date;
+      if (assignee !== (base.assignee || '')) ch.assignee = assignee;
+      if (recordId !== (base.recordId || '')) { ch.recordId = recordId; ch.recordName = recordName; }
+      else if (recordId && recordName && recordName !== (base.recordName || '')) ch.recordName = recordName;
+      if (note !== (base.note || '')) ch.note = note;
+      if (!Object.keys(ch).length && !state.todos.some(x => x.id === base.id)) { toast('このTODOは他の人が削除しました', true); closeIfSame(); return; }
+      let slow = false;
+      if (Object.keys(ch).length) {
+        const w = updateDoc(doc(state.db, TODOS_COLLECTION, base.id), { ...ch, updatedAt: isoNow(), _updatedServer: serverTimestamp() });
+        // 担当への知らせは、保存が本当に通ってから
+        if (ch.assignee && ch.assignee !== selfName()) w.then(() => notifyNames([ch.assignee], { type: 'todo', text: `${fmtDate(date)} ${title}`, postId: 'todo:' + base.id, recordId }), () => {});
+        slow = await todoWrite(w, e => toast('TODOの変更を保存できませんでした: ' + ((e && e.message) || ''), true));
+      }
+      if (!slow) toast(Object.keys(ch).length ? '✓ TODOを更新しました' : '変更はありませんでした');
+    } else {
+      const id = 'td_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      const now = isoNow();
+      const w = setDoc(doc(state.db, TODOS_COLLECTION, id), {
+        title, date, assignee, recordId, recordName, note, done: false, doneAt: '', doneBy: '',
+        createdBy: selfName() || '', createdAt: now, updatedAt: now, _updatedServer: serverTimestamp()
+      });
+      if (assignee && assignee !== selfName()) w.then(() => notifyNames([assignee], { type: 'todo', text: `${fmtDate(date)} ${title}`, postId: 'todo:' + id, recordId }), () => {});
+      const slow = await todoWrite(w, e => toast('TODO「' + title.slice(0, 20) + '」を保存できませんでした: ' + ((e && e.message) || ''), true));
+      if (!slow) toast('✓ TODOを追加しました');
+    }
+    closeIfSame();
+  } catch (e) { console.error(e); toast('保存できませんでした: ' + (e.message || ''), true); }
+  finally { if (state.todoModalSeq === seq) btn.disabled = false; }
+});
+document.getElementById('todoDeleteBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('todoDeleteBtn');
+  const id = state.editingTodoId; if (!id || btn.disabled) return;
+  if (!confirm('このTODOを削除しますか?')) return;
+  const seq = state.todoModalSeq;
+  btn.disabled = true;
+  try {
+    const slow = await todoWrite(deleteDoc(doc(state.db, TODOS_COLLECTION, id)), e => toast('削除できませんでした: ' + ((e && e.message) || ''), true));
+    if (state.todoModalSeq === seq) closeTodoModal();
+    if (!slow) toast('✓ 削除しました');
+  } catch (e) { toast('削除できませんでした: ' + (e.message || ''), true); }
+  finally { if (state.todoModalSeq === seq) btn.disabled = false; }
+});
+document.getElementById('todoAddBtn').addEventListener('click', () => openTodoModal(null, { date: todoViewDate() }));
+document.getElementById('todoPrev').addEventListener('click', () => { const d = todoShift(todoViewDate(), -1); state.todoDate = d === todayStr() ? null : d; renderTodo(); });
+document.getElementById('todoNext').addEventListener('click', () => { const d = todoShift(todoViewDate(), 1); state.todoDate = d === todayStr() ? null : d; renderTodo(); });
+document.getElementById('todoToday').addEventListener('click', () => { state.todoDate = null; renderTodo(); });
+document.getElementById('todoMineBtn').addEventListener('click', () => { state.todoScope = 'mine'; renderTodo(); });
+document.getElementById('todoAllBtn').addEventListener('click', () => { state.todoScope = 'all'; renderTodo(); });
+document.getElementById('todoShowDone').addEventListener('change', e => { state.todoShowDone = !!e.target.checked; renderTodo(); });
+document.getElementById('todoDashAll').addEventListener('click', () => { state.todoDate = null; switchTab('todo'); });
+document.getElementById('recTodoBtn').addEventListener('click', () => { if (state.detailId) openTodoModal(null, { recordId: state.detailId, date: todayStr() }); });
+// 日付が変わったら（夜をまたいで開きっぱなし）バッジと表示を今日に合わせる
+setInterval(() => { const t = todayStr(); if (state._todoDay !== t) { state._todoDay = t; if (state.todos && state.todos.length) todoRefreshViews(); } }, 60000);
+state._todoDay = todayStr();
+
 document.getElementById('dupSearch').addEventListener('input', renderDup);
 document.getElementById('dupClearBtn').addEventListener('click', () => { document.getElementById('dupSearch').value = ''; renderDup(); });
 
 // ============== BACKUP/RESTORE ==============
 const BACKUP_COLLECTIONS = [
   ['records', 'crm_customers'], ['deals', 'crm_deals'], ['chatter', 'crm_chatter'],
-  ['calls', 'crm_calls'], ['events', 'crm_events'], ['meta', 'crm_meta']
+  ['calls', 'crm_calls'], ['events', 'crm_events'], ['todos', 'crm_todos'], ['meta', 'crm_meta']
 ];
 // 復元で上書きしない管理用の設定（版番号・バックアップ一覧）
 const META_SYSTEM_IDS = ['app', 'backups', 'access', 'googleSeen', 'webConfig'];
@@ -9893,7 +10518,8 @@ document.getElementById('resetConfigBtn')?.addEventListener('click', () => {
 
 
 // ============== 金額の税込チェック（前に入れた金額が税込か税抜か、取引先ごとに確かめる） ==============
-// 金額は税込で持つ。前は欄が「税抜」だったので、人によって税抜で入れた取引先がある。管理者が1社ずつ、金額ごとに確かめて直す
+// 金額は税込で持つ。前は欄が「税抜」だったので、人によって税抜で入れた金額がある。管理者が1社ずつ、金額ごとに確かめて直す
+// 印: 取引先の1件目＝rec.taxIn ／ 追加受注＝o.taxIn ／ 商談＝deal.taxChecked。印の無い金額は一覧に出る
 function taxGuess(x) {
   x = Number(x) || 0;
   if (x <= 0) return null;
@@ -9902,30 +10528,66 @@ function taxGuess(x) {
   return 'unknown';
 }
 const taxUp = v => Math.floor((Number(v) || 0) * 11 / 10);   // 1.1倍（1円未満は切り捨て）
-// この取引先で、まだ確かめていない金額（1行ずつ）
-function taxLinesOf(rec) {
+function dealsByCustomer() {
+  const m = new Map();
+  state.deals.forEach(d => { if (!d || !d.customerId) return; if (!m.has(d.customerId)) m.set(d.customerId, []); m.get(d.customerId).push(d); });
+  return m;
+}
+// この取引先で、まだ確かめていない金額（1行ずつ）。取引先と商談で同じ金額なら1行にまとめ、違えば別々に出す（それぞれ自分の金額から直す）
+function taxLinesOf(rec, deals) {
+  // 並び順を決める（画面とサーバーの読み直しで同じ行の並びになるように）。名前の無い商談は画面の一覧と同じく除く
+  deals = (deals || state.deals.filter(d => d.customerId === rec.id)).filter(d => d && d.dealName).slice().sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  const byId = new Map(deals.map(d => [d.id, d]));
+  const used = new Set();   // 取引先の行にまとめた商談の項目
   const lines = [];
-  const dealOf = id => state.deals.find(d => d.id === id);
-  const push = (key, label, v, where, field, dealId, dealField) => { if (Number(v) > 0) lines.push({ key, label, v: Number(v), where, field, dealId, dealField }); };
-  const pd = rec.primaryDealId ? dealOf(rec.primaryDealId) : null;
+  const retyped = t => {
+    if (t.t === 'rec') return !!(rec.taxRetyped && rec.taxRetyped[t.f]);
+    if (t.t === 'ao') { const o = (rec.addOrders || [])[t.i]; return !!(o && o.taxRetyped && o.taxRetyped[t.f]); }
+    const d = byId.get(t.id); return !!(d && d.taxRetyped && d.taxRetyped[t.f]);
+  };
+  const add = (key, label, v, targets, note) => {
+    if (!(Number(v) > 0)) return;
+    const rt = targets.some(retyped);
+    lines.push({ key, label, v: Number(v), targets, retyped: rt, note: [note, rt ? '最近「税込」の欄で入れ直した金額です' : ''].filter(Boolean).join(' ／ ') });
+  };
+  const pair = (keyBase, label, accVal, accTarget, deal, dField) => {
+    const dv = deal && !deal.taxChecked ? Number(deal[dField]) || 0 : 0;
+    const av = Number(accVal) || 0;
+    if (accTarget && av > 0 && deal && !deal.taxChecked && dv === av) {
+      used.add(deal.id + '|' + dField);
+      add(keyBase, label, av, [accTarget, { t: 'deal', id: deal.id, f: dField }], '商談も同じ金額');
+      return;
+    }
+    const dOk = deal && deal.taxChecked ? Number(deal[dField]) || 0 : 0;
+    if (accTarget && av > 0) {
+      add(keyBase, label, av, [accTarget], deal && !deal.taxChecked && dv > 0 ? `⚠ 商談は ¥${fmt(dv)}（別の行）` : dOk > 0 ? `商談は税込で確認済み ¥${fmt(dOk)}` : '');
+      // 商談が同じ金額で税込と確認済みなら、取引先の金額も税込のはず → 最初はチェックしない
+      if (dOk > 0 && dOk === av && lines.length) lines[lines.length - 1].likelyIncl = true;
+    }
+  };
+  const pd = rec.primaryDealId ? byId.get(rec.primaryDealId) : null;
   if (!rec.taxIn) {
-    push('p_init', '初期', rec.init_amount, 'rec', 'init_amount', pd && !pd.taxChecked ? pd.id : '', 'amount_init');
-    push('p_monthly', '月費', rec.monthly_amount, 'rec', 'monthly_amount', pd && !pd.taxChecked ? pd.id : '', 'amount_monthly');
+    pair('p_init', '初期', rec.init_amount, { t: 'rec', f: 'init_amount' }, pd, 'amount_init');
+    pair('p_monthly', '月費', rec.monthly_amount, { t: 'rec', f: 'monthly_amount' }, pd, 'amount_monthly');
   }
-  const aoIds = new Set();
-  addOrdersOf(rec).forEach(o => {
-    aoIds.add(o.dealId);
-    if (o.taxIn) return;
-    const d = dealOf(o.dealId);
+  const aoSeen = new Set();
+  (Array.isArray(rec.addOrders) ? rec.addOrders : []).forEach((o, i) => {
+    if (!o || !o.dealId || o.taxIn) return;
+    const dup = aoSeen.has(o.dealId);
+    const d = dup ? null : byId.get(o.dealId);   // 同じ商談が2つ並ぶ壊れたデータでも、商談は1回だけ
+    aoSeen.add(o.dealId);
     const n = addOrderLabel(o);
-    push('ao_init_' + o.dealId, `追加「${n}」初期`, o.init_amount, 'ao', 'init_amount', d && !d.taxChecked ? d.id : '', 'amount_init');
-    push('ao_monthly_' + o.dealId, `追加「${n}」月費`, o.monthly_amount, 'ao', 'monthly_amount', d && !d.taxChecked ? d.id : '', 'amount_monthly');
+    const sfx = dup ? `_${i}` : '';
+    pair('ao_init_' + o.dealId + sfx, `追加「${n}」初期`, o.init_amount, { t: 'ao', id: o.dealId, i, f: 'init_amount' }, d, 'amount_init');
+    pair('ao_monthly_' + o.dealId + sfx, `追加「${n}」月費`, o.monthly_amount, { t: 'ao', id: o.dealId, i, f: 'monthly_amount' }, d, 'amount_monthly');
   });
-  // 取引先の金額に入っていない商談（契約変更で置き換えた・失注など）の金額も、画面に出るので確かめる
-  state.deals.filter(d => d.customerId === rec.id && !d.taxChecked && d.id !== rec.primaryDealId && !aoIds.has(d.id)).forEach(d => {
+  // 商談の金額（取引先の行にまとまらなかった物すべて。置き換え・失注・取引先と金額が違う商談など）
+  deals.filter(d => !d.taxChecked).forEach(d => {
     const n = String(d.dealName || '商談').slice(0, 16);
-    push('d_init_' + d.id, `商談「${n}」初期`, d.amount_init, 'deal', '', d.id, 'amount_init');
-    push('d_monthly_' + d.id, `商談「${n}」月費`, d.amount_monthly, 'deal', '', d.id, 'amount_monthly');
+    ['amount_init', 'amount_monthly'].forEach(f => {
+      if (used.has(d.id + '|' + f)) return;
+      add(`d_${f === 'amount_init' ? 'init' : 'monthly'}_${d.id}`, `商談「${n}」${f === 'amount_init' ? '初期' : '月費'}`, d[f], [{ t: 'deal', id: d.id, f }]);
+    });
   });
   return lines;
 }
@@ -9936,11 +10598,14 @@ function taxVerdict(lines) {
   return 'unknown';
 }
 function taxTargets() {
-  // 確認済みかどうかは金額ごとの印で決める（後から付け替え・繰り上げで入った古い金額も出す）
-  return state.records.filter(r => recKind(r) !== 'lead' && taxLinesOf(r).length);
+  const m = dealsByCustomer();
+  return state.records.filter(r => recKind(r) !== 'lead').map(r => ({ r, lines: taxLinesOf(r, m.get(r.id) || []) })).filter(x => x.lines.length);
 }
+function taxPendingCount() { try { return taxTargets().length; } catch { return 0; } }
 state.taxBusy = false;
-state.taxTicks = new Map();   // 管理者が付け外ししたチェック（画面が描き直されても戻さない）
+state.taxTicks = new Map();
+state.taxShow = 30;   // 一度に出す社数（多い時に設定画面が重くならないように）   // 管理者が付け外ししたチェック（金額ごと。金額が変わったら付け直し）
+const taxTickKey = (id, a) => `${id}|${a.key}|${a.v}`;
 function renderTaxPanel() {
   const panel = document.getElementById('taxPanel');
   if (!panel) return;
@@ -9949,22 +10614,30 @@ function renderTaxPanel() {
   if (!show) return;
   const body = document.getElementById('taxBody');
   const rank = { excl: 0, unknown: 1, incl: 2 };
-  const rows = taxTargets().map(r => { const lines = taxLinesOf(r); return { r, lines, v: taxVerdict(lines) }; })
+  const rows = taxTargets().map(x => ({ ...x, v: taxVerdict(x.lines) }))
     .sort((a, b) => rank[a.v] - rank[b.v] || String(a.r.name || '').localeCompare(String(b.r.name || ''), 'ja'));
   const badge = v => v === 'excl' ? '<span class="dphase lost">税抜かも</span>' : v === 'incl' ? '<span class="dphase win">税込らしい</span>' : '<span class="dphase">要確認</span>';
   body.innerHTML = `
     <p style="font-size:12px; color:var(--text2); line-height:1.8; margin-bottom:10px;">
       金額はすべて<strong>税込</strong>で扱います。前は入力欄が「税抜」だったため、税抜で入れた金額が混ざっています。<br>
-      取引先ごとに、<strong>税抜で入れていた金額にだけチェック</strong>を入れて「確認完了」を押してください。チェックした金額は1.1倍（1円未満切り捨て）にして、商談の金額も一緒に直します。チェックが無ければ金額はそのままで確認済みになります。<br>
-      <span style="color:var(--text3);">「税抜かも／税込らしい」は金額の切りのよさから出した目安です（11万・22万のように両方ありえる額もあります）。直すと、入金済みの合計・売上もその分増えます。</span>
+      取引先ごとに、<strong>税抜で入れていた金額にチェック</strong>を付けて「確認完了」を押してください（税抜らしい金額には最初からチェックが付いています。違えば外してください）。<br>
+      チェックした金額は1.1倍（1円未満切り捨て）になります。チェックの無い金額はそのままで確認済みになります。
+      <br><span style="color:var(--text3);">「税抜かも／税込らしい」は金額の切りのよさから出した目安です（11万・22万のように両方ありえる額もあります）。直すと入金済みの合計・売上もその分増えます。前に書かれたチャッター・履歴の金額は書き換わりません。</span>
     </p>
     ${rows.length ? `<div style="font-size:12px; color:var(--text2); margin-bottom:8px;">確認待ち <strong>${rows.length}</strong> 社</div>` : '<div style="font-size:13px; color:var(--green);">✓ 確認待ちの取引先はありません</div>'}
-    <div class="tax-list">${rows.map(({ r, lines, v }) => `
-      <div class="tax-row" data-tax-id="${esc(r.id)}">
-        <div class="tax-row-head"><strong>${esc(r.name || '(名前なし)')}</strong> ${badge(v)}</div>
-        <div class="tax-amts">${lines.map(a => `<label class="tax-line"><input type="checkbox" data-tax-line="${esc(a.key)}"${(state.taxTicks.has(r.id + '|' + a.key) ? state.taxTicks.get(r.id + '|' + a.key) : taxGuess(a.v) === 'excl') ? ' checked' : ''}><span class="tax-l">${esc(a.label)}</span> <span class="mono">¥${fmt(a.v)}</span> <span class="tax-arrow">→ 税込なら ¥${fmt(taxUp(a.v))}</span></label>`).join('')}</div>
+    <div class="tax-list">${rows.slice(0, state.taxShow).map(({ r, lines, v }) => `
+      <div class="tax-row" data-tax-id="${esc(r.id)}" data-tax-sig="${esc(lines.map(a => a.key + '=' + a.v).join(';'))}">
+        <div class="tax-row-head"><strong>${esc(r.name || '(名前なし)')}</strong> ${badge(v)}${r.sales_owner ? `<span class="tax-owner">営業 ${esc(r.sales_owner)}</span>` : ''}</div>
+        <div class="tax-amts">${lines.map(a => {
+          const tk = taxTickKey(r.id, a);
+          const on = state.taxTicks.has(tk) ? state.taxTicks.get(tk) : (taxGuess(a.v) === 'excl' && !a.retyped && !a.likelyIncl);
+          return `<label class="tax-line"><input type="checkbox" data-tax-line="${esc(a.key)}" data-tax-v="${a.v}"${on ? ' checked' : ''}><span class="tax-txt"><span class="tax-l">${esc(a.label)}</span> <span class="mono nw">¥${fmt(a.v)}</span> <span class="tax-arrow nw">→ チェックすると ¥${fmt(taxUp(a.v))}</span>${a.note ? `<span class="tax-note">${esc(a.note)}</span>` : ''}</span></label>`;
+        }).join('')}</div>
         <div class="tax-btns"><button type="button" class="btn-action" data-tax-go="${esc(r.id)}"></button></div>
-      </div>`).join('')}</div>`;
+      </div>`).join('')}</div>
+    ${rows.length > state.taxShow ? `<button type="button" class="btn-action" id="taxMore" style="margin-top:10px; min-height:44px;">さらに表示（残り ${rows.length - state.taxShow} 社）</button>` : ''}`;
+  const more = document.getElementById('taxMore');
+  if (more) more.addEventListener('click', () => { state.taxShow += 30; renderTaxPanel(); });
   const label = row => {
     const n = row.querySelectorAll('[data-tax-line]:checked').length;
     const btn = row.querySelector('[data-tax-go]');
@@ -9973,49 +10646,74 @@ function renderTaxPanel() {
   };
   body.querySelectorAll('.tax-row').forEach(row => {
     label(row);
-    row.querySelectorAll('[data-tax-line]').forEach(cb => cb.addEventListener('change', () => { state.taxTicks.set(row.dataset.taxId + '|' + cb.dataset.taxLine, cb.checked); label(row); }));
-    row.querySelector('[data-tax-go]').addEventListener('click', () => taxConfirm(row.dataset.taxId, [...row.querySelectorAll('[data-tax-line]:checked')].map(cb => cb.dataset.taxLine)));
+    row.querySelectorAll('[data-tax-line]').forEach(cb => cb.addEventListener('change', () => {
+      state.taxTicks.set(taxTickKey(row.dataset.taxId, { key: cb.dataset.taxLine, v: Number(cb.dataset.taxV) }), cb.checked); label(row);
+    }));
+    row.querySelector('[data-tax-go]').addEventListener('click', () => taxConfirm(row.dataset.taxId, [...row.querySelectorAll('[data-tax-line]:checked')].map(cb => cb.dataset.taxLine), row.dataset.taxSig));
   });
 }
-async function taxConfirm(id, keys) {
-  if (state.taxBusy) return;
+async function taxConfirm(id, keys, shownSig) {
+  if (state.taxBusy) { toast('ほかの取引先を保存中です。少し待ってから押してください', true); return; }
   if (!iAmAdmin()) { toast('管理者だけができます', true); return; }
-  const rec = state.records.find(r => r.id === id);
-  if (!rec) return;
-  const lines = taxLinesOf(rec);
-  if (!lines.length) { renderTaxPanel(); return; }   // 他の人が先に確かめた
-  const conv = lines.filter(l => keys.includes(l.key));
-  if (conv.length && !confirm(`「${rec.name}」の次の金額を税抜→税込に直します（1.1倍・1円未満切り捨て）。\n\n${conv.map(a => `${a.label}: ¥${fmt(a.v)} → ¥${fmt(taxUp(a.v))}`).join('\n')}\n\n商談の金額も一緒に直します。チェックしていない金額はそのままです。よろしいですか？`)) return;
+  if (!state.safeReady) { toast('起動直後の準備中です。少し待ってからもう一度押してください', true); return; }
+  const shownRec = state.records.find(r => r.id === id);
+  if (!shownRec) return;
+  // 先に確認（画面に出ている行で）。押した後、サーバーから読み直して画面と同じか確かめてから、すぐ書く
+  const shownLines = taxLinesOf(shownRec);
+  const shownConv = shownLines.filter(l => keys.includes(l.key));
+  const msg = shownConv.length
+    ? `「${shownRec.name}」の次の金額を税抜→税込に直します（1.1倍・1円未満切り捨て）。\n\n${shownConv.map(a => `${a.label}: ¥${fmt(a.v)} → ¥${fmt(taxUp(a.v))}`).join('\n')}\n\nチェックしていない金額はそのまま（税込）で確認済みにします。よろしいですか？`
+    : `「${shownRec.name}」の金額をすべて「税込で合っている」として確認済みにします（金額は変えません）。\n\n${shownLines.map(a => `${a.label}: ¥${fmt(a.v)}`).join('\n')}\n\nよろしいですか？`;
+  if (!confirm(msg)) return;
   state.taxBusy = true;
-  const mark = { mode: conv.length ? 'converted' : 'incl', at: isoNow(), by: getMe() || '' };
-  const dealPatch = new Map();   // dealId → 変更
-  const patchDeal = (dealId, field, v) => { if (!dealId) return; const p = dealPatch.get(dealId) || {}; p[field] = v; dealPatch.set(dealId, p); };
   try {
-    // 確かめた金額にはすべて「税込」の印（1件目＝taxIn、追加受注＝o.taxIn、商談＝taxChecked）
-    const upd = { ...rec, taxChecked: mark, taxIn: true, updatedAt: isoNow() };
-    if (Array.isArray(rec.addOrders)) upd.addOrders = rec.addOrders.map(o => (o && o.dealId) ? { ...o, taxIn: true } : o);
-    conv.forEach(l => {
-      const nv = taxUp(l.v);
-      if (l.where === 'rec') upd[l.field] = nv;
-      else if (l.where === 'ao') { const o = upd.addOrders.find(x => x && ('ao_' + (l.field === 'init_amount' ? 'init' : 'monthly') + '_' + x.dealId) === l.key); if (o) o[l.field] = nv; }
-      patchDeal(l.dealId, l.dealField, nv);
-    });
+    const recSnap = await getDoc(doc(state.db, COLLECTION, id));
+    if (!recSnap.exists()) { toast('この取引先は削除されています', true); return; }
+    const rec = { id, ...recSnap.data() };
+    const dSnap = await getDocs(query(collection(state.db, DEALS_COLLECTION), where('customerId', '==', id)));
+    const deals = []; dSnap.forEach(d => deals.push({ id: d.id, ...d.data() }));
+    const lines = taxLinesOf(rec, deals);
+    const sig = lines.map(a => a.key + '=' + a.v).join(';');
+    if (!lines.length) { toast('ほかの人が先に確認しました'); return; }
+    if (shownSig != null && sig !== shownSig) { alert('この取引先の金額が、画面を開いた後に変わりました。一覧を出し直したので、もう一度確かめてから押してください。'); return; }
+    const conv = lines.filter(l => keys.includes(l.key));
+    const now = isoNow(), me = selfName(), by = getMe() || '';
+    const recPatch = { taxIn: true, taxChecked: { mode: conv.some(l => l.targets.some(t => t.t !== 'deal')) ? 'converted' : 'incl', at: now, by }, taxRetyped: deleteField() };
+    let aos = Array.isArray(rec.addOrders) ? rec.addOrders.map(o => { if (!(o && o.dealId)) return o; const x = { ...o, taxIn: true }; delete x.taxRetyped; return x; }) : null;
+    const dealPatch = new Map();
+    conv.forEach(l => l.targets.forEach(t => {
+      if (t.t === 'rec') recPatch[t.f] = taxUp(rec[t.f]);
+      else if (t.t === 'ao') { const o = aos && aos[t.i]; if (o && o.dealId === t.id) o[t.f] = taxUp(o[t.f]); }
+      else if (t.t === 'deal') { const d = deals.find(x => x.id === t.id); if (d) { const p = dealPatch.get(d.id) || {}; p[t.f] = taxUp(d[t.f]); dealPatch.set(d.id, p); } }
+    }));
+    if (aos) recPatch.addOrders = aos;
     if (conv.length) {
       const act = Array.isArray(rec.activity) ? [...rec.activity] : [];
-      act.unshift({ at: isoNow(), type: 'system', text: `💴 金額を税抜→税込に直しました（1.1倍）: ${conv.map(a => `${a.label} ¥${fmt(a.v)}→${yenT(taxUp(a.v))}`).join(' / ')} (${getMe() || ''})` });
-      upd.activity = act.slice(0, 50);
+      act.unshift({ at: now, type: 'system', text: `💴 金額を税抜→税込に直しました（1.1倍）: ${conv.map(a => `${a.label} ¥${fmt(a.v)}→${yenT(taxUp(a.v))}`).join(' / ')} (${by})` });
+      recPatch.activity = act.slice(0, 50);
     }
-    // 先に取引先（入金・売上はこちらの金額で動く）。失敗したら何も変えない
-    await saveRecord(upd);
-    // 商談: 直す金額＋確認済みの印。この取引先の金額のある商談はすべて確認済みにする
-    const failed = [];
-    const deals = state.deals.filter(d => d.customerId === rec.id && !d.taxChecked && (Number(d.amount_init) > 0 || Number(d.amount_monthly) > 0));
-    for (const d of deals) {
-      try { await saveDeal({ ...d, ...(dealPatch.get(d.id) || {}), taxChecked: mark, updatedAt: isoNow() }); }
-      catch (e) { console.error(e); failed.push(d.dealName || d.id); }
-    }
-    lines.forEach(l => state.taxTicks.delete(rec.id + '|' + l.key));
-    if (failed.length) alert(`取引先は直しましたが、次の商談の金額を直せませんでした。商談を開いて金額を確かめてください。\n${failed.join('\n')}`);
+    const stamp = o => { o.updatedAt = now; if (me) o.updatedBy = me; o._updatedServer = serverTimestamp(); return o; };
+    // 取引先と商談をまとめて1回で書く（途中で止まって片方だけ直る、が起きない）。消された文書は作り直さない（update）
+    const b = writeBatch(state.db);
+    b.update(doc(state.db, COLLECTION, id), stamp(recPatch));
+    const dealWrites = [];
+    deals.filter(d => d.dealName && !d.taxChecked && (Number(d.amount_init) > 0 || Number(d.amount_monthly) > 0)).forEach(d => {
+      const patched = dealPatch.get(d.id);
+      const p = { ...(patched || {}), taxChecked: { mode: patched ? 'converted' : 'incl', at: now, by }, taxRetyped: deleteField() };
+      dealWrites.push({ d, p });
+      b.update(doc(state.db, DEALS_COLLECTION, d.id), stamp(p));
+    });
+    await b.commit();
+    // 変更履歴（失敗しても本体には影響しない。1件60項目まで）
+    try {
+      const ch = conv.map(a => ({ k: a.key.slice(0, 60), label: `${a.label}（税抜→税込）`.slice(0, 60), from: String(a.v), to: String(taxUp(a.v)) })).slice(0, 60);
+      logHistory(COLLECTION, id, { ...rec, ...recPatch }, 'update', ch.length ? ch : [{ k: 'tax', label: '金額の税込チェック', from: '', to: '税込で確認' }]);
+      dealWrites.forEach(({ d, p }) => {
+        const dc = ['amount_init', 'amount_monthly'].filter(k => k in p).map(k => ({ k, label: `${k === 'amount_init' ? '初期費用' : '月費'}（税抜→税込）`, from: String(d[k]), to: String(p[k]) }));
+        if (dc.length) logHistory(DEALS_COLLECTION, d.id, { ...d, ...p }, 'update', dc);
+      });
+    } catch {}
+    for (const tk of [...state.taxTicks.keys()]) if (tk.startsWith(id + '|')) state.taxTicks.delete(tk);
     toast(conv.length ? `✓ ${rec.name}: ${conv.length}つの金額を税込に直しました` : `✓ ${rec.name} は税込で確認済みにしました`);
   } catch (e) {
     console.error(e);
@@ -10037,7 +10735,7 @@ const VAULT_CHUNK = 600000;
 // 保管庫に入れるもの（自動バックアップは中身の重複なので入れずに消すだけ。申請も消すだけ）
 const VAULT_COLLECTIONS = [
   ['records', 'crm_customers'], ['deals', 'crm_deals'], ['chatter', 'crm_chatter'], ['calls', 'crm_calls'],
-  ['events', 'crm_events'], ['history', 'crm_history'], ['notifications', 'crm_notifications'], ['meta', 'crm_meta']
+  ['events', 'crm_events'], ['todos', 'crm_todos'], ['history', 'crm_history'], ['notifications', 'crm_notifications'], ['meta', 'crm_meta']
 ];
 const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests'];
 state.wipeGate = false;
@@ -10595,6 +11293,7 @@ async function initApp() {
   subscribeDeals();
   subscribeCalls();
   subscribeEvents();
+  subscribeTodos();
   subscribeMeta();
   subscribeAccess();
   subscribePublicState();
