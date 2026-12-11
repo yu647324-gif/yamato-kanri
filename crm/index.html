@@ -265,6 +265,28 @@ button { font-family: inherit; cursor: pointer; }
 .cancel-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #dc2626; padding: 3px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 2px; }
 .kind-lead { display: inline-block; font-size: 10px; font-weight: 700; color: var(--text2); border: 1px solid var(--border); padding: 1px 5px; border-radius: 4px; }
 .search-bar .phone-check { grid-column: 1 / -1; margin: 0; }
+.tk-panel { grid-column: 1 / -1; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; background: var(--bg2, transparent); }
+.tk-head { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.tk-msg, .tk-note { font-size: 12px; color: var(--text3); margin: 4px 0; }
+.tk-item { display: block; width: 100%; text-align: left; padding: 8px 6px; min-height: 44px; border: 0; border-top: 1px solid var(--border); background: none; color: inherit; font-size: 14px; cursor: pointer; }
+.tk-item .tk-sub { display: block; font-size: 12px; color: var(--text2); margin-top: 2px; }
+.tk-ng { color: #dc2626 !important; font-weight: 700; }
+.tk-ngtag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #dc2626; border-radius: 4px; padding: 0 5px; vertical-align: middle; }
+.tk-badge { font-size: 12px; color: var(--text3); margin-bottom: 8px; }
+.tk-kv { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 14px; }
+.tk-kv span { min-width: 110px; color: var(--text3); font-size: 12px; } .tk-kv b { font-weight: 500; word-break: break-all; }
+.tk-rec { margin: 10px 0; padding: 8px; border-radius: 6px; background: rgba(22,163,74,.1); font-size: 13px; }
+.tk-sec { margin: 12px 0 4px; font-weight: 700; font-size: 13px; }
+.tk-hist { width: 100%; border-collapse: collapse; font-size: 13px; } .tk-hist th, .tk-hist td { padding: 5px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+.tk-hist { min-width: 0 !important; table-layout: fixed; }
+.tk-hist td, .tk-hist th { word-break: break-all; vertical-align: top; }
+.tk-hist th:nth-child(1), .tk-hist td:nth-child(1), .tk-hist th:nth-child(4), .tk-hist td:nth-child(4) { width: 5.5em; font-size: 12px; }
+.tk-hist th:nth-child(3), .tk-hist td:nth-child(3) { width: 4.5em; }
+@media (max-width: 400px) { .tk-hist th:nth-child(4), .tk-hist td:nth-child(4) { display: none; } .tk-kv { flex-direction: column; gap: 2px; } .tk-kv span { min-width: 0; } }
+#tkModal .modal { overflow-x: hidden; }
+.tk-panel { max-height: 50vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.tk-item .tk-name, #tk-title { overflow-wrap: anywhere; word-break: break-all; }
+.tk-kv .tel-link { display: inline-flex; align-items: center; min-height: 44px; }
 .phone-check { margin: 10px 14px 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .phone-check.ok { background: rgba(22,163,74,.12); color: #15803d; border: 1px solid #16a34a; }
 .phone-check.ng { background: rgba(220,38,38,.12); color: #dc2626; border: 1px solid #dc2626; }
@@ -1105,7 +1127,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v34</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v35</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1550,6 +1572,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div class="search-bar">
           <input type="text" id="allSearch" placeholder="🔍 電話番号・屋号・代表者・URLなど" maxlength="100" />
           <div id="allPhoneCheck" class="phone-check" style="display:none;"></div>
+          <div id="tkPanel" class="tk-panel" style="display:none;"></div>
           <select id="allKindFilter" aria-label="種別"><option value="">リード＋取引先すべて</option><option value="lead">リードだけ</option><option value="lead:新規">リード（新規）</option><option value="lead:案件化">リード（案件化）</option><option value="lead:完了">リード（完了・断り）</option><option value="account">取引先（アポ以降）</option><option value="active">契約中</option><option value="cancelled">解約</option><option value="lost">失注・断り</option><option value="dup">重複の候補（同じ電話・同じ屋号）</option></select>
           <select id="allPhaseFilter"><option value="">全フェーズ</option></select>
           <select id="allTagFilter"><option value="">全タグ</option></select>
@@ -1891,6 +1914,15 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
       </div>
 
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="mono">// TAKUMI</span>匠の過去リード 取り込み（管理者・PCで）</div></div>
+        <div style="padding: 16px 18px; font-size: 13px; line-height: 1.7;">
+          <p style="color: var(--text2); margin-bottom: 10px;">用意したファイル（.jsonl.gz）を選んで押すだけです。約20分かかります。途中で閉じても、もう一度同じファイルで押せば続きから入ります。1日の書き込み無料枠（2万回）のうち約1.25万回を使うので、1日1回までにしてください。</p>
+          <input type="file" id="tkFile" accept=".gz,.jsonl" style="max-width: 100%;" />
+          <button class="btn-action primary" id="tkImportBtn" style="margin-top: 8px;">取り込む</button>
+          <div id="tkImportStatus" class="mono" style="margin-top: 8px; font-size: 12px; color: var(--text2);"></div>
+        </div>
+      </div>
       <div class="panel">
         <div class="panel-head"><div class="panel-title"><span class="mono">// DATA</span>バックアップ / 復元</div></div>
         <div style="padding: 16px 18px;">
@@ -2326,6 +2358,23 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
   </div>
 </div>
 
+<div class="modal-overlay" id="tkModal">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="tk-title">匠の取引先</div>
+      <button class="modal-close" id="tkModalClose">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="tk-badge">🗂 匠の過去リード（読むだけ）</div>
+      <div id="tk-body"></div>
+      <p class="tk-note">「架電チェック」か「アポ報告」を押すと、顧客一覧にリードとして登録されてから記録できます。</p>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-action" id="tkCallBtn">☎ 架電チェック</button>
+      <button class="btn-action primary" id="tkApoBtn">📞 アポ報告</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="callModal">
   <div class="modal">
     <div class="modal-head">
@@ -2814,7 +2863,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 34;
+const APP_VERSION = 35;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -2896,7 +2945,7 @@ function heatTag(r) {
   return `<span class="heat-tag ${h.cls}" title="燃え度: ${esc(h.tip)}">${k}</span>`;
 }
 // 会社名の横に出す札（会社・燃え度）
-function nameTags(r) { return coTag(r) + heatTag(r); }
+function nameTags(r) { return coTag(r) + heatTag(r) + (r && r.takumiApokin ? ' <span class="tk-ngtag">アポ禁</span>' : ''); }
 // SNS広告を契約しているか（最初の受注・追加受注のどちらでも）
 function hasSnsAd(r) {
   if (!r || recKind(r) === 'lead') return false;
@@ -8365,6 +8414,235 @@ function renderPhoneCheck() {
     hits.slice(0, 5).map(r => `<button type="button" class="pc-item" data-pcid="${esc(r.id)}"><span class="${r.phase === 'cancelled' ? 'name-cancel' : ''}">${esc(r.name || '（名前なし）')}</span>${coTag(r)} ／ ${recKind(r) === 'lead' ? 'リード' : esc(phaseInfo(r.phase).label)}${r.lastCallAt ? ' ／ 最後の架電 ' + esc(relativeDate(String(r.lastCallAt).slice(0, 10))) : ''}</button>`).join('') + '</div>';
   el.querySelectorAll('[data-pcid]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.pcid)));
 }
+// ============== 匠の過去リード（読むだけの取引先） ==============
+// 約90万社を「電話番号ごと」にまとめ、crm_takumi の 4096×3 個の箱に詰めてある（1回の検索で読むのは1〜数個）
+// 起動時には読まない・バックアップにも入れない。架電チェックを押した時だけ普通のリードとして登録する
+// TK-PURE-START
+const TK_COLLECTION = 'crm_takumi', TK_N = 4096;
+function tkFnv(s) { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(String(s))) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h >>> 0; }
+const tkBucket = (p, key) => p + '_' + (tkFnv(key) % TK_N).toString(16).padStart(3, '0');
+const TK_CO = /株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人|公益社団法人|公益財団法人|社会福祉法人|医療法人社団|医療法人財団|医療法人|特定非営利活動法人|npo法人|学校法人|宗教法人|\(株\)|\(有\)|\(合\)|㈱|㈲/g;
+const TK_CTRL = /[\x00-\x1f\x7f-\x9f\ufeff\u200b-\u200d]/g;
+function tkNname(v) {
+  return String(v || '').normalize('NFKC').replace(TK_CTRL, '').toLowerCase().replace(TK_CO, '').replace(/^https?:\/\//, '').replace(/^www\./, '')
+    .replace(/[\s　・\-‐－ー_.,、。()（）「」『』【】\[\]/\\:;'"!?！？&＆~〜|]/g, '');
+}
+function tkDom(v) {
+  const m = String(v || '').normalize('NFKC').trim().toLowerCase().match(/^(?:https?:\/\/)?(?:www\.)?([a-z0-9\-\.]+\.[a-z]{2,})(\/[^?#\s]*)?/);
+  if (!m) return '';
+  const p = (m[2] || '').replace(/\/+$/, '').replace(/\/(index\.(html?|php))?$/, '').replace(/\/+$/, '');
+  return (m[1] + p).slice(0, 120);
+}
+function tkKeyOf(tel, mob, name, url) {
+  let t = telParts(tel); const m = telParts(mob); if (!t.length && !m.length) t = telParts(name).length ? telParts(name) : telParts(url); const d = tkDom(url) || tkDom(name); const n = tkNname(name);
+  return t[0] || m[0] || (d ? 'u' + d : (n ? 'n' + n : ''));
+}
+function tkParse(line) {
+  const f = String(line).split('\t'); if (f.length < 9) return null;
+  const hist = f[8] ? f[8].split('|').map(h => { const x = h.split('~'); return { callDate: x[0] || '', created: x[1] || '', result: x[2] || '', owner: x[3] || '' }; }) : [];
+  return { key: f[0], tel: f[1], mob: f[2], name: f[3], url: f[4], created: f[5], count: Number(f[6]) || 0, apokin: f[7] === '1' || hist.some(h => h.result.includes('アポ禁')), hist };
+}
+const tkHead3 = s => Array.from(s).slice(0, 3).join('');
+function tkSafeId(key) { return 'tk_' + String(key).replace(/[^0-9a-zA-Z]/g, '_').slice(0, 60) + '_' + tkFnv(key).toString(36); }
+// TK-PURE-END
+const tkCache = new Map();
+function tkLines(id) {
+  if (tkCache.has(id)) return tkCache.get(id);
+  const p = getDoc(doc(state.db, TK_COLLECTION, id)).then(d => { const s = d.exists() ? String(d.data().d || '') : ''; return s ? s.split('\n') : []; })
+    .catch(e => { tkCache.delete(id); throw e; });
+  tkCache.set(id, p);
+  if (tkCache.size > 300) tkCache.delete(tkCache.keys().next().value);
+  return p;
+}
+async function tkAccountsByKeys(keys) {
+  const out = [];
+  const byB = new Map(); keys.forEach(k => { const b = tkBucket('p', k); if (!byB.has(b)) byB.set(b, new Set()); byB.get(b).add(k); });
+  await Promise.all([...byB].map(async ([b, ks]) => { (await tkLines(b)).forEach(l => { if (l[0] !== '@') { const k = l.slice(0, l.indexOf('\t')); if (ks.has(k)) { const a = tkParse(l); if (a) out.push(a); } } }); }));
+  return out;
+}
+async function tkFindByPhone(q) {
+  const lines = await tkLines(tkBucket('p', q)); const keys = new Set();
+  lines.forEach(l => { const k = l.slice(0, l.indexOf('\t')); if (k === q) keys.add(q); else if (k === '@' + q) keys.add(l.slice(l.indexOf('\t') + 1)); });
+  return keys.size ? tkAccountsByKeys([...keys]) : [];
+}
+const tkLooksUrl = s => /[a-z0-9-]+\.[a-z]{2,}/i.test(s) && !/[぀-ヿ一-鿿]/.test(s) && !/\s/.test(s.trim());
+async function tkSearch(raw) {
+  const s = String(raw || '').trim(); if (!s) return { list: [], msg: '' };
+  const q = phoneQueryOf(s);
+  if (q) return { list: await tkFindByPhone(q), msg: '' };
+  if (tkLooksUrl(s)) {
+    let d = tkDom(s); if (!d) return { list: [], msg: '' };
+    const look = async dd => (await tkLines(tkBucket('w', dd))).filter(l => l.slice(0, l.indexOf('\t')) === dd).map(l => l.slice(l.indexOf('\t') + 1));
+    let keys = await look(d);
+    if (!keys.length && d.includes('/')) keys = await look(d.split('/')[0]);
+    return { list: await tkAccountsByKeys([...new Set(keys)].slice(0, 30)), msg: '' };
+  }
+  const nn = Array.from(tkNname(s)).slice(0, 40).join('');
+  const nlen = Array.from(nn).length;
+  if (nlen < 2) return { list: [], msg: '屋号は2文字以上で探せます（株式会社などは数えません）' };
+  // 近い順（入れた文字と同じ屋号 → 短い屋号）に並べてから30社に絞る
+  const hits = (await tkLines(tkBucket('n', tkHead3(nn)))).map(l => [l.slice(0, l.indexOf('\t')), l.slice(l.indexOf('\t') + 1)]).filter(([k]) => nlen < 3 ? k === nn : k.startsWith(nn));
+  hits.sort((x, y) => x[0].length - y[0].length);
+  const keys = [...new Set(hits.map(x => x[1]))];
+  const more = keys.length > 30;
+  return { list: await tkAccountsByKeys(keys.slice(0, 30)), msg: more ? `候補が多いので30社だけ出しています（${keys.length}社）。もう少し詳しく入れてください` : '' };
+}
+const tkLast = a => (a.hist[0] && (a.hist[0].callDate || a.hist[0].created)) || a.created || '';
+const tkResultHTML = r => r ? (r.includes('アポ禁') ? `<span class="tk-ng">${esc(r)}</span>` : esc(r)) : '<span style="color:var(--text3)">（内容なし）</span>';
+let tkSeq = 0, tkTimer = null; state.tkResults = [];
+function tkSchedule() {
+  clearTimeout(tkTimer);
+  const el = document.getElementById('tkPanel'); if (!el) return;
+  const s = String(state.allFilter.search || '').trim();
+  const seq = ++tkSeq;
+  if (!s || !state.db || !state.appEntered) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  const q = phoneQueryOf(s);
+  if (q) { const okLen = /^0[5789]0|^0800/.test(q) ? q.length === 11 : q.length === 10; if (!okLen) { el.style.display = 'none'; return; } }
+  el.style.display = ''; el.innerHTML = '<div class="tk-head">🔎 匠の過去リードを探しています…</div>';
+  tkTimer = setTimeout(async () => {
+    try {
+      const r = await tkSearch(s);
+      if (seq !== tkSeq) return;
+      r.list.sort((a, b) => tkLast(b).localeCompare(tkLast(a)));
+      state.tkResults = r.list;
+      el.innerHTML = `<div class="tk-head">🗂 匠の過去リード（${r.list.length ? r.list.length + '社' : 'なし'}）</div>` + (r.msg ? `<div class="tk-msg">${esc(r.msg)}</div>` : '') +
+        r.list.map((a, i) => `<button type="button" class="tk-item" data-tki="${i}"><span class="tk-name${a.apokin ? ' tk-ng' : ''}">${esc(a.name || '（名前なし）')}</span>${a.apokin ? ' <span class="tk-ngtag">アポ禁</span>' : ''}<span class="tk-sub">${[esc(a.tel || a.mob || ''), a.hist[0] ? esc(a.hist[0].callDate ? fmtDate(a.hist[0].callDate.replace(/\//g, '-')) : '架電なし') + ' ' + tkResultHTML(a.hist[0].result) + (a.hist[0].owner ? '（' + esc(a.hist[0].owner) + '）' : '') : '', a.count > 1 ? 'リード' + a.count + '件' : ''].filter(Boolean).join(' ／ ')}</span></button>`).join('');
+      el.querySelectorAll('[data-tki]').forEach(b => b.addEventListener('click', () => tkOpen(state.tkResults[Number(b.dataset.tki)])));
+    } catch (e) {
+      if (seq !== tkSeq) return;
+      console.error(e); el.innerHTML = '<div class="tk-head">⚠ 匠の過去リードを読めませんでした（電波を確かめてもう一度）</div>';
+    }
+  }, 600);
+}
+function tkFindRecord(a) {
+  const id = tkSafeId(a.key);
+  const nums = [...new Set([...(/^0\d{8,}$/.test(a.key) ? [a.key] : []), ...telParts(a.tel), ...telParts(a.mob)])];
+  return state.records.find(r => r.id === id) || state.records.find(r => nums.some(n => recHasTel(r, n))) || null;
+}
+function tkOpen(a) {
+  if (!a) return;
+  state.tkOpenAcc = a;
+  const rec = tkFindRecord(a);
+  document.getElementById('tk-title').innerHTML = `<span class="${a.apokin ? 'tk-ng' : ''}">${esc(a.name || '（名前なし）')}</span>${a.apokin ? ' <span class="tk-ngtag">アポ禁</span>' : ''}`;
+  document.getElementById('tk-body').innerHTML = `
+    <div class="tk-kv"><span>電話</span><b>${a.tel ? `<a class="tel-link" href="tel:${esc(a.tel)}">${esc(a.tel)}</a>` : '—'}</b></div>
+    ${a.mob ? `<div class="tk-kv"><span>携帯</span><b><a class="tel-link" href="tel:${esc(a.mob)}">${esc(a.mob)}</a></b></div>` : ''}
+    <div class="tk-kv"><span>URL</span><b>${a.url ? extLink(a.url) : '—'}</b></div>
+    <div class="tk-kv"><span>最新リード作成日</span><b>${esc(a.created || '—')}</b></div>
+    <div class="tk-kv"><span>リードの数</span><b>${a.count}件</b></div>
+    ${rec ? `<div class="tk-rec">✓ 顧客一覧に登録済みです：<button type="button" class="btn-action" id="tkOpenRec">${esc(rec.name || '開く')} を開く</button></div>` : ''}
+    <div class="tk-sec">過去の架電（新しい順）</div>
+    <table class="tk-hist"><thead><tr><th>最終架電日</th><th>内容</th><th>担当</th><th>作成日</th></tr></thead><tbody>
+    ${a.hist.length ? a.hist.map(h => `<tr><td class="mono">${esc(h.callDate || '—')}</td><td>${tkResultHTML(h.result)}</td><td>${esc(h.owner || '—')}</td><td class="mono">${esc(h.created || '—')}</td></tr>`).join('') : '<tr><td colspan="4">記録なし</td></tr>'}
+    </tbody></table>`;
+  const ob = document.getElementById('tkOpenRec'); if (ob) ob.addEventListener('click', () => { document.getElementById('tkModal').classList.remove('open'); openDetail(rec.id); });
+  document.getElementById('tkModal').classList.add('open');
+}
+let tkBusy = false;
+async function tkMaterialize(a) {
+  const found = tkFindRecord(a); if (found) return found.id;
+  const id = tkSafeId(a.key);
+  const lines = a.hist.map(h => `${h.callDate || '架電日なし'} ${h.result || '—'}（${h.owner || '—'}）`);
+  const rec = {
+    id, kind: 'lead', phase: 'lead', leadStatus: '新規', planType: 'none', tags: [], init_amount: 0, monthly_amount: 0,
+    name: String(a.name || a.tel || '（名前なし）').slice(0, 200), tel: a.tel || '', mobile: a.mob || '', url: a.url || '',
+    memo: (`匠の過去リード（${a.count}件・最新作成日 ${a.created || '—'}）${a.apokin ? '\n⚠ アポ禁' : ''}\n` + lines.join('\n')).slice(0, 3000),
+    takumiKey: String(a.key).slice(0, 200), takumiApokin: !!a.apokin,
+    activity: [{ at: isoNow(), type: 'system', text: `🗂 匠の過去リードから登録 (${getMe() || '—'})` }],
+    createdAt: isoNow(), updatedAt: isoNow()
+  };
+  // 電波が無くても止まらないように: 2.5秒で先に進む（保存は裏で続き、つながった時に送られる）
+  const w = saveRecord(rec);
+  if (!state.records.some(r => r.id === id)) state.records.push(rec);
+  try { await withTimeout(w, 2500); } catch (e) { if (String(e && e.message) !== 'timeout') { state.records = state.records.filter(r => !(r.id === id && r === rec)); throw e; } toast('電波が弱いので、つながった時に保存されます'); }
+  return id;
+}
+async function tkAction(kind) {
+  const a = state.tkOpenAcc; if (!a || tkBusy) return;
+  if (!ensureMe()) return;
+  if (a.apokin && !confirm(`「${a.name}」はアポ禁です。それでも進めますか？`)) return;
+  tkBusy = true;
+  const btns = ['tkCallBtn', 'tkApoBtn'].map(x => document.getElementById(x)); btns.forEach(b => b && (b.disabled = true));
+  try {
+    const id = await tkMaterialize(a);
+    document.getElementById('tkModal').classList.remove('open');
+    if (kind === 'apo') openApoModal(id); else openCallModal(id);
+  } catch (e) { console.error(e); toast('登録できませんでした: ' + (e.message || ''), true); }
+  finally { tkBusy = false; btns.forEach(b => b && (b.disabled = false)); }
+}
+document.getElementById('tkModalClose').addEventListener('click', () => document.getElementById('tkModal').classList.remove('open'));
+document.getElementById('tkModal').addEventListener('click', e => { if (e.target.id === 'tkModal') e.target.classList.remove('open'); });
+document.getElementById('tkCallBtn').addEventListener('click', () => tkAction('call'));
+document.getElementById('tkApoBtn').addEventListener('click', () => tkAction('apo'));
+
+// 取り込み（管理者だけ・PCで）。途中で閉じても続きから。1日の書き込み無料枠(2万)のうち約1.25万を使う
+const TK_META = 'meta';
+async function tkImport(file) {
+  const st = document.getElementById('tkImportStatus'); const say = t => { st.textContent = t; }; say('');
+  if (!iAmAdmin()) { toast('取り込みは管理者だけです', true); return; }
+  if (!file) { toast('ファイルを選んでください', true); return; }
+  const btn = document.getElementById('tkImportBtn'); btn.disabled = true;
+  try {
+    let stream = file.stream(); if (/\.gz$/i.test(file.name)) stream = stream.pipeThrough(new DecompressionStream('gzip'));
+    const reader = stream.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '', head = null, idx = 0, lastIdx = 0, skip = 0, bytes = 0, done = 0;
+    let batch = null, bn = 0, bb = 0;
+    const metaRef = doc(state.db, TK_COLLECTION, TK_META); // 全員の画面が見張っている crm_meta には置かない
+    const flush = async () => {
+      if (!batch) return;
+      // 進み具合の印も同じまとめ書きに入れる（入った分と印が必ず一致する）
+      batch.set(metaRef, { v: head.v, hash: head.hash, docs: head.docs, accounts: head.accounts, done: lastIdx, status: 'running', at: isoNow() });
+      await batch.commit(); done += bn; batch = null; bn = 0; bb = 0;
+      say(`取り込み中… ${lastIdx} / ${head.docs}（${head.part || 1}/${head.parts || 1}番目のファイル。このまま画面を開いておいてください）`);
+      await new Promise(r => setTimeout(r, 200));
+    };
+    const onLine = async line => {
+      if (!line.trim()) return;
+      const o = JSON.parse(line);
+      if (!head) {
+        if (o.kind !== 'takumi' || o.v !== 1 || !(o.docs > 0) || o.docs > 20000) throw new Error('匠の取り込みファイルではありません');
+        const m = await getDoc(metaRef); const md = m.exists() ? m.data() : null;
+        if (!o.hash) throw new Error('古い形式のファイルです。作り直したファイルを使ってください');
+        // 分割ファイル: part 番目（1から）・start＝この前までの件数・count＝この中の件数
+        o.part = o.part || 1; o.parts = o.parts || 1; o.start = o.start || 0; o.count = o.count || o.docs;
+        if (!(o.part >= 1 && o.part <= o.parts && o.start >= 0 && o.count > 0 && o.start + o.count <= o.docs)) throw new Error('ファイルの番号が壊れています');
+        let expected = 0;
+        if (md && md.status === 'done' && md.hash === o.hash) {
+          if (o.part !== 1) throw new Error('このデータは取り込み済みです');
+          if (!confirm('同じデータは取り込み済みです。もう一度入れ直しますか？（書き込み約1.25万回）')) throw new Error('やめました');
+        } else if (md && md.status === 'running' && md.hash === o.hash && md.done > 0 && md.done < o.docs) expected = md.done;
+        if (o.start > expected) throw new Error(`先に前の番号のファイルを入れてください（今は ${expected} / ${o.docs} まで入っています）`);
+        if (expected >= o.start + o.count) throw new Error(`このファイル（${o.part}/${o.parts}）は入れ終わっています。次の番号のファイルを選んでください`);
+        head = o; idx = o.start; skip = expected;
+        return;
+      }
+      if (idx++ < skip) return;
+      if (typeof o.id !== 'string' || !/^[pnw]_[0-9a-f]{3}$/.test(o.id) || typeof o.d !== 'string') throw new Error('ファイルが壊れています（' + idx + '行目）');
+      const sz = o.d.length * 3; bytes += sz;
+      if (bytes > 800e6) throw new Error('容量が800MBを超えそうなので止めました');
+      if (sz > 1000000) throw new Error('1件が大きすぎます: ' + o.id);
+      if (batch && (bn >= 25 || bb + sz > 3500000)) await flush();
+      if (!batch) batch = writeBatch(state.db);
+      batch.set(doc(state.db, TK_COLLECTION, o.id), { d: o.d }); bn++; bb += sz; lastIdx = idx;
+    };
+    for (;;) {
+      const { value, done: end } = await reader.read();
+      if (value) { buf += value; let i; while ((i = buf.indexOf('\n')) >= 0) { const l = buf.slice(0, i); buf = buf.slice(i + 1); await onLine(l); } }
+      if (end) break;
+    }
+    await onLine(buf); await flush();
+    if (!head) throw new Error('ファイルが空です');
+    if (idx !== head.start + head.count) throw new Error(`ファイルが途中で切れています（${idx}/${head.start + head.count}）`);
+    if (idx < head.docs) { say(`✓ ${head.part}/${head.parts}番目のファイルが入りました（${idx} / ${head.docs}）。次は ${head.part + 1}番目のファイルを選んで押してください`); return; }
+    await setDoc(metaRef, { v: head.v, hash: head.hash, docs: head.docs, accounts: head.accounts, done: head.docs, status: 'done', at: isoNow() });
+    tkCache.clear();
+    say(`✓ 取り込み完了：${head.accounts.toLocaleString()}社（${head.docs}件の箱）`);
+    toast('✓ 匠の過去リードを取り込みました');
+  } catch (e) { console.error(e); say('⚠ ' + (e.message || '失敗しました') + '（もう一度押すと続きから入ります）'); }
+  finally { btn.disabled = false; }
+}
+document.getElementById('tkImportBtn').addEventListener('click', () => tkImport(document.getElementById('tkFile').files[0]));
+
 function nameCls(r) { return r && r.phase === 'cancelled' ? ' class="name-cancel"' : ''; }
 function renderAllTable() {
   renderPhoneCheck();
@@ -10040,7 +10318,7 @@ document.addEventListener('keydown', e => {
 // ============== FILTER LISTENERS ==============
 
 
-document.getElementById('allSearch').addEventListener('input', () => { state.allFilter.search = document.getElementById('allSearch').value; state.allFilter.page = 1; renderAllTable(); });
+document.getElementById('allSearch').addEventListener('input', () => { state.allFilter.search = document.getElementById('allSearch').value; state.allFilter.page = 1; renderAllTable(); tkSchedule(); });
 ['allPhaseFilter','allTagFilter','allSortBy','allCoFilter','allHeatFilter','allAdFilter','allKindFilter'].forEach(id => {
   const key = { allPhaseFilter: 'phase', allTagFilter: 'tag', allSortBy: 'sort', allCoFilter: 'co', allHeatFilter: 'heat', allAdFilter: 'ad', allKindFilter: 'kind' }[id];
   document.getElementById(id).addEventListener('change', () => { state.allFilter[key] = document.getElementById(id).value; state.allFilter.page = 1; renderAllTable(); });
@@ -10049,7 +10327,7 @@ document.getElementById('allClearBtn').addEventListener('click', () => {
   ['allSearch','allPhaseFilter','allTagFilter','allCoFilter','allHeatFilter','allAdFilter','allKindFilter'].forEach(id => document.getElementById(id).value = '');
   document.getElementById('allSortBy').value = 'updated';
   state.allFilter = { search: '', phase: '', tag: '', co: '', heat: '', ad: '', kind: '', sort: 'updated', page: 1 };
-  renderAllTable();
+  renderAllTable(); tkSchedule();
 });
 
 document.getElementById('paymentsFilter').addEventListener('change', () => { state.paymentsFilter = document.getElementById('paymentsFilter').value; state.paymentsPage = 1; renderPayments(); });
@@ -10669,10 +10947,15 @@ service cloud.firestore {
         && request.resource.data.wiped is bool && request.resource.data.at is string;
       allow delete: if false;
     }
+    // 匠の過去リード: 読むのはメンバー、入れるのは管理者だけ
+    match /crm_takumi/{tid} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
     // それ以外の全データ: メンバーだけ（メンバー一覧・申請・履歴・通知・保管庫・印はここでは扱わない）
     match /{coll}/{docId} {
-      allow read: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public']);
-      allow write: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public'])
+      allow read: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi']);
+      allow write: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi'])
         && !(coll == 'crm_meta' && docId == 'access');
     }
   }
