@@ -280,7 +280,8 @@ button { font-family: inherit; cursor: pointer; }
 .tk-hist { width: 100%; border-collapse: collapse; font-size: 13px; } .tk-hist th, .tk-hist td { padding: 5px 4px; border-bottom: 1px solid var(--border); text-align: left; }
 .tk-hist { min-width: 0 !important; table-layout: fixed; }
 .tk-hist td, .tk-hist th { word-break: break-all; vertical-align: top; }
-.tk-hist th:nth-child(1), .tk-hist td:nth-child(1), .tk-hist th:nth-child(4), .tk-hist td:nth-child(4) { width: 5.5em; font-size: 12px; }
+.tk-hist th:nth-child(1), .tk-hist td:nth-child(1), .tk-hist th:nth-child(4), .tk-hist td:nth-child(4) { width: 7.2em; font-size: 12px; white-space: nowrap; word-break: normal; }
+.tk-hist th { font-size: 11px; color: var(--text3); }
 .tk-hist th:nth-child(3), .tk-hist td:nth-child(3) { width: 4.5em; }
 @media (max-width: 400px) { .tk-hist th:nth-child(4), .tk-hist td:nth-child(4) { display: none; } .tk-kv { flex-direction: column; gap: 2px; } .tk-kv span { min-width: 0; } }
 #tkModal .modal { overflow-x: hidden; }
