@@ -421,8 +421,112 @@
   .global-loading.show { display: grid; }
   .global-loading .loading { width: 32px; height: 32px; border-width: 3px; }
 
+  /* ============== 広告費 ============== */
+  .ad-head { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  .ad-head .stat { padding: 18px 18px; }
+  .ad-head .stat-value { font-size: 26px; }
+  .ad-check { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 100px; font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .ad-check.ok { background: var(--accent-soft); color: var(--accent); }
+  .ad-check.ng { background: var(--warn-soft); color: var(--warn); }
+  .ad-check.none { background: var(--bg); color: var(--ink-soft); border: 1px solid var(--line); }
+  .ad-box { background: var(--bg-card); border: 1px solid var(--line); border-radius: 4px; margin-bottom: 18px; }
+  .ad-box-body { padding: 16px 20px; }
+  .ad-form { display: grid; grid-template-columns: 1fr 1.6fr 1fr 1.2fr 1.2fr auto; gap: 12px; align-items: end; }
+  .ad-bulk textarea { width: 100%; min-height: 130px; background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 10px 12px; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.7; outline: none; resize: vertical; }
+  .ad-bulk textarea:focus { border-color: var(--ink); }
+  .ad-bulk-row { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 12px; align-items: end; margin-top: 12px; }
+  .ad-help { font-size: 12px; color: var(--ink-soft); line-height: 1.7; margin-bottom: 10px; }
+  .ad-help code { background: rgba(0,0,0,0.05); padding: 1px 6px; border-radius: 2px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+  .ad-preview { margin-top: 14px; }
+  .ad-msgbox .msg { padding: 10px 12px; border-radius: 2px; font-size: 13px; line-height: 1.7; margin-bottom: 10px; overflow-wrap: anywhere; }
+  .ad-msgbox .msg.ok { background: var(--accent-soft); color: var(--accent); }
+  .ad-msgbox .msg.ng { background: var(--warn-soft); color: var(--warn); }
+  #adDupWarn .msg { margin-bottom: 14px; }
+  .ad-pv-table { min-width: 0 !important; }
+  .ad-pv-table td.amount, .ad-pv-table th { white-space: nowrap; }
+  .ad-sub { font-size: 11px; color: var(--ink-soft); font-family: 'JetBrains Mono', monospace; margin-top: 2px; overflow-wrap: anywhere; }
+  .ad-name { overflow-wrap: anywhere; }
+  .ad-amt-col { width: 130px; }
+  .ad-ops-col { width: 120px; }
+  td.ad-ops { white-space: nowrap; text-align: right; }
+  .ad-mobile-only { display: none; }
+  .ad-head .stat-value { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
+  .ad-check { white-space: normal; }
+  .ad-check, .amount, .bar-amount { font-variant-numeric: tabular-nums; }
+  .ad-grid-scroll { position: relative; }
+  .ad-grid-scroll.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+  #adAmountHint { min-height: 14px; }
+  .ad-grid td, .ad-grid th { padding: 9px 10px !important; font-size: 12px; white-space: nowrap; }
+  .ad-grid th { cursor: default; }
+  .ad-grid td.num, .ad-grid th.num { text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .ad-grid td.zero { color: var(--line); }
+  .ad-grid tr.sum td { font-weight: 600; background: var(--bg); }
+  .ad-grid td.client, .ad-grid th.client { font-weight: 500; max-width: 180px; overflow: hidden; text-overflow: ellipsis; position: sticky; left: 0; background: var(--bg-card); z-index: 1; }
+  .ad-grid th.client { background: var(--bg); z-index: 2; }
+  .ad-grid tr.sum td.client { background: var(--bg); }
+  .ad-grid td.cur, .ad-grid th.cur { box-shadow: inset 0 0 0 2px var(--gold); }
+  .ad-tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 2px; background: var(--accent-soft); color: var(--accent); margin-left: 6px; vertical-align: middle; }
+  .ad-edit-btn { font-size: 11px; color: var(--ink-soft); padding: 6px 8px; border: 1px solid var(--line); border-radius: 2px; margin-right: 8px; min-height: 32px; }
+  .ad-edit-btn:hover { background: var(--ink); color: var(--bg); }
+
+  /* ============== 関係者・分配 ============== */
+  .mem-field { grid-column: 1 / -1; }
+  .mem-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .mem-chip { min-height: 40px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 100px; background: var(--bg); font-size: 14px; color: var(--ink-soft); cursor: pointer; }
+  .mem-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .mem-chip.all { border-style: dashed; font-size: 12px; }
+  .mem-empty { font-size: 12px; color: var(--ink-soft); }
+  .mem-tags { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; cursor: pointer; border: none; background: none; padding: 4px 0; text-align: left; min-height: 32px; }
+  .mem-tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 100px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .mem-tag.none { background: var(--warn-soft); color: var(--warn); }
+  .mem-tag.edit { background: transparent; color: var(--ink-soft); border: 1px dashed var(--line); }
+  .mem-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mem-item { display: inline-flex; align-items: center; gap: 2px; border: 1px solid var(--line); border-radius: 100px; padding: 2px 4px 2px 12px; background: var(--bg); font-size: 14px; }
+  .mem-item.removed { opacity: 0.5; text-decoration: line-through; }
+  .mem-item button { min-width: 32px; min-height: 32px; border: none; background: none; color: var(--ink-soft); font-size: 13px; cursor: pointer; border-radius: 100px; }
+  .mem-item button:hover { background: var(--line-soft); }
+  .mem-add { display: flex; gap: 10px; margin-top: 12px; }
+  .mem-add input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 2px; padding: 10px 12px; font-size: 16px; outline: none; }
+  .mem-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; z-index: 45; padding: 16px; }
+  .mem-modal.show { display: flex; }
+  .mem-modal-card { background: var(--bg-card); border-radius: 6px; padding: 20px; width: 100%; max-width: 460px; max-height: 90vh; overflow: auto; }
+  .mem-modal-title { font-weight: 600; font-size: 16px; margin-bottom: 4px; overflow-wrap: anywhere; }
+  .mem-modal-sub { font-size: 13px; color: var(--ink-soft); margin-bottom: 14px; overflow-wrap: anywhere; }
+  .mem-modal-preview { font-size: 13px; margin: 14px 0; line-height: 1.8; font-variant-numeric: tabular-nums; }
+  .mem-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .split-table td, .split-table th { white-space: nowrap; }
+  .split-table td.num, .split-table th.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+  .split-table tr.sum td { font-weight: 600; background: var(--bg); }
+  .split-table tr.clickable { cursor: pointer; }
+  .split-table tr.clickable:hover td { background: var(--bg); }
+  .split-check { padding: 12px 20px; font-size: 13px; line-height: 1.8; border-top: 1px solid var(--line-soft); }
+  .split-check.ok { color: var(--accent); }
+  .split-check.ng { color: var(--warn); background: var(--warn-soft); }
+
   /* ============== MOBILE LAYOUTS ============== */
   @media (max-width: 900px) {
+    .ad-head { grid-template-columns: 1fr; gap: 10px; }
+    .ad-form { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .ad-form .field:nth-child(2) { grid-column: 1 / -1; }
+    .ad-form .add-btn { grid-column: 1 / -1; }
+    .ad-bulk-row { grid-template-columns: 1fr; }
+    .ad-box-body { padding: 14px; }
+    #panel-ads .period-select { max-width: 100%; flex: 0 1 auto; }
+    .ad-pv-table th:nth-child(3), .ad-pv-table td:nth-child(3) { display: none; }
+    .ad-pv-table .ad-mobile-only { display: block; text-align: right; }
+    .ad-pv-table td.ad-name { min-width: 7em; }
+    .ad-pv-table td, .ad-pv-table th { padding-left: 10px !important; padding-right: 10px !important; }
+    #panel-ads .period-select select { min-width: 0; max-width: calc(100vw - 140px); }
+    .ad-month-table { min-width: 0; }
+    .ad-month-table .ad-amt-col, .ad-month-table .ad-ops-col { width: auto; }
+    .ad-month-table td.amount { white-space: nowrap; }
+    .ad-edit-btn { min-height: 40px; min-width: 44px; margin-right: 10px; }
+    .ad-ops .delete-btn { width: 40px; height: 40px; }
+    .field input, .field select, .period-select select, .ad-bulk textarea { font-size: 16px; }
+    .ad-grid td.client, .ad-grid th.client { max-width: min(34vw, 120px); }
+    .ad-month-table th:nth-child(1), .ad-month-table td:nth-child(1),
+    .ad-month-table th:nth-child(3), .ad-month-table td:nth-child(3),
+    .ad-month-table th:nth-child(4), .ad-month-table td:nth-child(4) { display: none; }
     .stats { grid-template-columns: 1fr; gap: 12px; }
     .stat { padding: 18px 16px; }
     .stat-value { font-size: 28px; }
@@ -466,6 +570,33 @@
     .tab { padding: 12px 14px; font-size: 12px; }
     thead th, tbody td { padding: 10px 12px; }
     .container { padding: 16px 12px 60px; }
+  }
+
+  /* 広告費: スマホでは「企業名(1行目) / 金額・ボタン(2行目)」の縦並びにして、金額が切れないようにする */
+  @media (max-width: 600px) {
+    .split-table thead { display: none; }
+    .split-table tbody tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px 10px; padding: 10px 14px; border-bottom: 1px solid var(--line-soft); }
+    .split-table tbody td { border: none; padding: 0 !important; }
+    .split-table td.name { grid-column: 1 / -1; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+    .split-table td.num { font-size: 13px; text-align: left; }
+    .split-table td.num::before { content: attr(data-label); display: block; font-family: 'Noto Sans JP', sans-serif; font-size: 10px; color: var(--ink-soft); }
+    .ad-head .stat-value { font-size: clamp(16px, 7vw, 26px); }
+    .ad-month-table thead, .ad-pv-table thead { display: none; }
+    .ad-pv-table tbody tr { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); }
+    .ad-month-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line-soft); }
+    .ad-month-table td.ad-name, .ad-month-table td[colspan] { flex: 0 0 100%; }
+    .ad-month-table td.amount { flex: 1 0 auto; }
+    .ad-month-table td.ad-ops { margin-left: auto; }
+    .ad-month-table tbody td, .ad-pv-table tbody td { border: none; padding: 3px 0 !important; }
+    .ad-month-table td.ad-name, .ad-pv-table td.ad-name { grid-column: 1 / -1; min-width: 0; }
+    .ad-month-table td.amount { text-align: left; font-size: 15px; }
+    .ad-pv-table td.amount { grid-column: 1 / -1; text-align: right; }
+    .ad-pv-table .ad-sub.ad-mobile-only { white-space: nowrap; }
+    .ad-month-table td[colspan] { grid-column: 1 / -1; }
+    .ad-grid-scroll { scroll-snap-type: x mandatory; }
+    .ad-grid th.num, .ad-grid td.num { scroll-snap-align: start; }
+    .ad-grid td.client { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
+    .ad-grid .ad-mobile-only { display: block; font-size: 10px; white-space: nowrap; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -595,6 +726,8 @@ service cloud.firestore {
     <div class="tabs" id="tabs">
       <button class="tab active" data-tab="income">入金</button>
       <button class="tab" data-tab="expense">経費</button>
+      <button class="tab" data-tab="ads">広告費</button>
+      <button class="tab" data-tab="split">分配</button>
       <button class="tab" data-tab="customers">顧客別</button>
       <button class="tab" data-tab="categories">カテゴリ別</button>
       <button class="tab" data-tab="history">履歴</button>
@@ -608,6 +741,7 @@ service cloud.firestore {
         <div class="field"><label class="field-label" for="incomeCompany">企業 / 取引先</label><input type="text" id="incomeCompany" list="companyList" placeholder="例: 株式会社サンプル" required maxlength="100" /><datalist id="companyList"></datalist></div>
         <div class="field"><label class="field-label" for="incomeAmount">金額(円)</label><input type="number" id="incomeAmount" min="1" step="1" placeholder="0" required inputmode="numeric" /></div>
         <div class="field"><label class="field-label" for="incomeNote">メモ</label><input type="text" id="incomeNote" placeholder="(任意)" maxlength="200" /></div>
+        <div class="field mem-field"><span class="field-label">関係者（この入金を分ける人）</span><div class="mem-pick" id="incomeMembers"></div></div>
         <button type="submit" class="add-btn" id="incomeSubmitBtn">+ 追加</button>
       </form>
 
@@ -630,6 +764,7 @@ service cloud.firestore {
               <tr>
                 <th data-sort-income="date" style="width: 110px;">日付 <span class="sort-arrow">▼</span></th>
                 <th data-sort-income="company">企業 <span class="sort-arrow">▼</span></th>
+                <th>関係者</th>
                 <th>メモ</th>
                 <th class="right" data-sort-income="amount" style="width:120px;">金額 <span class="sort-arrow">▼</span></th>
                 <th style="width: 50px;"></th>
@@ -664,6 +799,7 @@ service cloud.firestore {
             <option value="その他">その他</option>
           </select>
         </div>
+        <div class="field mem-field"><span class="field-label">関係者（この経費を分ける人）</span><div class="mem-pick" id="expenseMembers"></div></div>
         <button type="submit" class="add-btn" id="expenseSubmitBtn">+ 追加</button>
       </form>
 
@@ -686,6 +822,7 @@ service cloud.firestore {
               <tr>
                 <th data-sort-expense="date" style="width: 110px;">日付 <span class="sort-arrow">▼</span></th>
                 <th data-sort-expense="item">内容 <span class="sort-arrow">▼</span></th>
+                <th>関係者</th>
                 <th data-sort-expense="category" style="width:120px;">カテゴリ <span class="sort-arrow">▼</span></th>
                 <th class="right" data-sort-expense="amount" style="width:120px;">金額 <span class="sort-arrow">▼</span></th>
                 <th style="width: 50px;"></th>
@@ -695,6 +832,141 @@ service cloud.firestore {
           </table>
         </div>
         <div class="pagination" id="expensePagination"></div>
+      </div>
+    </section>
+
+    <!-- Ads Panel (広告費) -->
+    <section class="tab-panel" id="panel-ads" style="display:none;">
+      <div class="ad-box">
+        <div class="ad-box-body" style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <label class="field-label" for="adMonth" style="margin:0;">対象の月</label>
+          <div class="period-select" style="padding:2px;">
+            <button class="nav-btn" id="adMonthPrev" aria-label="前の月">‹</button>
+            <select id="adMonth"></select>
+            <button class="nav-btn" id="adMonthNext" aria-label="次の月">›</button>
+          </div>
+          <span style="font-size:12px; color:var(--ink-soft);">記帳日はその月の末日になります</span>
+        </div>
+      </div>
+
+      <section class="ad-head">
+        <div class="stat">
+          <div class="stat-label"><span class="stat-dot expense"></span><span id="adMonthLabel">この月の広告費</span></div>
+          <div class="stat-value"><span class="yen">¥</span><span id="adMonthTotal">0</span></div>
+          <div class="stat-meta" id="adMonthCount">0 社</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><span class="stat-dot balance"></span>カード明細と照合</div>
+          <div style="margin-top:4px;" id="adCheckBadge"><span class="ad-check none">未照合</span></div>
+          <div class="stat-meta" id="adCheckMeta">カードの引き落とし合計を入れると自動で突き合わせます</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label"><span class="stat-dot income"></span><span id="adYearLabel">この年の広告費</span></div>
+          <div class="stat-value"><span class="yen">¥</span><span id="adYearTotal">0</span></div>
+          <div class="stat-meta" id="adYearMeta">—</div>
+        </div>
+      </section>
+
+      <div id="adDupWarn" class="ad-msgbox"></div>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <div class="table-head">
+          <div class="table-title">企業別<em>広告費</em> <span id="adMonthTitle" style="font-size:14px; color:var(--ink-soft);"></span></div>
+          <div class="table-meta"><button class="export-btn" id="adExportMonth">CSV出力</button></div>
+        </div>
+        <div class="table-scroll">
+          <table class="ad-month-table">
+            <thead>
+              <tr>
+                <th style="width:110px; cursor:default;">記帳日</th>
+                <th style="cursor:default;">企業</th>
+                <th style="cursor:default;">広告アカウントID</th>
+                <th style="cursor:default;">メモ</th>
+                <th class="right ad-amt-col" style="cursor:default;">決済額(税込)</th>
+                <th class="ad-ops-col" style="cursor:default;"></th>
+              </tr>
+            </thead>
+            <tbody id="adMonthTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ad-box">
+        <div class="table-head"><div class="table-title">1社ずつ<em>入力</em></div></div>
+        <div class="ad-box-body">
+          <form class="ad-form" id="adForm" novalidate>
+            <div class="field"><label class="field-label">対象の月</label><input type="text" id="adFormMonth" readonly tabindex="-1" style="color:var(--ink-soft);" /></div>
+            <div class="field"><label class="field-label" for="adClient">企業名</label><input type="text" id="adClient" list="adClientList" placeholder="例: サンプル整骨院" maxlength="100" autocomplete="off" /><datalist id="adClientList"></datalist></div>
+            <div class="field"><label class="field-label" for="adAmount">決済額・税込(円)</label><input type="text" id="adAmount" placeholder="例: 1480" inputmode="numeric" autocomplete="off" maxlength="30" /><span class="ad-sub" id="adAmountHint" aria-live="polite"></span></div>
+            <div class="field"><label class="field-label" for="adAccount">広告アカウントID</label><input type="text" id="adAccount" placeholder="(任意)" maxlength="40" autocomplete="off" /></div>
+            <div class="field"><label class="field-label" for="adNote">メモ</label><input type="text" id="adNote" placeholder="(任意)" maxlength="200" autocomplete="off" /></div>
+            <button type="submit" class="add-btn" id="adSubmitBtn">保存</button>
+          </form>
+          <button type="button" class="search-clear" id="adCancelEdit" style="display:none; margin-top:8px;">修正をやめる</button>
+        </div>
+      </div>
+
+      <div class="ad-box ad-bulk">
+        <div class="table-head"><div class="table-title">まとめて<em>入力</em>（月末締め用）</div></div>
+        <div class="ad-box-body">
+          <p class="ad-help">金額は<strong>カードから引き落とされた額（税込）</strong>です。Metaの「支払いアクティビティ」で、その月に決済された額を企業（広告アカウント）ごとに合計して入れます。<br>1行に1社。<code>企業名, 金額</code>（広告アカウントIDを付けるなら <code>企業名, 金額, ID</code>）。金額は数字だけで書きます（例 <code>1628</code>）。<br>同じ月にすでに入っている企業は、新しい金額で上書きされます。確認した後に入力を変えたら、もう一度「確認する」が必要です。</p>
+          <textarea id="adBulkText" placeholder="サンプル整骨院, 1480&#10;サンプル美容室, 1500, 1234567890"></textarea>
+          <div class="ad-bulk-row">
+            <div class="field"><label class="field-label" for="adMetaTotal">カードの引き落とし合計（Meta分・税込）</label><input type="text" id="adMetaTotal" placeholder="照合用（入れると一致を確認）" inputmode="numeric" autocomplete="off" maxlength="30" /></div>
+            <div style="font-size:12px; color:var(--ink-soft); line-height:1.6;">合計が合わない時は登録しません（取りこぼし・打ち間違いの防止）。</div>
+            <button type="button" class="add-btn" id="adBulkCheck">確認する</button>
+          </div>
+          <div class="ad-preview ad-msgbox" id="adBulkPreview"></div>
+        </div>
+      </div>
+
+      <div class="ad-box">
+        <div class="table-head"><div class="table-title">カード合計<em>だけ登録</em></div></div>
+        <div class="ad-box-body">
+          <form class="ad-bulk-row" id="adCheckForm" novalidate style="margin-top:0;">
+            <div class="field"><label class="field-label" for="adCheckTotal">この月のカード引き落とし合計（Meta分・税込）</label><input type="text" id="adCheckTotal" placeholder="例: 14820" inputmode="numeric" autocomplete="off" maxlength="30" /></div>
+            <div style="font-size:12px; color:var(--ink-soft); line-height:1.6;">カード明細（またはMetaの支払いアクティビティ）のその月の合計。上の企業別の合計と突き合わせます。</div>
+            <button type="submit" class="add-btn">照合を保存</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <div class="table-head">
+          <div class="table-title">企業×月<em>一覧</em> <span id="adGridYear" style="font-size:14px; color:var(--ink-soft);"></span></div>
+          <div class="table-meta"><button class="export-btn" id="adExportYear">CSV出力</button></div>
+        </div>
+        <div class="table-scroll ad-grid-scroll" id="adGridScroll"><table class="ad-grid" id="adGrid"></table></div>
+      </div>
+    </section>
+
+    <!-- Split Panel (分配) -->
+    <section class="tab-panel" id="panel-split" style="display:none;">
+      <div class="ad-box">
+        <div class="table-head"><div class="table-title">メンバー<em>登録</em></div></div>
+        <div class="ad-box-body">
+          <div class="mem-list" id="memberList"></div>
+          <form class="mem-add" id="memberAddForm" novalidate>
+            <input type="text" id="memberName" placeholder="名前を入れて追加" maxlength="20" autocomplete="off" />
+            <button type="submit" class="add-btn">追加</button>
+          </form>
+          <p class="ad-help" style="margin:10px 0 0;">入金・経費の1件ごとに「関係者」を選ぶと、その人数で等分して下の表に振り分けます。割り切れない1円は、ここに並んでいる順で前の人から1円ずつです（並びは ‹ › で変えられます）。</p>
+        </div>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <div class="table-head">
+          <div class="table-title">メンバー別<em>分配</em> <span id="splitPeriod" style="font-size:14px; color:var(--ink-soft);"></span></div>
+          <div class="table-meta"><button class="export-btn" id="splitExport">CSV出力</button></div>
+        </div>
+        <div id="splitContent"></div>
+      </div>
+
+      <div class="table-wrap" id="splitDetailWrap" style="display:none;">
+        <div class="table-head">
+          <div class="table-title" id="splitDetailTitle"></div>
+          <div class="table-meta"><button class="export-btn" id="splitDetailExport">CSV出力</button><button class="search-clear" id="splitDetailClose" style="margin-left:6px;">閉じる</button></div>
+        </div>
+        <div class="table-scroll" id="splitDetail"></div>
       </div>
     </section>
 
@@ -773,6 +1045,15 @@ service cloud.firestore {
   </main>
 </div>
 
+<div class="mem-modal" id="memberModal" aria-hidden="true">
+  <div class="mem-modal-card" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
+    <div class="mem-modal-title" id="memberModalTitle">関係者</div>
+    <div class="mem-modal-sub" id="memberModalSub"></div>
+    <div class="mem-pick" id="memberModalPick"></div>
+    <div class="mem-modal-preview" id="memberModalPreview"></div>
+    <div class="mem-modal-actions"><button type="button" class="search-clear" id="memberModalCancel">やめる</button><button type="button" class="add-btn" id="memberModalSave">保存</button></div>
+  </div>
+</div>
 <div class="global-loading" id="globalLoading"><div class="loading"></div></div>
 <div class="toast" id="toast">保存しました</div>
 
@@ -799,7 +1080,7 @@ window.addEventListener('unhandledrejection', function(e) {
 import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js';
 import {
   getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc,
-  query, onSnapshot, serverTimestamp, writeBatch
+  query, onSnapshot, serverTimestamp, writeBatch, runTransaction, increment
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 
 'use strict';
@@ -820,6 +1101,12 @@ const state = {
   // データキャッシュ: { 'YYYY-MM': [records] }
   incomeCache: {},
   expenseCache: {},
+  // 広告費のMeta照合: { 'YYYY-MM': { metaTotal, checkedAt } }
+  adCheck: {},
+  adVer: {},       // 広告費の月ごとの版数 { 'YYYY-MM': n }
+  members: [],     // 分配のメンバー [{ id, name, removed }]
+  synced: false,   // サーバーと同期済みか(オフライン・送信待ちの間は false)
+  adMonth: '',
   // ビュー状態
   view: 'month',
   selectedMonth: '',
@@ -844,6 +1131,249 @@ const isValidDateStr = d => /^\d{4}-\d{2}-\d{2}$/.test(d);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,10);
 const escapeHtml = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+// ============== 広告費: 計算・検証(画面に依存しない部分) ==============
+// 金額は「円の整数」だけを受け付ける。小数・記号混じりは丸めずにエラーにする(金額の正確さ最優先)
+const AD_PLATFORM = 'Meta';
+const AD_MAX_YEN = 100000000;      // 1社1か月 1億円を超える値は打ち間違いとして弾く
+const AD_MAX_META = 10000000000;   // Meta合計(全社) 100億円まで
+const isValidYen = n => Number.isSafeInteger(n) && n >= 0 && n <= AD_MAX_META;
+function parseYen(v, allowComma) {
+  let raw = String(v == null ? '' : v).replace(/^\uFEFF/, '').trim();
+  if (raw.length > 40) return null; // 長すぎる入力は金額ではない(処理の固まり防止)
+  // 丸数字・上付き数字など「NFKCで数字に化ける文字」を先に弾く(使ってよい文字だけ許可)
+  if (!/^[\s0-9０-９,，¥￥\\円]*$/.test(raw)) return null;
+  let t = raw.normalize('NFKC').trim();
+  t = t.replace(/^[¥\\]\s*/, '').replace(/\s*円$/, '').trim();
+  if (allowComma && /^\d{1,3}(,\d{3})+$/.test(t)) t = t.replace(/,/g, '');
+  if (!/^\d{1,12}$/.test(t)) return null;
+  if (/^0\d/.test(t)) return null; // 先頭0(0100など)は打ち間違いとして弾く
+  const n = Number(t);
+  return isValidYen(n) ? n : null;
+}
+function lastDayOf(monthKey) {
+  const [y, m] = monthKey.split('-').map(Number);
+  const d = new Date(y, m, 0).getDate();
+  return `${monthKey}-${String(d).padStart(2, '0')}`;
+}
+function monthLabel(monthKey) {
+  const [y, m] = monthKey.split('-');
+  return `${y}年${parseInt(m, 10)}月`;
+}
+// 企業名の表記をそろえる(全角英数→半角、空白の連続→1つ、見えない文字・制御文字は削除)
+// 見えない文字: 書式制御(Cf: ゼロ幅・方向制御・タグ文字など)、制御文字(Cc、ただし空白類は後で1つにまとめる)、埋め字、異体字セレクタ
+const INVISIBLE_RE = /[\p{Cf}\u034F\u115F\u1160\u3164\uFFA0\u180B-\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]|(?![\t\n\v\f\r])\p{Cc}/gu;
+const normClient = name => String(name == null ? '' : name).normalize('NFKC').replace(INVISIBLE_RE, '').replace(/\s+/g, ' ').trim();
+// 企業名として使えない名前(金額だけ・合計行など。貼り付けに混ざると二重計上になる)
+function badClientName(name) {
+  const t = normClient(name).replace(/\s/g, '');
+  if (/^[¥\\]?[\d,.]+円?$/.test(t)) return '金額だけの行に見えます';
+  if (/^(合計|総計|小計|計|総額|合計金額|total|subtotal|sum|grandtotal)[:：]?$/i.test(t)) return '合計の行に見えます';
+  return '';
+}
+// 表記ゆれ検出用のゆるいキー(株式会社・(株)・空白・記号・ハイフン類などを無視)
+const looseClientKey = name => normClient(name).toLowerCase()
+  .replace(/株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人|医療法人|\((株|有|同|医)\)|㈱|㈲/g, '')
+  // 「ー」はカタカナに挟まれた長音(ルーナ/ルナ)だけ区別し、それ以外(サンプルー商事 など)はハイフン扱いで無視
+  .replace(/(?<![\u30A1-\u30FA\u30FC])ー|ー(?![\u30A1-\u30FA\u30FC])/g, '')
+  .replace(/[\s・･.,、。'"`()\[\]{}「」『』【】‐‑‒–—―−\-~～_\/!?&＆]/g, '');
+function hash16(str) {
+  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+  for (const ch of str) {
+    const c = ch.codePointAt(0);
+    h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0;
+    h2 ^= c; h2 = Math.imul(h2, 0x5bd1e995) >>> 0; h2 = (h2 ^ (h2 >>> 15)) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+// 1社1か月 = ドキュメント1つ(IDを固定 → 同じ企業・同じ月は何回保存しても1件。二重計上が起きない)
+const adRecordId = (monthKey, client) => `ad_${monthKey}_${hash16(normClient(client))}`;
+const adCheckId = monthKey => `adcheck_${monthKey}`;
+// 広告アカウントID: act_付きなら5〜20桁、数字だけなら10〜20桁(9桁以下は金額と取り違えるので受け付けない)
+function normAccountId(v) {
+  const t0 = String(v == null ? '' : v).normalize('NFKC').trim();
+  if (!t0) return '';
+  const m = /^act_(\d{5,20})$/i.exec(t0);
+  if (m) return m[1];
+  return /^\d{10,20}$/.test(t0) ? t0 : null;
+}
+function buildAdRecord(monthKey, client, amount, accountId, note, members) {
+  const name = normClient(client);
+  const [y, m] = monthKey.split('-');
+  return {
+    id: adRecordId(monthKey, name),
+    date: lastDayOf(monthKey),
+    item: `${AD_PLATFORM}広告費（税込）｜${name}｜${y}年${parseInt(m, 10)}月決済分`,
+    amount,
+    category: '広告宣伝',
+    adClient: name,
+    adMonth: monthKey,
+    adPlatform: AD_PLATFORM,
+    adAccountId: accountId || '',
+    adNote: String(note || '').slice(0, 200),
+    members: normMemberIds(members)
+  };
+}
+// 金額が読めない時、直し方の手がかりを返す
+function yenHint(v) {
+  const t = String(v == null ? '' : v).normalize('NFKC').trim().replace(/^[¥\\]\s*/, '').replace(/\s*円$/, '');
+  if (/^0\d/.test(t)) return '先頭の0を外してください';
+  if (/[.]/.test(t)) return '小数は使えません。円の整数だけ';
+  if (/^-/.test(t)) return 'マイナスは使えません';
+  return '円の整数だけ（例 1480）';
+}
+// まとめ入力の解析。1行でも読めない行があれば errors に入れ、登録はさせない(黙って飛ばす行は作らない)
+function parseAdBulk(text) {
+  const rows = [], errors = [], seen = new Map(), seenLoose = new Map();
+  String(text || '').replace(/^\uFEFF/, '').split(/\r\n|\r|\n|\u2028|\u2029|\u0085/).forEach((raw, i) => {
+    const lineNo = i + 1;
+    const line = raw.normalize('NFKC').replace(INVISIBLE_RE, m => (m === '\t' ? '\t' : '')).trim();
+    if (!line) return;
+    let parts, mode;
+    if (line.includes('\t')) { parts = line.split('\t'); mode = 'tab'; }
+    else if (/[|｜]/.test(line)) { parts = line.split(/[|｜]/); mode = 'pipe'; }
+    else { parts = line.split(/[,、]/); mode = 'comma'; }
+    parts = parts.map(x => x.trim());
+    while (parts.length && parts[parts.length - 1] === '') parts.pop();
+    if (mode === 'comma' && parts.length > 3) { errors.push(`${lineNo}行目: 区切りが多すぎます。金額にカンマを入れず数字だけで書いてください（例 1480）`); return; }
+    // 「A社,1,500」= 金額1,500 のつもりで書いた可能性 → 1円として読まず止める
+    if (mode === 'comma' && parts.length === 3 && /^[¥\\]?\d{1,3}$/.test(parts[1]) && /^\d{3}(円)?$/.test(parts[2])) { errors.push(`${lineNo}行目: 金額にカンマが入っているように見えます。数字だけで書いてください（例 1500）`); return; }
+    if (parts.length < 2) { errors.push(`${lineNo}行目: 「企業名, 金額」の形になっていません`); return; }
+    if (parts.length > 3) { errors.push(`${lineNo}行目: 項目が多すぎます（企業名, 金額, ID の3つまで）`); return; }
+    // タブ・パイプ区切りの行にカンマ等が混ざっている → 区切りの取り違えで金額がずれるので止める
+    if (mode !== 'comma' && (/[,、|｜]/.test(parts[0]) || (parts[2] && /[,、|｜]/.test(parts[2])))) { errors.push(`${lineNo}行目: 区切り（カンマ・タブ・｜）が混ざっています。1種類にそろえてください`); return; }
+    const client = normClient(parts[0]);
+    if (!client) { errors.push(`${lineNo}行目: 企業名が空です`); return; }
+    if (client.length > 100) { errors.push(`${lineNo}行目: 企業名が長すぎます`); return; }
+    const amount = parseYen(parts[1], mode !== 'comma');
+    const bad = badClientName(client);
+    if (bad) { errors.push(`${lineNo}行目: 「${client}」は${bad}。企業ごとの行だけを貼ってください（合計はカード合計の欄へ）`); return; }
+    if (amount === null) { errors.push(`${lineNo}行目: 金額「${parts[1]}」が読めません（${yenHint(parts[1])}）`); return; }
+    if (amount > AD_MAX_YEN) { errors.push(`${lineNo}行目: 金額が大きすぎます（1社1億円まで）。打ち間違いや列の取り違えがないか確認してください`); return; }
+    const acc = normAccountId(parts[2]);
+    if (acc === null) { errors.push(`${lineNo}行目: 広告アカウントID「${parts[2]}」が読めません（10桁以上の数字、または act_ 付き）`); return; }
+    if (seen.has(client)) { errors.push(`${lineNo}行目: 「${client}」が${seen.get(client)}行目と重複しています`); return; }
+    const lk = looseClientKey(client);
+    if (seenLoose.has(lk)) { const o = seenLoose.get(lk); errors.push(`${lineNo}行目: 「${client}」は${o.line}行目「${o.name}」と同じ企業に見えます。同じ企業なら名前をそろえ、別の会社なら地名や店名を足して区別してください`); return; }
+    seen.set(client, lineNo);
+    seenLoose.set(lk, { name: client, line: lineNo });
+    rows.push({ client, amount, accountId: acc, line: lineNo });
+  });
+  if (!rows.length && !errors.length) errors.push('入力が空です');
+  return { rows, errors };
+}
+// その月に同じ企業(表記ゆれ含む)が2件以上あれば返す
+function adMonthDuplicates(existing) {
+  const groups = new Map();
+  existing.forEach(r => {
+    const k = looseClientKey(r.adClient);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(r);
+  });
+  return [...groups.values()].filter(g => g.length > 1);
+}
+// 登録後のその月の姿を計算する(既存の企業はそのまま残り、同じ企業は上書き)
+// pastNames: 他の月で使った企業名(表記ゆれの注意に使う)
+function planAdMonth(existing, rows, pastNames) {
+  const errors = [], warnings = [], items = [];
+  adMonthDuplicates(existing).forEach(g => {
+    errors.push(`この月に同じ企業が${g.length}件あります（${g.map(r => '「' + r.adClient + '」').join(' / ')}）。一覧で余分な方を削除してから登録してください`);
+  });
+  const byName = new Map(existing.map(r => [normClient(r.adClient), r]));
+  const byLoose = new Map(existing.map(r => [looseClientKey(r.adClient), r]));
+  const pastByLoose = new Map();
+  (pastNames || []).forEach(n => { const nn = normClient(n); const k = looseClientKey(nn); if (!pastByLoose.has(k)) pastByLoose.set(k, []); pastByLoose.get(k).push(nn); });
+  rows.forEach(row => {
+    const old = byName.get(row.client) || null;
+    if (!old) {
+      const lk = looseClientKey(row.client);
+      const similar = byLoose.get(lk);
+      if (similar) { errors.push(`「${row.client}」は、この月に登録済みの「${similar.adClient}」と同じ企業に見えます。同じ企業なら同じ名前で書き、別の会社なら地名や店名を足して区別してください`); return; }
+      const past = (pastByLoose.get(lk) || []).find(n => n !== row.client);
+      if (past) warnings.push(`「${row.client}」は、他の月では「${past}」で登録されています。同じ企業なら名前をそろえてください（年の表で別の行になります）`);
+    }
+    if (row.amount === 0) {
+      if (old) errors.push(`「${row.client}」は登録済み(¥${old.amount.toLocaleString('ja-JP')})です。0円にするなら一覧から削除してください`);
+      else warnings.push(`「${row.client}」は0円なので記帳しません`);
+      items.push({ ...row, old, skip: true });
+      return;
+    }
+    items.push({ ...row, old, skip: false });
+  });
+  const touched = new Set(items.filter(x => !x.skip).map(x => x.client));
+  const keep = existing.filter(r => !touched.has(normClient(r.adClient)));
+  const finalTotal = keep.reduce((s, r) => s + (Number(r.amount) || 0), 0) + items.filter(x => !x.skip).reduce((s, x) => s + x.amount, 0);
+  return { items, keep, finalTotal, errors, warnings };
+}
+
+// ============== 関係者(メンバー)と分配: 計算(画面に依存しない部分) ==============
+// 1件の入金・経費に「誰が絡んでいるか」を付け、絡んでいる人数で等分する。
+// 端数(割り切れない1円)は、メンバーの登録順で前の人から1円ずつ。取り分の合計は必ず元の金額と一致する。
+const MEMBER_ID_RE = /^m_[a-z0-9]{4,24}$/;
+const MAX_MEMBERS = 30;
+function normMemberIds(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const x of v) {
+    if (typeof x === 'string' && MEMBER_ID_RE.test(x) && !out.includes(x)) out.push(x);
+    if (out.length >= MAX_MEMBERS) break;
+  }
+  return out;
+}
+const normMemberName = v => normClient(v).slice(0, 20);
+function normMemberList(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [], seenId = new Set();
+  v.forEach(m => {
+    if (!m || typeof m.id !== 'string' || !MEMBER_ID_RE.test(m.id) || seenId.has(m.id)) return;
+    const name = normMemberName(m.name);
+    if (!name) return;
+    seenId.add(m.id);
+    out.push({ id: m.id, name, removed: !!m.removed });
+  });
+  return out.slice(0, MAX_MEMBERS * 2);
+}
+function newMemberId() { return 'm_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+// ids を登録順に並べる(登録に無いIDは最後)
+function orderMemberIds(ids, members) {
+  const idx = new Map(members.map((m, i) => [m.id, i]));
+  return normMemberIds(ids).slice().sort((a, b) => (idx.has(a) ? idx.get(a) : 1e9) - (idx.has(b) ? idx.get(b) : 1e9) || (a < b ? -1 : a > b ? 1 : 0));
+}
+function splitShares(amount, ids, members) {
+  const list = orderMemberIds(ids, members);
+  const n = list.length;
+  if (!n) return [];
+  const amt = Number(amount) || 0;
+  if (Number.isSafeInteger(amt)) {
+    const base = Math.floor(amt / n);
+    const rem = amt - base * n; // 0 <= rem < n
+    return list.map((id, i) => ({ id, share: base + (i < rem ? 1 : 0) }));
+  }
+  // 小数の金額(古いデータ)は等分のみ
+  return list.map(id => ({ id, share: amt / n }));
+}
+// 期間内の入金・経費をメンバーごとに集計する
+function distribute(incomes, expenses, members) {
+  const rows = new Map();
+  members.forEach(m => rows.set(m.id, { id: m.id, name: m.name, removed: m.removed, inc: 0, exp: 0, incCount: 0, expCount: 0 }));
+  const unassigned = { inc: 0, exp: 0, incCount: 0, expCount: 0 };
+  const totals = { inc: 0, exp: 0 };
+  const add = (r, kind) => {
+    const amt = Number(r.amount) || 0;
+    totals[kind] += amt;
+    const shares = splitShares(amt, r.members, members);
+    if (!shares.length) { unassigned[kind] += amt; unassigned[kind + 'Count']++; return; }
+    shares.forEach(({ id, share }) => {
+      if (!rows.has(id)) rows.set(id, { id, name: '（不明なメンバー）', removed: true, inc: 0, exp: 0, incCount: 0, expCount: 0 });
+      const row = rows.get(id);
+      row[kind] += share; row[kind + 'Count']++;
+    });
+  };
+  incomes.forEach(r => add(r, 'inc'));
+  expenses.forEach(r => add(r, 'exp'));
+  const list = [...rows.values()].filter(r => !r.removed || r.incCount || r.expCount).map(r => ({ ...r, net: r.inc - r.exp }));
+  return { rows: list, unassigned: { ...unassigned, net: unassigned.inc - unassigned.exp }, totals };
+}
+
 function toast(msg, isError) {
   const t = document.getElementById('toast');
   t.textContent = msg;
@@ -852,7 +1382,11 @@ function toast(msg, isError) {
   clearTimeout(toast._t);
   toast._t = setTimeout(() => t.classList.remove('show'), isError ? 4000 : 2200);
 }
-function showLoading(b) { document.getElementById('globalLoading').classList.toggle('show', b); }
+let loadingCount = 0;
+function showLoading(b) {
+  loadingCount = Math.max(0, loadingCount + (b ? 1 : -1));
+  document.getElementById('globalLoading').classList.toggle('show', loadingCount > 0);
+}
 
 async function sha256(text) {
   if (!window.crypto || !window.crypto.subtle) {
@@ -1040,6 +1574,10 @@ document.getElementById('logoutBtn').addEventListener('click', () => {
   if (state.unsubscribe) { try { state.unsubscribe(); } catch {} state.unsubscribe = null; }
   state.incomeCache = {};
   state.expenseCache = {};
+  state.adCheck = {};
+  state.adVer = {};
+  state.members = [];
+  state.synced = false;
   state.isInitialLoad = true;
   showScreen('login');
   passwordInput.focus();
@@ -1092,15 +1630,30 @@ function subscribeAll() {
   if (state.unsubscribe) { try { state.unsubscribe(); } catch {} }
 
   const q = query(collection(state.db, COLLECTION));
-  state.unsubscribe = onSnapshot(q, (snapshot) => {
+  state.unsubscribe = onSnapshot(q, { includeMetadataChanges: true }, (snapshot) => {
     // 全データを取り直して再構築
     const newIncome = {};
     const newExpense = {};
+    const newAdCheck = {};
+    const newAdVer = {};
+    let newMembers = [];
 
     snapshot.forEach(docSnap => {
       const id = docSnap.id;
       if (id === '__connection_test__') return;
       const data = docSnap.data();
+      if (data && data.type === 'config' && docSnap.id === 'config_members') {
+        newMembers = normMemberList(data.list);
+        return;
+      }
+      if (data && data.type === 'adver') {
+        if (isValidMonthKey(data.month)) newAdVer[data.month] = Number(data.v) || 0;
+        return;
+      }
+      if (data && data.type === 'adcheck') {
+        if (isValidMonthKey(data.month) && isValidYen(data.metaTotal)) newAdCheck[data.month] = { metaTotal: data.metaTotal, checkedAt: data.checkedAt || '' };
+        return;
+      }
       if (!data || !data.type || !data.date) return;
       if (!isValidDateStr(data.date)) return;
 
@@ -1120,10 +1673,15 @@ function subscribeAll() {
 
     state.incomeCache = newIncome;
     state.expenseCache = newExpense;
+    state.adCheck = newAdCheck;
+    state.adVer = newAdVer;
+    state.members = newMembers;
+    const md = snapshot.metadata || {};
+    state.synced = !md.fromCache && !md.hasPendingWrites;
 
-    state.online = true;
-    document.getElementById('sharedPill').classList.remove('offline');
-    document.getElementById('sharedPill').textContent = '共有モード';
+    state.online = !md.fromCache;
+    document.getElementById('sharedPill').classList.toggle('offline', !!md.fromCache);
+    document.getElementById('sharedPill').textContent = md.fromCache ? 'オフライン' : (md.hasPendingWrites ? '送信待ち' : '共有モード');
 
     if (state.isInitialLoad) {
       state.isInitialLoad = false;
@@ -1138,6 +1696,7 @@ function subscribeAll() {
   }, (err) => {
     console.error('onSnapshot error:', err);
     state.online = false;
+    state.synced = false;
     document.getElementById('sharedPill').classList.add('offline');
     document.getElementById('sharedPill').textContent = 'オフライン';
 
@@ -1367,7 +1926,7 @@ function renderIncomeTable() {
 
   const tbody = document.getElementById('incomeTable');
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-mark">∅</div><div class="empty-text">該当する入金記録がありません</div></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-mark">∅</div><div class="empty-text">該当する入金記録がありません</div></div></td></tr>`;
     document.getElementById('incomePagination').innerHTML = '';
     return;
   }
@@ -1375,12 +1934,14 @@ function renderIncomeTable() {
     <tr>
       <td class="date">${escapeHtml(r.date)}</td>
       <td><strong>${escapeHtml(r.company)}</strong></td>
+      <td>${memberCellHtml(r, 'income')}</td>
       <td style="color: var(--ink-soft);">${escapeHtml(r.note || '—')}</td>
       <td class="amount income">¥${fmt(r.amount)}</td>
       <td><button class="delete-btn" data-del-income="${escapeHtml(r.id)}" title="削除" aria-label="削除">×</button></td>
     </tr>
   `).join('');
   tbody.querySelectorAll('[data-del-income]').forEach(b => b.addEventListener('click', () => deleteIncome(b.dataset.delIncome)));
+  bindMemberCells(tbody);
   renderPagination('incomePagination', filtered.length, f.page, p => {
     state.incomeFilter.page = p; renderIncomeTable();
   });
@@ -1404,7 +1965,7 @@ function renderExpenseTable() {
 
   const tbody = document.getElementById('expenseTable');
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5"><div class="empty"><div class="empty-mark">∅</div><div class="empty-text">該当する経費記録がありません</div></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-mark">∅</div><div class="empty-text">該当する経費記録がありません</div></div></td></tr>`;
     document.getElementById('expensePagination').innerHTML = '';
     return;
   }
@@ -1412,12 +1973,14 @@ function renderExpenseTable() {
     <tr>
       <td class="date">${escapeHtml(r.date)}</td>
       <td><strong>${escapeHtml(r.item)}</strong></td>
+      <td>${memberCellHtml(r, 'expense')}</td>
       <td style="color: var(--ink-soft); font-size: 12px;">${escapeHtml(r.category)}</td>
       <td class="amount expense">¥${fmt(r.amount)}</td>
       <td><button class="delete-btn" data-del-expense="${escapeHtml(r.id)}" title="削除" aria-label="削除">×</button></td>
     </tr>
   `).join('');
   tbody.querySelectorAll('[data-del-expense]').forEach(b => b.addEventListener('click', () => deleteExpense(b.dataset.delExpense)));
+  bindMemberCells(tbody);
   renderPagination('expensePagination', filtered.length, f.page, p => {
     state.expenseFilter.page = p; renderExpenseTable();
   });
@@ -1586,6 +2149,9 @@ function renderAll() {
   renderCustomers();
   renderCategories();
   renderCompanyDatalist();
+  renderAds();
+  renderFormPickers();
+  renderSplit();
 }
 
 // ============== DATA MANAGEMENT PANEL ==============
@@ -1743,9 +2309,39 @@ async function restoreFromFile(file) {
 
     const toUpload = [];
     let skipped = 0;
+    let restoreMembers = null;
 
     for (const r of recordsToRestore) {
+      // 分配のメンバー一覧(今メンバーがいない時だけ取り込む)
+      if (r && r.type === 'config') {
+        if (r.id === 'config_members' && !state.members.length && !restoreMembers && normMemberList(r.list).length) restoreMembers = normMemberList(r.list);
+        else skipped++;
+        continue;
+      }
+      // 広告費のMeta照合データ(type: adcheck)
+      if (r && r.type === 'adcheck') {
+        if (isValidMonthKey(r.month) && isValidYen(r.metaTotal) && !state.adCheck[r.month]) {
+          toUpload.push({ id: adCheckId(r.month), type: 'adcheck', month: r.month, date: lastDayOf(r.month), metaTotal: r.metaTotal, checkedAt: String(r.checkedAt || '') });
+        } else skipped++;
+        continue;
+      }
       if (!r || !r.date || !isValidDateStr(r.date)) { skipped++; continue; }
+      // 広告費の記録は、ID・日付・名前・金額を正しい形にそろえてから取り込む(細工・手編集のファイルで二重計上させない)
+      if (r.type === 'expense' && r.adClient != null) {
+        if (typeof r.adClient !== 'string' || typeof r.adMonth !== 'string') { skipped++; continue; }
+        const nm = normClient(r.adClient);
+        const am = Number(r.amount);
+        if (!nm || badClientName(nm) || !isValidMonthKey(r.adMonth) || r.date !== lastDayOf(r.adMonth) || !Number.isSafeInteger(am) || am <= 0 || am > AD_MAX_YEN) { skipped++; continue; }
+        const fixedId = adRecordId(r.adMonth, nm);
+        const sameMonth = [...adRecordsOf(r.adMonth), ...toUpload.filter(x => x.adMonth === r.adMonth)];
+        if (existingIds.has(fixedId) || sameMonth.some(x => looseClientKey(x.adClient) === looseClientKey(nm))) { skipped++; continue; }
+        // 保存済みのIDは(入力ルールが変わっても)数字ならそのまま残す
+        const accRaw = String(r.adAccountId == null ? '' : r.adAccountId).trim();
+        const acc = /^\d{5,20}$/.test(accRaw) ? accRaw : (normAccountId(accRaw) || '');
+        toUpload.push({ ...buildAdRecord(r.adMonth, nm, am, acc, r.adNote, r.members), type: 'expense' });
+        existingIds.add(fixedId);
+        continue;
+      }
       if (!r.type || (r.type !== 'income' && r.type !== 'expense')) { skipped++; continue; }
       const amount = Number(r.amount);
       if (!Number.isFinite(amount) || amount <= 0) { skipped++; continue; }
@@ -1759,8 +2355,10 @@ async function restoreFromFile(file) {
         : `expense|${r.date}|${r.item}|${amount}|${r.category || ''}`;
       if (existingContentKeys.has(contentKey)) { skipped++; continue; }
 
+      // 広告費・照合・版数用のIDは通常の経費/入金に使わせない(細工ファイルで広告費の記録を上書きさせない)
+      const safeId = (typeof r.id === 'string' && r.id && !/^(ad_|adcheck_|adver_)/.test(r.id) && !r.id.includes('/')) ? r.id : uid();
       const newRec = {
-        id: r.id || uid(),
+        id: safeId,
         type: r.type,
         date: r.date,
         amount: amount
@@ -1772,13 +2370,19 @@ async function restoreFromFile(file) {
         newRec.item = String(r.item || '(未設定)').slice(0, 200);
         newRec.category = CATEGORIES.includes(r.category) ? r.category : 'その他';
       }
+      const mem = normMemberIds(r.members);
+      if (mem.length) newRec.members = mem;
       toUpload.push(newRec);
       existingIds.add(newRec.id);
       existingContentKeys.add(contentKey);
     }
 
+    if (restoreMembers) await setDoc(doc(state.db, COLLECTION, 'config_members'), { type: 'config', key: 'members', list: restoreMembers, updatedAt: serverTimestamp() });
     if (toUpload.length > 0) {
       await batchSaveRecords(toUpload);
+      // 広告費を取り込んだ月は版数を進める(取り込み前に確認した内容で登録されないように)
+      const months = [...new Set(toUpload.filter(x => x.adMonth || x.type === 'adcheck').map(x => x.adMonth || x.month))];
+      for (const m of months) await setDoc(doc(state.db, COLLECTION, adVerId(m)), { type: 'adver', month: m, v: increment(1) }, { merge: true });
     }
 
     alert(`復元完了\n\n追加: ${toUpload.length}件\nスキップ: ${skipped}件\n(スキップ = 重複・不正データ)`);
@@ -1803,18 +2407,19 @@ async function exportAllAsCsv(type) {
     }
 
     const escape = v => {
-      const s = String(v == null ? '' : v);
+      let s = String(v == null ? '' : v);
+      if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
       return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
 
     let csv;
     if (type === 'income') {
-      csv = '\uFEFF日付,企業,メモ,金額\n' + all.map(r =>
-        `${escape(r.date)},${escape(r.company)},${escape(r.note || '')},${Number(r.amount) || 0}`
+      csv = '\uFEFF日付,企業,メモ,金額,関係者\n' + all.map(r =>
+        `${escape(r.date)},${escape(r.company)},${escape(r.note || '')},${Number(r.amount) || 0},${escape(orderMemberIds(r.members, state.members).map(memberName).join('・'))}`
       ).join('\r\n');
     } else {
-      csv = '\uFEFF日付,内容,カテゴリ,金額\n' + all.map(r =>
-        `${escape(r.date)},${escape(r.item)},${escape(r.category || '')},${Number(r.amount) || 0}`
+      csv = '\uFEFF日付,内容,カテゴリ,金額,関係者\n' + all.map(r =>
+        `${escape(r.date)},${escape(r.item)},${escape(r.category || '')},${Number(r.amount) || 0},${escape(orderMemberIds(r.members, state.members).map(memberName).join('・'))}`
       ).join('\r\n');
     }
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
@@ -1858,6 +2463,8 @@ async function deleteIncome(id) {
 }
 async function deleteExpense(id) {
   if (!id) return;
+  // 広告費の記録は版数つきの削除を通す(他の人の同時保存と食い違わないように)
+  if (Object.values(state.expenseCache).flat().some(r => r && r.id === id && r.adClient)) { await adDeleteRecord(id); return; }
   if (!confirm('この経費記録を削除しますか?\nこの操作は取り消せません。')) return;
   showLoading(true);
   try {
@@ -1873,7 +2480,9 @@ async function deleteExpense(id) {
 
 // ============== CSV (current view) ==============
 function csvEscape(v) {
-  const s = String(v == null ? '' : v);
+  let s = String(v == null ? '' : v);
+  // Excelで式として動かないように(=,+,-,@ で始まる文字列の先頭に ' を付ける。数値はそのまま)
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
   return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 function downloadCSV(filename, header, rows) {
@@ -1888,26 +2497,777 @@ function downloadCSV(filename, header, rows) {
 }
 function exportIncome() {
   const filtered = applyIncomeFilter(getCurrentIncome());
-  const rows = filtered.map(r => [r.date, r.company || '', r.note || '', Number(r.amount) || 0]);
-  downloadCSV(`income_${periodLabel()}.csv`, ['日付','企業','メモ','金額'], rows);
+  const rows = filtered.map(r => [r.date, r.company || '', r.note || '', Number(r.amount) || 0, orderMemberIds(r.members, state.members).map(memberName).join('・')]);
+  downloadCSV(`income_${periodLabel()}.csv`, ['日付','企業','メモ','金額','関係者'], rows);
   toast(`✓ ${rows.length}件を出力しました`);
 }
 function exportExpense() {
   const filtered = applyExpenseFilter(getCurrentExpense());
-  const rows = filtered.map(r => [r.date, r.item || '', r.category || '', Number(r.amount) || 0]);
-  downloadCSV(`expense_${periodLabel()}.csv`, ['日付','内容','カテゴリ','金額'], rows);
+  const rows = filtered.map(r => [r.date, r.item || '', r.category || '', Number(r.amount) || 0, orderMemberIds(r.members, state.members).map(memberName).join('・')]);
+  downloadCSV(`expense_${periodLabel()}.csv`, ['日付','内容','カテゴリ','金額','関係者'], rows);
   toast(`✓ ${rows.length}件を出力しました`);
+}
+
+// ============== 広告費 (画面) ==============
+// 広告費の書き込みはすべて「月ごとの版数(adver_YYYY-MM)」を確かめるトランザクションで行う。
+// 画面が見ていた版数と、保存する瞬間のサーバーの版数が違えば(=他の人が変えた)書き込まずに止める。
+function adRecordsOf(monthKey) {
+  const arr = state.expenseCache[monthKey];
+  if (!Array.isArray(arr)) return [];
+  return arr.filter(r => r.adClient && r.adMonth === monthKey);
+}
+function adSum(list) { return list.reduce((s, r) => s + (Number(r.amount) || 0), 0); }
+function adAllClientNames(exceptMonth) {
+  const set = new Set();
+  Object.entries(state.expenseCache).forEach(([m, arr]) => {
+    if (m === exceptMonth || !Array.isArray(arr)) return;
+    arr.forEach(r => { if (r.adClient) set.add(normClient(r.adClient)); });
+  });
+  return [...set];
+}
+function adCheckState(monthKey) {
+  const total = adSum(adRecordsOf(monthKey));
+  const c = state.adCheck[monthKey];
+  if (!c) return { kind: 'none', total };
+  return { kind: c.metaTotal === total ? 'ok' : 'ng', total, meta: c.metaTotal, diff: total - c.metaTotal, checkedAt: c.checkedAt };
+}
+function adCheckBadgeHtml(st) {
+  if (!state.synced) return `<span class="ad-check none">⏳ 同期待ち（オフライン）</span>`;
+  if (st.kind === 'ok') return `<span class="ad-check ok">✓ カードと一致</span>`;
+  if (st.kind === 'ng') return `<span class="ad-check ng">✕ ${st.diff > 0 ? '多い' : '少ない'} ¥${fmt(Math.abs(st.diff))}</span>`;
+  return `<span class="ad-check none">未照合</span>`;
+}
+const adVerId = monthKey => `adver_${monthKey}`;
+const adVerOf = monthKey => Number(state.adVer[monthKey]) || 0;
+class AdConflict extends Error {}
+class AdTimeout extends Error {}
+let adBusy = false; // 広告費の保存・削除の実行中(この間は他の広告費操作を受け付けない)
+window.addEventListener('beforeunload', e => { if (adBusy) { e.preventDefault(); e.returnValue = ''; } });
+function adGuard() {
+  if (adBusy) { toast('保存中です。終わるまでお待ちください', true); return false; }
+  if (!state.synced) { alert('サーバーと同期できていません（オフライン、または更新の送信待ち）。\n電波の良い所で画面を開き直してから、もう一度操作してください'); return false; }
+  return true;
+}
+async function adTxn(monthKey, expectedVer, sets, deletes) {
+  if (!state.db) throw new Error('DB not initialized');
+  const verRef = doc(state.db, COLLECTION, adVerId(monthKey));
+  const work = runTransaction(state.db, async tx => {
+    const vs = await tx.get(verRef);
+    const cur = vs.exists() ? (Number(vs.data().v) || 0) : 0;
+    if (cur !== expectedVer) throw new AdConflict('conflict');
+    sets.forEach(rec => tx.set(doc(state.db, COLLECTION, rec.id), { ...rec, month: monthOf(rec.date), updatedAt: serverTimestamp() }));
+    deletes.forEach(id => tx.delete(doc(state.db, COLLECTION, id)));
+    tx.set(verRef, { type: 'adver', month: monthKey, v: cur + 1, updatedAt: serverTimestamp() });
+  });
+  let timer;
+  const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new AdTimeout('timeout')), 15000); });
+  try { return await Promise.race([work, timeout]); } finally { clearTimeout(timer); }
+}
+function adErrorMessage(err) {
+  if (err instanceof AdConflict) return '保存しませんでした。\n\nあなたが確認している間に、他の人（または別のタブ）がこの月の広告費を変更しました。\n画面に最新の内容が出ているので、確かめてからもう一度操作してください。';
+  if (err instanceof AdTimeout) return '通信が遅く、保存できたか確認できませんでした。\n\n二重に保存されることはありません。一覧に反映されたかを確かめ、反映されていなければもう一度操作してください。';
+  return '保存に失敗しました: ' + (err && err.message || '') + '\n\n何も保存されていません。電波を確かめてもう一度操作してください。';
+}
+async function adRun(fn) {
+  adBusy = true; showLoading(true);
+  try { return await fn(); }
+  catch (err) { console.error('Ad error:', err); alert(adErrorMessage(err)); return false; }
+  finally { adBusy = false; showLoading(false); }
+}
+// 締まっていない月(今月以降)への記帳は確認を出す
+function adMonthOpenWarning(monthKey) {
+  return todayStr() <= lastDayOf(monthKey) ? `${monthLabel(monthKey)}はまだ終わっていません（締めは${lastDayOf(monthKey)}）。途中の金額を記帳することになります。` : '';
+}
+
+function curMonthKey() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`; }
+function buildAdMonthPicker() {
+  const sel = document.getElementById('adMonth');
+  const now = new Date();
+  const months = [];
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  }
+  sel.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}${m === months[0] ? '（今月・締め前）' : ''}</option>`).join('');
+  sel.dataset.built = months[0];
+  // 初期表示は常に「先月」(月末締めの記帳対象)
+  if (!state.adMonth || !months.includes(state.adMonth)) state.adMonth = months[1];
+  sel.value = state.adMonth;
+}
+let adEditing = null; // 「修正」中の記録 { id, client, month }
+function adClearForm() {
+  adEditing = null;
+  document.getElementById('adForm').reset();
+  document.getElementById('adAmountHint').textContent = '';
+  document.getElementById('adFormMonth').value = monthLabel(state.adMonth);
+  document.getElementById('adSubmitBtn').textContent = '保存';
+  document.getElementById('adCancelEdit').style.display = 'none';
+}
+function adInvalidateBulk() {
+  adPendingPlan = null;
+  document.getElementById('adBulkPreview').innerHTML = '';
+}
+function setAdMonth(m) {
+  if (!isValidMonthKey(m)) return;
+  if (adBusy) { document.getElementById('adMonth').value = state.adMonth; toast('保存中です。終わるまでお待ちください', true); return; }
+  state.adMonth = m;
+  document.getElementById('adMonth').value = m;
+  adInvalidateBulk();
+  adClearForm();
+  renderAds();
+}
+
+function renderAds() {
+  const sel = document.getElementById('adMonth');
+  if (sel && sel.dataset.built && sel.dataset.built !== curMonthKey()) buildAdMonthPicker(); // 開いたまま月が変わった
+  const month = state.adMonth;
+  if (!isValidMonthKey(month)) return;
+  const year = month.slice(0, 4);
+  const list = adRecordsOf(month).slice().sort((a, b) => (b.amount - a.amount) || a.adClient.localeCompare(b.adClient, 'ja'));
+  const st = adCheckState(month);
+  const dupIds = new Set(adMonthDuplicates(list).flat().map(r => r.id));
+
+  document.getElementById('adFormMonth').value = monthLabel(month);
+  document.getElementById('adMonthLabel').textContent = `${monthLabel(month)}の広告費`;
+  document.getElementById('adMonthTotal').textContent = fmt(st.total);
+  document.getElementById('adMonthCount').textContent = `${list.length} 社 · 記帳日 ${lastDayOf(month)}`;
+  document.getElementById('adCheckBadge').innerHTML = adCheckBadgeHtml(st);
+  document.getElementById('adCheckMeta').textContent = st.kind === 'none'
+    ? 'カードの引き落とし合計を入れると自動で突き合わせます'
+    : `カード合計 ¥${fmt(st.meta)} / 企業別合計 ¥${fmt(st.total)}` + (st.kind === 'ng' && st.diff > 0 ? '（余分な企業が残っていないか一覧を確認）' : '');
+  document.getElementById('adMonthTitle').textContent = monthLabel(month);
+  const openWarn = adMonthOpenWarning(month);
+  document.getElementById('adDupWarn').innerHTML =
+    (dupIds.size ? `<div class="msg ng">⚠ この月に同じ企業が重複しています（⚠の行）。二重計上になるので、余分な方を×で削除してください。</div>` : '')
+    + (openWarn ? `<div class="msg" style="background:var(--bg); border:1px solid var(--gold);">⚠ ${escapeHtml(openWarn)}</div>` : '')
+    + (!state.synced ? `<div class="msg ng">⏳ サーバーと同期できていません（オフライン、または送信待ち）。この間は広告費の保存・削除ができません。</div>` : '');
+
+  const tbody = document.getElementById('adMonthTable');
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-mark">∅</div><div class="empty-text">${escapeHtml(monthLabel(month))}の広告費はまだありません</div></div></td></tr>`;
+  } else {
+    tbody.innerHTML = list.map(r => `
+      <tr${dupIds.has(r.id) ? ' style="background:var(--warn-soft);"' : ''}>
+        <td class="date">${escapeHtml(r.date)}</td>
+        <td class="ad-name"><strong>${dupIds.has(r.id) ? '⚠ ' : ''}${escapeHtml(r.adClient)}</strong>${state.members.length || normMemberIds(r.members).length ? `<div>${memberCellHtml(r, 'expense')}</div>` : ''}</td>
+        <td style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-soft);">${escapeHtml(r.adAccountId || '—')}</td>
+        <td style="color:var(--ink-soft); font-size:12px;">${escapeHtml(r.adNote || '—')}</td>
+        <td class="amount expense">¥${fmt(r.amount)}</td>
+        <td class="ad-ops"><button class="ad-edit-btn" data-ad-edit="${escapeHtml(r.id)}">修正</button><button class="delete-btn" data-ad-del="${escapeHtml(r.id)}" title="削除" aria-label="削除">×</button></td>
+      </tr>`).join('') + `
+      <tr><td></td><td class="ad-name"><strong>合計</strong></td><td></td><td></td><td class="amount expense">¥${fmt(st.total)}</td><td></td></tr>`;
+    tbody.querySelectorAll('[data-ad-del]').forEach(b => b.addEventListener('click', () => adDeleteRecord(b.dataset.adDel)));
+    bindMemberCells(tbody);
+    tbody.querySelectorAll('[data-ad-edit]').forEach(b => b.addEventListener('click', () => {
+      if (adBusy) return;
+      const r = list.find(x => x.id === b.dataset.adEdit);
+      if (!r) return;
+      adEditing = { id: r.id, client: r.adClient, month };
+      document.getElementById('adClient').value = r.adClient;
+      document.getElementById('adAmount').value = String(r.amount);
+      document.getElementById('adAmount').dispatchEvent(new Event('input'));
+      document.getElementById('adAccount').value = r.adAccountId || '';
+      document.getElementById('adNote').value = r.adNote || '';
+      document.getElementById('adSubmitBtn').textContent = '修正を保存';
+      document.getElementById('adCancelEdit').style.display = '';
+      document.getElementById('adForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('adAmount').focus({ preventScroll: true });
+    }));
+  }
+  // 修正中の記録が他の人に消された・変えられた時は修正モードを解除
+  if (adEditing && !list.some(r => r.id === adEditing.id && normClient(r.adClient) === normClient(adEditing.client))) adClearForm();
+
+  // 企業名の候補(過去に使った名前)
+  const allNames = new Set([...adAllClientNames(), ...list.map(r => normClient(r.adClient))]);
+  document.getElementById('adClientList').innerHTML = [...allNames].sort((a, b) => a.localeCompare(b, 'ja')).map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+
+  renderAdGrid(year, month);
+}
+
+function adYearMatrix(year) {
+  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, '0')}`);
+  const rows = new Map();
+  months.forEach((m, i) => {
+    adRecordsOf(m).forEach(r => {
+      const name = normClient(r.adClient);
+      if (!rows.has(name)) rows.set(name, Array(12).fill(0));
+      rows.get(name)[i] += Number(r.amount) || 0;
+    });
+  });
+  const list = [...rows.entries()].map(([name, vals]) => ({ name, vals, total: vals.reduce((a, b) => a + b, 0) }))
+    .sort((a, b) => (b.total - a.total) || a.name.localeCompare(b.name, 'ja'));
+  const colTotals = months.map((_, i) => list.reduce((s, r) => s + r.vals[i], 0));
+  return { months, list, colTotals, grand: colTotals.reduce((a, b) => a + b, 0) };
+}
+
+let adGridScrolledFor = '';
+function renderAdGrid(year, curMonth) {
+  const { months, list, colTotals, grand } = adYearMatrix(year);
+  document.getElementById('adGridYear').textContent = `${year}年`;
+  document.getElementById('adYearLabel').textContent = `${year}年の広告費`;
+  document.getElementById('adYearTotal').textContent = fmt(grand);
+  const ngMonths = months.filter(m => adCheckState(m).kind === 'ng').map(m => `${parseInt(m.slice(5), 10)}月`);
+  document.getElementById('adYearMeta').textContent = `${list.length} 社` + (ngMonths.length ? ` · ⚠ 不一致: ${ngMonths.join('・')}` : '');
+
+  const t = document.getElementById('adGrid');
+  if (!list.length) {
+    t.innerHTML = `<tbody><tr><td><div class="empty"><div class="empty-mark">∅</div><div class="empty-text">${escapeHtml(year)}年の広告費はまだありません</div></div></td></tr></tbody>`;
+    return;
+  }
+  const head = `<thead><tr><th class="client">企業</th>${months.map(m => `<th class="num${m === curMonth ? ' cur' : ''}">${parseInt(m.slice(5), 10)}月</th>`).join('')}<th class="num">年計</th></tr></thead>`;
+  const cell = (v, m) => `<td class="num${v ? '' : ' zero'}${m === curMonth ? ' cur' : ''}">${v ? '¥' + fmt(v) : '—'}</td>`;
+  const body = list.map(r => `<tr><td class="client" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}<span class="ad-sub ad-mobile-only">年 ¥${fmt(r.total)}</span></td>${r.vals.map((v, i) => cell(v, months[i])).join('')}<td class="num"><strong>¥${fmt(r.total)}</strong></td></tr>`).join('');
+  const sum = `<tr class="sum"><td class="client">月合計<span class="ad-sub ad-mobile-only">年 ¥${fmt(grand)}</span></td>${colTotals.map((v, i) => cell(v, months[i])).join('')}<td class="num">¥${fmt(grand)}</td></tr>`;
+  const meta = `<tr class="sum"><td class="client">カード合計</td>${months.map(m => { const c = state.adCheck[m]; return `<td class="num${m === curMonth ? ' cur' : ''}">${c ? '¥' + fmt(c.metaTotal) : '—'}</td>`; }).join('')}<td></td></tr>`;
+  const chk = `<tr class="sum"><td class="client">照合</td>${months.map(m => { const st = adCheckState(m); const v = !state.synced && st.kind !== 'none' ? '<span style="color:var(--ink-soft);">⏳</span>' : st.kind === 'ok' ? '<span style="color:var(--accent);">✓</span>' : st.kind === 'ng' ? `<span style="color:var(--warn);">✕ ${st.diff > 0 ? '+' : '−'}${fmt(Math.abs(st.diff))}</span>` : '<span style="color:var(--line);">—</span>'; return `<td class="num${m === curMonth ? ' cur' : ''}">${v}</td>`; }).join('')}<td></td></tr>`;
+  const wrap = t.parentElement;
+  const keepLeft = wrap ? wrap.scrollLeft : 0;
+  t.innerHTML = head + `<tbody>${body}${sum}${meta}${chk}</tbody>`;
+  // 月を変えた時・初めて表示した時だけ、選んでいる月が見える位置まで横スクロール(他の人の更新では動かさない)
+  if (!wrap) return;
+  const firstCol = t.querySelector('th.client');
+  wrap.style.scrollPaddingLeft = firstCol ? firstCol.offsetWidth + 'px' : '';
+  if (adGridScrolledFor !== curMonth && wrap.clientWidth > 0) {
+    const cur = t.querySelector('th.cur'), first = firstCol;
+    if (cur && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, cur.offsetLeft - (first ? first.offsetWidth : 0) - 8);
+    adGridScrolledFor = curMonth;
+  } else {
+    wrap.scrollLeft = keepLeft;
+  }
+  adGridEdge();
+}
+// 右に続きがある時は右端を薄くして「切れている」ことを分かるようにする
+function adGridEdge() {
+  const w = document.getElementById('adGridScroll');
+  if (w) w.classList.toggle('more-right', w.scrollLeft + w.clientWidth < w.scrollWidth - 2);
+}
+document.getElementById('adGridScroll').addEventListener('scroll', adGridEdge, { passive: true });
+window.addEventListener('resize', adGridEdge);
+// 金額欄の下に、読み取った金額をカンマ付きで出す(桁の数え間違い防止)
+document.getElementById('adAmount').addEventListener('input', e => {
+  const v = e.target.value.trim();
+  const n = v ? parseYen(v, true) : null;
+  document.getElementById('adAmountHint').textContent = !v ? '' : (n === null ? `読めません（${yenHint(v)}）` : `= ¥${fmt(n)}`);
+});
+
+// 広告費の1件削除(経費タブの×からも、ここを通る)
+async function adDeleteRecord(id) {
+  if (!adGuard()) return;
+  const rec = Object.values(state.expenseCache).flat().find(r => r && r.id === id && r.adClient);
+  if (!rec) { alert('その記録は見つかりません（すでに削除された可能性があります）'); return; }
+  const ver = adVerOf(rec.adMonth);
+  if (!confirm(`${monthLabel(rec.adMonth)}の「${rec.adClient}」¥${fmt(rec.amount)} を削除しますか？\nこの操作は取り消せません。`)) return;
+  const ok = await adRun(async () => { await adTxn(rec.adMonth, ver, [], [rec.id]); return true; });
+  if (ok) {
+    if (adEditing && adEditing.id === id) adClearForm();
+    toast('✓ 削除しました');
+  }
+}
+
+// 1社ずつ入力(新規・上書き・修正)
+document.getElementById('adCancelEdit').addEventListener('click', adClearForm);
+document.getElementById('adForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!adGuard()) return;
+  const month = state.adMonth;
+  const client = normClient(document.getElementById('adClient').value);
+  const amountRaw = document.getElementById('adAmount').value;
+  const amount = parseYen(amountRaw, true);
+  const accRaw = document.getElementById('adAccount').value;
+  const acc = normAccountId(accRaw);
+  const note = document.getElementById('adNote').value.trim().slice(0, 200);
+  if (!isValidMonthKey(month)) { alert('対象の月を選んでください'); return; }
+  if (!client) { alert('企業名を入れてください'); return; }
+  if (client.length > 100) { alert('企業名が長すぎます'); return; }
+  const bad = badClientName(client);
+  if (bad) { alert(`「${client}」は${bad}。企業名を入れてください`); return; }
+  if (amount === null) { alert(`金額「${amountRaw}」が読めません（${yenHint(amountRaw)}）`); return; }
+  if (amount === 0) { alert('0円は記帳しません。登録済みを消す時は一覧の×で削除してください'); return; }
+  if (amount > AD_MAX_YEN) { alert('金額が大きすぎます（1社1億円まで）。打ち間違いがないか確認してください'); return; }
+  if (acc === null) { alert('広告アカウントIDは10桁以上の数字で入れてください（act_ 付きでもOK）'); return; }
+
+  // 画面が見ている最新の内容と版数で判定し、保存時にその版数のままか確かめる
+  const ver = adVerOf(month);
+  const existing = adRecordsOf(month);
+  const editing = adEditing && adEditing.month === month ? adEditing : null;
+  const editRec = editing ? existing.find(r => r.id === editing.id) : null;
+  if (editing && !editRec) { alert('修正しようとした記録はすでに削除されています。一覧を確認してください'); adClearForm(); return; }
+  const dups = adMonthDuplicates(existing);
+  if (dups.length) { alert(`この月に同じ企業が重複しています（${dups.map(g => g.map(r => '「' + r.adClient + '」').join(' / ')).join('、')}）。\n先に一覧の×で余分な方を削除してください`); return; }
+  const others = editRec ? existing.filter(r => r.id !== editRec.id) : existing;
+  const plan = planAdMonth(others, [{ client, amount, accountId: acc, line: 1 }], adAllClientNames(month));
+  if (plan.errors.length) { alert(plan.errors.join('\n')); return; }
+  const old = plan.items[0].old;
+  const renamed = editRec && normClient(editRec.adClient) !== client;
+  if (renamed && old) { alert(`「${client}」はこの月にすでにあります。名前の変更先が別の記録と重なるので保存しません`); return; }
+  const msgs = [];
+  const openWarn = adMonthOpenWarning(month);
+  if (openWarn) msgs.push(openWarn);
+  if (renamed) msgs.push(`企業名を変更します：「${editRec.adClient}」→「${client}」\n金額 ¥${fmt(editRec.amount)} → ¥${fmt(amount)}\n（元の記録は置き換えられ、二重にはなりません）`);
+  else if (editRec) { if (editRec.amount !== amount) msgs.push(`${monthLabel(month)}の「${client}」を修正します。\n¥${fmt(editRec.amount)} → ¥${fmt(amount)}`); }
+  else if (old) msgs.push(`${monthLabel(month)}の「${client}」は登録済みです。\n¥${fmt(old.amount)} → ¥${fmt(amount)} に上書きします。`);
+  if (plan.warnings.length) msgs.push(plan.warnings.join('\n'));
+  if (msgs.length && !confirm(msgs.join('\n\n') + '\n\nこのまま保存しますか？')) return;
+
+  const base = editRec || old;
+  // 修正中は入力欄の内容どおり(空にすれば消える)。新規入力での上書きは、空欄なら前の値を残す
+  const accFinal = editRec ? acc : (acc || (old && old.adAccountId) || '');
+  const noteFinal = editRec ? note : (note || (old && old.adNote) || '');
+  const memFinal = base ? normMemberIds(base.members) : adInheritMembers(client, month);
+  const rec = { ...buildAdRecord(month, client, amount, accFinal, noteFinal, memFinal), type: 'expense' };
+  const deletes = [];
+  if (base && base.id !== rec.id) deletes.push(base.id);
+  const btn = document.getElementById('adSubmitBtn');
+  btn.disabled = true;
+  const ok = await adRun(async () => { await adTxn(month, ver, [rec], deletes); return true; });
+  btn.disabled = false;
+  if (ok) {
+    adClearForm();
+    toast(`✓ ${client} ${monthLabel(month)}分 ¥${fmt(amount)} を保存`);
+  }
+});
+
+// まとめ入力: 確認 → 登録
+let adPendingPlan = null;
+['adBulkText', 'adMetaTotal'].forEach(id => document.getElementById(id).addEventListener('input', () => { adPendingPlan = null; if (!adBusy) document.getElementById('adBulkPreview').innerHTML = ''; }));
+document.getElementById('adBulkCheck').addEventListener('click', () => {
+  if (adBusy) return;
+  const month = state.adMonth;
+  const box = document.getElementById('adBulkPreview');
+  adPendingPlan = null;
+  const rawText = document.getElementById('adBulkText').value;
+  const metaRaw = document.getElementById('adMetaTotal').value.trim();
+  const ver = adVerOf(month);
+  const parsed = parseAdBulk(rawText);
+  const meta = metaRaw ? parseYen(metaRaw, true) : null;
+  const errors = [...parsed.errors];
+  if (metaRaw && meta === null) errors.push(`カード合計「${metaRaw}」が読めません（${yenHint(metaRaw)}・100億円まで）`);
+  const existing = adRecordsOf(month);
+  const plan = planAdMonth(existing, parsed.rows, adAllClientNames(month));
+  errors.push(...plan.errors);
+  if (!state.synced) errors.push('サーバーと同期できていません（オフライン、または送信待ち）。電波の良い所で画面を開き直してください');
+
+  const pasteTotal = plan.items.filter(x => !x.skip).reduce((s, x) => s + x.amount, 0);
+  const openWarn = adMonthOpenWarning(month);
+  let html = '';
+  if (errors.length) {
+    html += `<div class="msg ng"><strong>登録できません。直してから、もう一度「確認する」を押してください。</strong><br>${errors.map(escapeHtml).join('<br>')}</div>`;
+  } else if (meta !== null && meta !== plan.finalTotal) {
+    const d = plan.finalTotal - meta;
+    html += `<div class="msg ng"><strong>カードの引き落とし合計と一致しません。登録しません。</strong><br>登録後の${escapeHtml(monthLabel(month))}の合計 ¥${fmt(plan.finalTotal)} ／ カード合計 ¥${fmt(meta)}（差 ${d > 0 ? '+' : '−'}¥${fmt(Math.abs(d))}）<br>`
+      + (d > 0 && plan.keep.length ? '「そのまま」の企業に、今月は使っていない企業が残っていないか確認してください（余分なら一覧の×で削除）。打ち間違いも確認してください。' : '入れ忘れの企業や打ち間違いがないか確認してください。')
+      + `</div>`;
+  } else {
+    html += `<div class="msg ok"><strong>${escapeHtml(monthLabel(month))}分 ／ 記帳日 ${escapeHtml(lastDayOf(month))}</strong><br>`
+      + (meta !== null ? `✓ カードの引き落とし合計 ¥${fmt(meta)} と一致しています。` : '※ カード合計が未入力なので照合していません。')
+      + `</div>`;
+    adPendingPlan = { month, plan, meta, rawText, metaRaw, ver };
+  }
+  if (openWarn) html += `<div class="msg" style="background:var(--bg); border:1px solid var(--gold);">⚠ ${escapeHtml(openWarn)}</div>`;
+  if (plan.warnings.length) html += `<div class="msg" style="background:var(--bg); border:1px solid var(--line);">${plan.warnings.map(escapeHtml).join('<br>')}</div>`;
+  if (plan.items.length) {
+    html += `<div class="table-scroll"><table class="ad-pv-table"><thead><tr><th style="cursor:default;">企業</th><th class="right" style="cursor:default;">登録する値</th><th class="right" style="cursor:default;">今の値</th></tr></thead><tbody>`
+      + plan.items.map(x => { const id = x.accountId || (x.old && x.old.adAccountId) || ''; return `<tr><td class="ad-name"><strong>${escapeHtml(x.client)}</strong>${x.old ? '<span class="ad-tag">上書き</span>' : '<span class="ad-tag" style="background:var(--bg);color:var(--ink-soft);">新規</span>'}${id ? `<div class="ad-sub">ID ${escapeHtml(id)}</div>` : ''}${state.members.length ? (() => { const mm = x.old ? normMemberIds(x.old.members) : adInheritMembers(x.client, month); return `<div class="ad-sub">関係者 ${mm.length ? escapeHtml(orderMemberIds(mm, state.members).map(memberName).join('・')) : '未設定'}${!x.old && mm.length ? '（前の月から引き継ぎ）' : ''}</div>`; })() : ''}</td><td class="amount expense">${x.skip ? '記帳しない' : '¥' + fmt(x.amount)}${x.old ? `<div class="ad-sub ad-mobile-only">今 ¥${fmt(x.old.amount)}</div>` : ''}</td><td class="amount">${x.old ? '¥' + fmt(x.old.amount) : '—'}</td></tr>`; }).join('')
+      + plan.keep.map(r => `<tr style="color:var(--ink-soft);"><td class="ad-name">${escapeHtml(r.adClient)} <span class="ad-tag" style="background:var(--bg);color:var(--ink-soft);">そのまま</span></td><td class="amount">¥${fmt(r.amount)}</td><td class="amount">¥${fmt(r.amount)}</td></tr>`).join('')
+      + `<tr><td><strong>合計</strong></td><td class="amount expense"><strong>¥${fmt(plan.finalTotal)}</strong><div class="ad-sub ad-mobile-only">今 ¥${fmt(adSum(existing))}</div></td><td class="amount">¥${fmt(adSum(existing))}</td></tr></tbody></table></div>`;
+    html += `<div style="font-size:12px; color:var(--ink-soft); margin:8px 0;">今回入力した分の合計 ¥${fmt(pasteTotal)}</div>`;
+  }
+  if (adPendingPlan) html += `<button type="button" class="add-btn" id="adBulkCommit" style="margin-top:6px; width:100%;">この内容で登録する</button>`;
+  box.innerHTML = html;
+  const commit = document.getElementById('adBulkCommit');
+  if (commit) commit.addEventListener('click', commitAdBulk);
+});
+
+async function commitAdBulk() {
+  const p = adPendingPlan;
+  // 確認した内容と今の入力欄が1文字でも違えば登録しない
+  if (!p || p.month !== state.adMonth
+      || p.rawText !== document.getElementById('adBulkText').value
+      || p.metaRaw !== document.getElementById('adMetaTotal').value.trim()) {
+    adInvalidateBulk();
+    alert('確認した後に入力が変わりました。もう一度「確認する」を押してください');
+    return;
+  }
+  if (!adGuard()) return;
+  if (p.ver !== adVerOf(p.month)) {
+    adInvalidateBulk();
+    alert('確認した後に、この月の広告費が変わりました（他の人の保存など）。もう一度「確認する」を押してください');
+    return;
+  }
+  const openWarn = adMonthOpenWarning(p.month);
+  if (openWarn && !confirm(openWarn + '\n\nこのまま登録しますか？')) return;
+  const sets = [], deletes = [];
+  p.plan.items.filter(x => !x.skip).forEach(x => {
+    const rec = { ...buildAdRecord(p.month, x.client, x.amount, x.accountId || (x.old && x.old.adAccountId) || '', x.old ? x.old.adNote : '', x.old ? x.old.members : adInheritMembers(x.client, p.month)), type: 'expense' };
+    sets.push(rec);
+    if (x.old && x.old.id !== rec.id) deletes.push(x.old.id);
+  });
+  if (p.meta !== null) sets.push({ id: adCheckId(p.month), type: 'adcheck', month: p.month, date: lastDayOf(p.month), metaTotal: p.meta, checkedAt: new Date().toISOString() });
+  const commitBtn = document.getElementById('adBulkCommit');
+  const checkBtn = document.getElementById('adBulkCheck');
+  if (commitBtn) commitBtn.disabled = true;
+  checkBtn.disabled = true;
+  // 企業別とMeta合計を1回のトランザクションで保存(片方だけ・古い判断のまま、は起きない)
+  const ok = await adRun(async () => { await adTxn(p.month, p.ver, sets, deletes); return true; });
+  checkBtn.disabled = false;
+  const n = sets.filter(r => r.type === 'expense');
+  if (ok) {
+    const unchanged = p.rawText === document.getElementById('adBulkText').value && p.metaRaw === document.getElementById('adMetaTotal').value.trim();
+    adPendingPlan = null;
+    if (unchanged) {
+      document.getElementById('adBulkText').value = '';
+      document.getElementById('adMetaTotal').value = '';
+      document.getElementById('adBulkPreview').innerHTML = `<div class="msg ok">✓ ${escapeHtml(monthLabel(p.month))}分 ${n.length}社 ¥${fmt(n.reduce((s, r) => s + r.amount, 0))} を登録しました</div>`;
+    } else document.getElementById('adBulkPreview').innerHTML = '';
+    toast(`✓ 広告費 ${n.length}社を登録`);
+  } else {
+    adInvalidateBulk();
+  }
+}
+
+// Meta合計だけ登録
+document.getElementById('adCheckForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!adGuard()) return;
+  const month = state.adMonth;
+  const raw = document.getElementById('adCheckTotal').value;
+  const v = parseYen(raw, true);
+  if (v === null) { alert(`「${raw}」が読めません（${yenHint(raw)}・100億円まで）`); return; }
+  const ver = adVerOf(month);
+  const prev = state.adCheck[month];
+  const msgs = [];
+  const openWarn = adMonthOpenWarning(month);
+  if (openWarn) msgs.push(openWarn);
+  if (prev && prev.metaTotal !== v) msgs.push(`${monthLabel(month)}のカード合計は ¥${fmt(prev.metaTotal)} で登録済みです。¥${fmt(v)} に変えます。`);
+  if (msgs.length && !confirm(msgs.join('\n\n') + '\n\nこのまま保存しますか？')) return;
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.disabled = true;
+  const ok = await adRun(async () => { await adTxn(month, ver, [{ id: adCheckId(month), type: 'adcheck', month, date: lastDayOf(month), metaTotal: v, checkedAt: new Date().toISOString() }], []); return true; });
+  btn.disabled = false;
+  if (ok) {
+    document.getElementById('adCheckTotal').value = '';
+    const total = adSum(adRecordsOf(month));
+    toast(v === total ? '✓ カードと一致しました' : `⚠ 差額 ¥${fmt(Math.abs(total - v))} があります`, v !== total);
+  }
+});
+
+document.getElementById('adMonth').addEventListener('change', e => setAdMonth(e.target.value));
+document.getElementById('adMonthPrev').addEventListener('click', () => {
+  const sel = document.getElementById('adMonth');
+  if (sel.selectedIndex < sel.options.length - 1) setAdMonth(sel.options[sel.selectedIndex + 1].value);
+});
+document.getElementById('adMonthNext').addEventListener('click', () => {
+  const sel = document.getElementById('adMonth');
+  if (sel.selectedIndex > 0) setAdMonth(sel.options[sel.selectedIndex - 1].value);
+});
+document.getElementById('adExportMonth').addEventListener('click', () => {
+  const m = state.adMonth;
+  const list = adRecordsOf(m).slice().sort((a, b) => b.amount - a.amount);
+  if (!list.length) { alert('この月の広告費はありません'); return; }
+  const rows = list.map(r => [r.date, r.adClient, r.adAccountId || '', r.adNote || '', r.amount, orderMemberIds(r.members, state.members).map(memberName).join('・')]);
+  rows.push(['', '合計', '', '', adSum(list), '']);
+  const c = state.adCheck[m];
+  if (c) rows.push(['', 'カード合計', '', c.metaTotal === adSum(list) ? '一致' : '不一致', c.metaTotal]);
+  downloadCSV(`広告費_${monthLabel(m)}.csv`, ['記帳日', '企業', '広告アカウントID', 'メモ', '決済額(税込)', '関係者'], rows);
+});
+document.getElementById('adExportYear').addEventListener('click', () => {
+  const y = state.adMonth.slice(0, 4);
+  const { list, colTotals, grand } = adYearMatrix(y);
+  if (!list.length) { alert('この年の広告費はありません'); return; }
+  const header = ['企業', ...Array.from({ length: 12 }, (_, i) => `${i + 1}月`), '年計'];
+  const rows = list.map(r => [r.name, ...r.vals, r.total]);
+  rows.push(['月合計', ...colTotals, grand]);
+  downloadCSV(`広告費_${y}年.csv`, header, rows);
+});
+
+// ============== 関係者(メンバー)と分配 (画面) ==============
+const MEMBERS_DOC_ID = 'config_members';
+const activeMembers = () => state.members.filter(m => !m.removed);
+const memberName = id => { const m = state.members.find(x => x.id === id); return m ? m.name : '（不明）'; };
+function allRecordsFlat(kind) {
+  const cache = kind === 'income' ? state.incomeCache : state.expenseCache;
+  return Object.values(cache).flat().filter(Boolean);
+}
+function findRecord(kind, id) { return allRecordsFlat(kind).find(r => r.id === id) || null; }
+
+// メンバー選択(チップ)。選んだIDは要素の dataset に持つ
+function renderPicker(el, selectedIds, onChange) {
+  const act = activeMembers();
+  const sel = orderMemberIds(selectedIds, state.members);
+  el.dataset.sel = JSON.stringify(sel);
+  if (!state.members.length) {
+    el.innerHTML = `<span class="mem-empty">メンバー未登録（「分配」タブで登録すると選べます）</span>`;
+    return;
+  }
+  // 外したメンバーでも、選ばれている場合は表示する(黙って消さない)
+  const shown = [...act, ...state.members.filter(m => m.removed && sel.includes(m.id))];
+  const allOn = act.length > 0 && act.every(m => sel.includes(m.id)) && sel.length === act.length;
+  el.innerHTML = shown.map(m => `<button type="button" class="mem-chip" data-mid="${escapeHtml(m.id)}" aria-pressed="${sel.includes(m.id)}">${escapeHtml(m.name)}${m.removed ? '（外した人）' : ''}</button>`).join('')
+    + `<button type="button" class="mem-chip all" data-all="1" aria-pressed="false">${allOn ? '全員を外す' : '全員'}</button>`;
+  el.querySelectorAll('[data-mid]').forEach(b => b.addEventListener('click', () => {
+    const cur = JSON.parse(el.dataset.sel || '[]');
+    const id = b.dataset.mid;
+    const next = cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id];
+    renderPicker(el, next, onChange); if (onChange) onChange(orderMemberIds(next, state.members));
+  }));
+  el.querySelector('[data-all]').addEventListener('click', () => {
+    const next = allOn ? [] : act.map(m => m.id);
+    renderPicker(el, next, onChange); if (onChange) onChange(next);
+  });
+}
+const pickerValue = el => orderMemberIds(JSON.parse(el.dataset.sel || '[]'), state.members);
+
+function memberTagsHtml(ids) {
+  const list = orderMemberIds(ids, state.members);
+  if (!list.length) return `<span class="mem-tag none">未設定</span>`;
+  return list.map(id => `<span class="mem-tag">${escapeHtml(memberName(id))}</span>`).join('') + `<span class="mem-tag" style="background:none;color:var(--ink-soft);">${list.length}人</span>`;
+}
+function memberCellHtml(r, kind) {
+  if (!state.members.length && !normMemberIds(r.members).length) return '<span style="color:var(--line);">—</span>';
+  return `<button type="button" class="mem-tags" data-mem-kind="${kind}" data-mem-id="${escapeHtml(r.id)}" title="関係者を変える">${memberTagsHtml(r.members)}<span class="mem-tag edit">✎</span></button>`;
+}
+function bindMemberCells(container) {
+  container.querySelectorAll('[data-mem-id]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openMemberModal(b.dataset.memKind, b.dataset.memId); }));
+}
+
+// 関係者の変更(一覧の✎から)
+let memberModalCtx = null;
+function sharePreviewHtml(amount, ids) {
+  const sh = splitShares(amount, ids, state.members);
+  if (!sh.length) return `<span style="color:var(--warn);">関係者なし：分配されず「未設定」に入ります</span>`;
+  return `${sh.length}人で分けます（1人あたり）<br>` + sh.map(x => `${escapeHtml(memberName(x.id))}：¥${fmt(x.share)}`).join('　');
+}
+function openMemberModal(kind, id) {
+  if (!state.members.length) { alert('先に「分配」タブでメンバーを登録してください'); return; }
+  const r = findRecord(kind, id);
+  if (!r) { alert('その記録は見つかりません（削除された可能性があります）'); return; }
+  memberModalCtx = { kind, id, ver: r.adClient ? adVerOf(r.adMonth) : null, before: JSON.stringify(normMemberIds(r.members)), amount: r.amount };
+  document.getElementById('memberModalTitle').textContent = kind === 'income' ? (r.company || '入金') : (r.item || '経費');
+  document.getElementById('memberModalSub').textContent = `${r.date} ・ ${kind === 'income' ? '入金' : '経費'} ¥${fmt(r.amount)}`;
+  const pick = document.getElementById('memberModalPick');
+  const prev = document.getElementById('memberModalPreview');
+  const upd = ids => { prev.innerHTML = sharePreviewHtml(r.amount, ids); };
+  renderPicker(pick, r.members, upd); upd(normMemberIds(r.members));
+  const m = document.getElementById('memberModal');
+  m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+}
+function closeMemberModal() {
+  memberModalCtx = null;
+  const m = document.getElementById('memberModal');
+  m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+}
+document.getElementById('memberModalCancel').addEventListener('click', closeMemberModal);
+document.getElementById('memberModal').addEventListener('click', e => { if (e.target.id === 'memberModal') closeMemberModal(); });
+let memberSaving = false;
+document.getElementById('memberModalSave').addEventListener('click', async () => {
+  const ctx = memberModalCtx;
+  if (!ctx || memberSaving) return;
+  const ids = pickerValue(document.getElementById('memberModalPick'));
+  const r = findRecord(ctx.kind, ctx.id);
+  if (!r) { alert('その記録は見つかりません（削除された可能性があります）'); closeMemberModal(); return; }
+  if (JSON.stringify(normMemberIds(r.members)) !== ctx.before || r.amount !== ctx.amount) { alert('開いている間に、この記録が他の人に変更されました。もう一度開き直してください'); closeMemberModal(); return; }
+  memberSaving = true;
+  try {
+    if (r.adClient) {
+      // 広告費は版数つきで保存(同時保存と食い違わないように)
+      if (!adGuard()) return;
+      if (ctx.ver !== adVerOf(r.adMonth)) { alert('開いている間に、この月の広告費が変わりました。もう一度開き直してください'); closeMemberModal(); return; }
+      const rec = { ...buildAdRecord(r.adMonth, r.adClient, r.amount, r.adAccountId || '', r.adNote || '', ids), type: 'expense' };
+      const deletes = rec.id !== r.id ? [r.id] : [];
+      const ok = await adRun(async () => { await adTxn(r.adMonth, ctx.ver, [rec], deletes); return true; });
+      if (!ok) return;
+    } else {
+      showLoading(true);
+      try {
+        await setDoc(doc(state.db, COLLECTION, r.id), { members: ids, updatedAt: serverTimestamp() }, { merge: true });
+      } catch (err) {
+        console.error('Member save error:', err);
+        alert('保存に失敗しました: ' + (err.message || '')); return;
+      } finally { showLoading(false); }
+    }
+    closeMemberModal();
+    toast(ids.length ? `✓ 関係者を${ids.length}人に設定` : '✓ 関係者を未設定に戻しました');
+  } finally { memberSaving = false; }
+});
+
+// メンバー一覧の保存(読み直してから書く: 2人が同時に追加しても片方が消えない)
+async function updateMembers(mutate) {
+  if (!state.db) throw new Error('DB not initialized');
+  const ref = doc(state.db, COLLECTION, MEMBERS_DOC_ID);
+  await runTransaction(state.db, async tx => {
+    const snap = await tx.get(ref);
+    const cur = snap.exists() ? normMemberList(snap.data().list) : [];
+    const next = mutate(cur.map(m => ({ ...m })));
+    if (!next) return;
+    tx.set(ref, { type: 'config', key: 'members', list: normMemberList(next), updatedAt: serverTimestamp() });
+  });
+}
+async function runMemberOp(fn, okMsg) {
+  showLoading(true);
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (err) { if (!err || !err.userMessage) console.error('Member op error:', err); alert(err && err.userMessage ? err.userMessage : '保存に失敗しました: ' + (err.message || '')); }
+  finally { showLoading(false); }
+}
+function memberError(msg) { const e = new Error(msg); e.userMessage = msg; return e; }
+document.getElementById('memberAddForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = normMemberName(document.getElementById('memberName').value);
+  if (!name) { alert('名前を入れてください'); return; }
+  runMemberOp(async () => {
+    await updateMembers(list => {
+      const same = list.find(m => m.name === name);
+      if (same && !same.removed) throw memberError(`「${name}」はもう登録されています`);
+      if (same && same.removed) { same.removed = false; return list; } // 外した人を戻す
+      if (list.filter(m => !m.removed).length >= MAX_MEMBERS) throw memberError(`メンバーは${MAX_MEMBERS}人までです`);
+      list.push({ id: newMemberId(), name, removed: false });
+      return list;
+    });
+    document.getElementById('memberName').value = '';
+  }, `✓ ${name} を追加`);
+});
+function renderMemberList() {
+  const el = document.getElementById('memberList');
+  if (!state.members.length) { el.innerHTML = '<span class="mem-empty">まだメンバーがいません。下の欄から追加してください。</span>'; return; }
+  el.innerHTML = state.members.map((m, i) => `<span class="mem-item${m.removed ? ' removed' : ''}">${escapeHtml(m.name)}`
+    + (m.removed ? `<button type="button" data-mem-restore="${escapeHtml(m.id)}" title="戻す" aria-label="戻す">↺</button>`
+      : `<button type="button" data-mem-up="${escapeHtml(m.id)}" title="前へ" aria-label="前へ"${i === 0 ? ' disabled' : ''}>‹</button><button type="button" data-mem-down="${escapeHtml(m.id)}" title="後へ" aria-label="後へ"${i === state.members.length - 1 ? ' disabled' : ''}>›</button><button type="button" data-mem-rename="${escapeHtml(m.id)}" title="名前を変える" aria-label="名前を変える">✎</button><button type="button" data-mem-remove="${escapeHtml(m.id)}" title="外す" aria-label="外す">×</button>`)
+    + `</span>`).join('');
+  const move = (id, d) => runMemberOp(() => updateMembers(list => {
+    const i = list.findIndex(m => m.id === id), j = i + d;
+    if (i < 0 || j < 0 || j >= list.length) return null;
+    [list[i], list[j]] = [list[j], list[i]]; return list;
+  }));
+  el.querySelectorAll('[data-mem-up]').forEach(b => b.addEventListener('click', () => move(b.dataset.memUp, -1)));
+  el.querySelectorAll('[data-mem-down]').forEach(b => b.addEventListener('click', () => move(b.dataset.memDown, 1)));
+  el.querySelectorAll('[data-mem-rename]').forEach(b => b.addEventListener('click', () => {
+    const cur = state.members.find(m => m.id === b.dataset.memRename);
+    if (!cur) return;
+    const v = prompt('新しい名前', cur.name);
+    if (v == null) return;
+    const name = normMemberName(v);
+    if (!name) { alert('名前が空です'); return; }
+    runMemberOp(() => updateMembers(list => {
+      if (list.some(m => m.name === name && m.id !== cur.id)) throw memberError(`「${name}」はもう登録されています`);
+      const t = list.find(m => m.id === cur.id); if (!t) return null; t.name = name; return list;
+    }), '✓ 名前を変えました');
+  }));
+  el.querySelectorAll('[data-mem-remove]').forEach(b => b.addEventListener('click', () => {
+    const cur = state.members.find(m => m.id === b.dataset.memRemove);
+    if (!cur) return;
+    if (!confirm(`「${cur.name}」を外しますか？\n\nこれまでの記録の分配はそのまま残ります（新しく選べなくなるだけです）。`)) return;
+    runMemberOp(() => updateMembers(list => { const t = list.find(m => m.id === cur.id); if (!t) return null; t.removed = true; return list; }), `✓ ${cur.name} を外しました`);
+  }));
+  el.querySelectorAll('[data-mem-restore]').forEach(b => b.addEventListener('click', () => runMemberOp(() => updateMembers(list => { const t = list.find(m => m.id === b.dataset.memRestore); if (!t) return null; t.removed = false; return list; }), '✓ 戻しました')));
+}
+
+// 入力フォームの関係者(選んだまま次の入力にも残す: 同じ顔ぶれの連続入力が楽)
+const formPicks = { income: [], expense: [] };
+function renderFormPickers() {
+  ['income', 'expense'].forEach(k => {
+    formPicks[k] = formPicks[k].filter(id => state.members.some(m => m.id === id && !m.removed));
+    renderPicker(document.getElementById(k + 'Members'), formPicks[k], ids => { formPicks[k] = ids; });
+  });
+}
+function confirmNoMembers(kind) {
+  if (!activeMembers().length) return true;
+  return confirm(`関係者が選ばれていません。\nこの${kind === 'income' ? '入金' : '経費'}は誰にも分配されず「未設定」に入ります。\n\nこのまま保存しますか？`);
+}
+
+// 分配の表
+let splitDetailKey = null; // メンバーID または '__none'
+function renderSplit() {
+  const inc = getCurrentIncome(), exp = getCurrentExpense();
+  const d = distribute(inc, exp, state.members);
+  document.getElementById('splitPeriod').textContent = periodLabel();
+  renderMemberList();
+  const el = document.getElementById('splitContent');
+  const yen = (v, cls) => `<span${cls ? ` style="color:var(--${cls});"` : ''}>¥${fmt(v)}</span>`;
+  const row = (key, name, r, extra) => `<tr class="clickable${extra || ''}" data-split-key="${escapeHtml(key)}">
+      <td class="name">${name}</td>
+      <td class="num" data-label="入金の取り分">${yen(r.inc, 'accent')}<div class="ad-sub">${r.incCount}件</div></td>
+      <td class="num" data-label="経費の取り分">${yen(r.exp, 'warn')}<div class="ad-sub">${r.expCount}件</div></td>
+      <td class="num" data-label="差引">${r.net < 0 ? '−' : ''}¥${fmt(Math.abs(r.net))}</td></tr>`;
+  const rows = d.rows.map(r => row(r.id, escapeHtml(r.name) + (r.removed ? ' <span class="ad-tag" style="background:var(--bg);color:var(--ink-soft);">外した人</span>' : ''), r)).join('');
+  const un = (d.unassigned.incCount || d.unassigned.expCount) ? row('__none', '<span class="mem-tag none">未設定</span> 関係者なし', d.unassigned, '" style="background:var(--warn-soft);') : '';
+  const sumInc = d.rows.reduce((s, r) => s + r.inc, 0) + d.unassigned.inc;
+  const sumExp = d.rows.reduce((s, r) => s + r.exp, 0) + d.unassigned.exp;
+  const ok = sumInc === d.totals.inc && sumExp === d.totals.exp;
+  if (!d.rows.length && !un) {
+    el.innerHTML = `<div class="empty"><div class="empty-mark">∅</div><div class="empty-text">メンバーを登録すると、ここに分配が出ます</div></div>`;
+  } else {
+    el.innerHTML = `<div class="table-scroll"><table class="split-table"><thead><tr><th style="cursor:default;">メンバー</th><th class="num" style="cursor:default;">入金の取り分</th><th class="num" style="cursor:default;">経費の取り分</th><th class="num" style="cursor:default;">差引</th></tr></thead><tbody>${rows}${un}
+      <tr class="sum"><td class="name">合計（${escapeHtml(periodLabel())}）</td><td class="num" data-label="入金">¥${fmt(d.totals.inc)}</td><td class="num" data-label="経費">¥${fmt(d.totals.exp)}</td><td class="num" data-label="差引">${d.totals.inc - d.totals.exp < 0 ? '−' : ''}¥${fmt(Math.abs(d.totals.inc - d.totals.exp))}</td></tr></tbody></table></div>`
+      + `<div class="split-check ${ok ? 'ok' : 'ng'}">${ok ? '✓ 取り分の合計＋未設定 ＝ 入金・経費の合計（1円も漏れていません）' : '⚠ 取り分の合計が全体の合計と合いません。'}`
+      + (d.unassigned.incCount || d.unassigned.expCount ? `<br><span style="color:var(--warn);">関係者が未設定の記録が 入金${d.unassigned.incCount}件・経費${d.unassigned.expCount}件 あります（行を押すと一覧、そこから設定できます）</span>` : '')
+      + `</div>`;
+    el.querySelectorAll('[data-split-key]').forEach(tr => tr.addEventListener('click', () => { splitDetailKey = tr.dataset.splitKey; renderSplitDetail(); document.getElementById('splitDetailWrap').scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+  }
+  renderSplitDetail();
+}
+function splitDetailRows(key) {
+  const out = [];
+  const add = (r, kind) => {
+    const ids = orderMemberIds(r.members, state.members);
+    if (key === '__none') { if (!ids.length) out.push({ r, kind, n: 0, share: Number(r.amount) || 0 }); return; }
+    const sh = splitShares(r.amount, ids, state.members).find(x => x.id === key);
+    if (sh) out.push({ r, kind, n: ids.length, share: sh.share });
+  };
+  getCurrentIncome().forEach(r => add(r, 'income'));
+  getCurrentExpense().forEach(r => add(r, 'expense'));
+  return out.sort((a, b) => (a.r.date < b.r.date ? 1 : a.r.date > b.r.date ? -1 : 0));
+}
+function renderSplitDetail() {
+  const wrap = document.getElementById('splitDetailWrap');
+  if (!splitDetailKey) { wrap.style.display = 'none'; return; }
+  const rows = splitDetailRows(splitDetailKey);
+  const title = splitDetailKey === '__none' ? '関係者<em>未設定</em>の記録' : `${escapeHtml(memberName(splitDetailKey))}<em>の内訳</em>`;
+  document.getElementById('splitDetailTitle').innerHTML = `${title} <span style="font-size:14px; color:var(--ink-soft);">${escapeHtml(periodLabel())}・${rows.length}件</span>`;
+  wrap.style.display = '';
+  const el = document.getElementById('splitDetail');
+  if (!rows.length) { el.innerHTML = `<div class="empty"><div class="empty-mark">∅</div><div class="empty-text">この期間の記録はありません</div></div>`; return; }
+  el.innerHTML = `<table class="split-table"><thead><tr><th style="cursor:default;">日付・内容</th><th class="num" style="cursor:default;">金額</th><th class="num" style="cursor:default;">人数</th><th class="num" style="cursor:default;">取り分</th></tr></thead><tbody>`
+    + rows.map(x => `<tr><td class="name"><span class="ad-tag" style="${x.kind === 'income' ? '' : 'background:var(--warn-soft);color:var(--warn);'}margin:0 6px 0 0;">${x.kind === 'income' ? '入金' : '経費'}</span>${escapeHtml(x.r.date)}　${escapeHtml(x.kind === 'income' ? x.r.company : x.r.item)}<div>${memberCellHtml(x.r, x.kind)}</div></td>
+      <td class="num" data-label="金額">¥${fmt(x.r.amount)}</td><td class="num" data-label="人数">${x.n ? x.n + '人' : '—'}</td><td class="num" data-label="取り分" style="color:var(--${x.kind === 'income' ? 'accent' : 'warn'});">¥${fmt(x.share)}</td></tr>`).join('')
+    + `</tbody></table>`;
+  bindMemberCells(el);
+}
+document.getElementById('splitDetailClose').addEventListener('click', () => { splitDetailKey = null; renderSplitDetail(); });
+document.getElementById('splitExport').addEventListener('click', () => {
+  const d = distribute(getCurrentIncome(), getCurrentExpense(), state.members);
+  const rows = d.rows.map(r => [r.name + (r.removed ? '（外した人）' : ''), r.inc, r.incCount, r.exp, r.expCount, r.net]);
+  if (d.unassigned.incCount || d.unassigned.expCount) rows.push(['（関係者未設定）', d.unassigned.inc, d.unassigned.incCount, d.unassigned.exp, d.unassigned.expCount, d.unassigned.net]);
+  rows.push(['合計', d.totals.inc, '', d.totals.exp, '', d.totals.inc - d.totals.exp]);
+  downloadCSV(`分配_${periodLabel()}.csv`, ['メンバー', '入金の取り分', '入金件数', '経費の取り分', '経費件数', '差引'], rows);
+});
+document.getElementById('splitDetailExport').addEventListener('click', () => {
+  if (!splitDetailKey) return;
+  const rows = splitDetailRows(splitDetailKey).map(x => [x.r.date, x.kind === 'income' ? '入金' : '経費', x.kind === 'income' ? x.r.company : x.r.item, orderMemberIds(x.r.members, state.members).map(memberName).join('・'), x.r.amount, x.n || '', x.share]);
+  downloadCSV(`分配内訳_${splitDetailKey === '__none' ? '未設定' : memberName(splitDetailKey)}_${periodLabel()}.csv`, ['日付', '種類', '内容', '関係者', '金額', '人数', '取り分'], rows);
+});
+
+// 広告費: 企業の関係者は、前に付けたものを引き継ぐ
+function adInheritMembers(client, exceptMonth) {
+  const nm = normClient(client);
+  let best = null;
+  allRecordsFlat('expense').forEach(r => {
+    if (!r.adClient || normClient(r.adClient) !== nm || r.adMonth === exceptMonth) return;
+    if (!normMemberIds(r.members).length) return;
+    if (!best || r.adMonth > best.adMonth) best = r;
+  });
+  return best ? normMemberIds(best.members) : [];
 }
 
 // ============== TAB SWITCHING ==============
 function switchTab(tabName) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === tabName));
-  ['income','expense','customers','categories','history','data'].forEach(name => {
+  ['income','expense','ads','split','customers','categories','history','data'].forEach(name => {
     const panel = document.getElementById(`panel-${name}`);
     if (panel) panel.style.display = (tabName === name) ? 'block' : 'none';
   });
   if (tabName === 'history') renderHistory();
   else if (tabName === 'data') renderDataPanel();
+  else if (tabName === 'ads') renderAds();
+  else if (tabName === 'split') renderSplit();
 }
 
 // ============== EVENT LISTENERS ==============
@@ -1982,13 +3342,16 @@ document.getElementById('incomeForm').addEventListener('submit', async (e) => {
   if (!isValidDateStr(dateVal)) { alert('日付を正しく入力してください'); return; }
   if (!companyVal) { alert('企業/取引先を入力してください'); return; }
   if (!Number.isFinite(amountVal) || amountVal <= 0) { alert('金額(1円以上)を入力してください'); return; }
+  const membersVal = pickerValue(document.getElementById('incomeMembers'));
+  if (!membersVal.length && !confirmNoMembers('income')) return;
 
   const rec = {
     id: uid(),
     date: dateVal,
     company: companyVal.slice(0, 200),
     amount: Math.round(amountVal),
-    note: noteVal.slice(0, 500)
+    note: noteVal.slice(0, 500),
+    members: membersVal
   };
 
   const submitBtn = document.getElementById('incomeSubmitBtn');
@@ -2025,13 +3388,16 @@ document.getElementById('expenseForm').addEventListener('submit', async (e) => {
   if (!itemVal) { alert('経費の内容を入力してください'); return; }
   if (!Number.isFinite(amountVal) || amountVal <= 0) { alert('金額(1円以上)を入力してください'); return; }
   if (!CATEGORIES.includes(categoryVal)) { alert('カテゴリを選択してください'); return; }
+  const membersVal = pickerValue(document.getElementById('expenseMembers'));
+  if (!membersVal.length && !confirmNoMembers('expense')) return;
 
   const rec = {
     id: uid(),
     date: dateVal,
     item: itemVal.slice(0, 200),
     amount: Math.round(amountVal),
-    category: categoryVal
+    category: categoryVal,
+    members: membersVal
   };
 
   const submitBtn = document.getElementById('expenseSubmitBtn');
@@ -2121,6 +3487,7 @@ async function init() {
   state.selectedMonth = `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;
   state.selectedYear = t.getFullYear();
   buildPeriodPicker();
+  buildAdMonthPicker();
 
   state.isInitialLoad = true;
   showLoading(true);
