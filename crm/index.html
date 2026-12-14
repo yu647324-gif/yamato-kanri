@@ -305,6 +305,24 @@ button { font-family: inherit; cursor: pointer; }
 .case-cancel-st { white-space: nowrap; }
 .case-chip.on .case-n s { color: #fff; opacity: .9; }
 #casesTable a.ext { display: inline-block; padding: 6px 0; }
+.cap-pill { border: 0; border-radius: 14px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; min-height: 32px; }
+.cap-pill.warn { background: #f59e0b; color: #111; } .cap-pill.danger { background: #dc2626; color: #fff; }
+.cap-meter { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; margin-bottom: 8px; }
+.cap-meter .cap-fill { height: 100%; background: #16a34a; } .cap-meter.warn .cap-fill { background: #f59e0b; } .cap-meter.danger .cap-fill { background: #dc2626; }
+.cap-line { font-size: 13px; color: var(--text); margin-bottom: 4px; font-family: inherit; } .cap-sub { font-size: 12px; line-height: 1.7; color: var(--text2); font-family: inherit; }
+.ch-composer.drop-on { outline: 2px dashed var(--accent, #2563eb); outline-offset: 2px; }
+.ch-img-prev { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } .ch-img-prev:empty { display: none; }
+.ch-img-th { position: relative; display: inline-block; } .ch-img-th img { width: 72px; height: 72px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+.ch-img-th button { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: #dc2626; color: #fff; font-size: 16px; cursor: pointer; }
+.ch-imgs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.ch-img-btn { padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--surface2); cursor: zoom-in; overflow: hidden; }
+.ch-img-btn.gone { display: none; }
+.ch-img { display: block; max-width: min(100%, 260px); max-height: 200px; min-width: 60px; min-height: 44px; object-fit: contain; }
+.ch-img-view { position: fixed; inset: 0; z-index: 3000; background: rgba(0,0,0,.88); display: none; align-items: center; justify-content: center; padding: 12px; cursor: zoom-out; }
+.ch-img-x { position: absolute; top: 12px; right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 26px; cursor: pointer; }
+.pw-mask { -webkit-text-security: disc; }
+@media (pointer: coarse) { .mini-btn, .cap-pill { min-height: 44px; } .ch-img-th button { width: 36px; height: 36px; top: -10px; right: -10px; } }
+.ch-img-view.open { display: flex; } .ch-img-view img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .phone-check { margin: 10px 14px 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .phone-check.ok { background: rgba(22,163,74,.12); color: #15803d; border: 1px solid #16a34a; }
 .phone-check.ng { background: rgba(220,38,38,.12); color: #dc2626; border: 1px solid #dc2626; }
@@ -807,6 +825,18 @@ tbody tr:last-child td { border-bottom: none; }
 .orders-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .order-row { border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; background: var(--surface2); }
 .order-row.old { opacity: 0.55; }
+.ord-cards { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+.ord-card { border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 6px; padding: 12px 14px; background: var(--surface2); }
+.ord-card.ord-end { border-left-color: #dc2626; opacity: .8; }
+.ord-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ord-prod { font-size: 16px; overflow-wrap: anywhere; }
+.ord-deal { font-size: 12px; color: var(--text3); }
+.ord-st { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--green); }
+.ord-st.ng { color: #dc2626; }
+.ord-meta { font-size: 12px; color: var(--text2); margin: 4px 0 8px; }
+.ord-stage { margin: 8px 0; }
+.ord-sub { font-size: 12px; color: var(--text3); margin-bottom: 4px; }
+.ord-old { margin-top: 10px; font-size: 12px; color: var(--text3); line-height: 1.8; }
 .order-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; }
 .order-top a, .order-top strong { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; font-weight: 700; }
 .order-top a { color: var(--accent); text-decoration: none; }
@@ -824,6 +854,14 @@ tbody tr:last-child td { border-bottom: none; }
 /* 制作物 */
 .works-form { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); gap: 8px; margin: 10px 0 14px; }
 .works-form .full { grid-column: 1 / -1; }
+.w-prod-l { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text3); }
+.w-admin-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; border: 1px dashed var(--border); border-radius: 6px; padding: 10px; }
+.w-admin-box[hidden] { display: none; }
+.w-admin-ttl { font-size: 13px; font-weight: 700; }
+.w-pass-row { display: flex; gap: 6px; } .w-pass-row input { flex: 1; }
+.work-adm { font-size: 13px; line-height: 2; margin: 4px 0; padding: 6px 10px; border-radius: 6px; background: var(--bg); overflow-wrap: anywhere; }
+.mini-btn { min-height: 32px; padding: 2px 10px; font-size: 12px; border: 1px solid var(--border); background: var(--surface2); color: inherit; border-radius: 4px; cursor: pointer; }
+.prod-chip { gap: 8px; } .prod-adm { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; cursor: pointer; min-height: 32px; }
 .works-form input, .works-form select, .works-form textarea { width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; font-size: 16px; outline: none; border-radius: 2px; min-height: var(--tap-min); font-family: inherit; color-scheme: dark light; }
 .works-form input:focus, .works-form select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
 .work-url a { color: var(--accent); }
@@ -1145,7 +1183,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v36</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v37</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1162,6 +1200,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
       <button class="nav-tab" data-tab="settings"><span class="nav-ic">⚙️</span> <span class="nav-lb">設定</span></button>
     </div>
     <div class="header-right">
+      <button type="button" class="cap-pill warn" id="capPill" hidden title="データ容量・読み込みが多くなっています（設定のデータ容量で詳しく見られます）"></button>
       <span class="sync-pill" id="syncPill"><span class="dot"></span><span id="syncText">同期中</span></span>
       <button class="btn-icon bell" id="bellBtn" type="button" title="通知" aria-label="通知" style="display:none;">🔔<span class="bell-badge" id="bellBadge" style="display:none;"></span></button>
       <span class="me-pill" id="mePill" title="表示名を変更">👤 <span id="meName">—</span></span>
@@ -1337,12 +1376,14 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
       </div>
 
       <div class="ch-composer" id="chComposer">
-        <textarea id="chText" placeholder="チームに共有する内容を入力..." maxlength="5000"></textarea>
+        <textarea id="chText" placeholder="チームに共有する内容を入力...（スクショは貼り付け・ドラッグ＆ドロップ・📷で添付できます）" maxlength="5000"></textarea>
+        <div id="chImgPrev" class="ch-img-prev"></div>
+        <input type="file" id="chImgFile" accept="image/*" multiple hidden />
         <div class="ch-composer-foot">
           <span style="font-size:11px; color:var(--text3);">投稿者:
             <select id="chAuthorSel" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:5px 8px; border-radius:2px; font-size:12px;"></select>
           </span>
-          <span style="display:flex; gap:8px;"><button type="button" class="btn-action at-btn" id="chAtBtn" title="人を呼ぶ（メンション）">＠ 人を呼ぶ</button><button class="btn-action primary" id="chPostBtn">共有</button></span>
+          <span style="display:flex; gap:8px;"><button type="button" class="btn-action" id="chImgBtn" title="画像を添付（4枚まで）">📷 画像</button><button type="button" class="btn-action at-btn" id="chAtBtn" title="人を呼ぶ（メンション）">＠ 人を呼ぶ</button><button class="btn-action primary" id="chPostBtn">共有</button></span>
         </div>
       </div>
 
@@ -2403,6 +2444,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
   </div>
 </div>
 
+<div class="ch-img-view" id="chImgView" role="dialog" aria-label="画像"><button type="button" class="ch-img-x" aria-label="閉じる">×</button><img alt="画像"></div>
 <div class="modal-overlay" id="tkModal">
   <div class="modal">
     <div class="modal-head">
@@ -2899,7 +2941,7 @@ import {
 import {
   getFirestore, collection, doc, setDoc as fsSetDoc, getDoc, getDocs, deleteDoc as fsDeleteDoc,
   query, where, onSnapshot, serverTimestamp, writeBatch as fsWriteBatch,
-  updateDoc as fsUpdateDoc, arrayUnion, arrayRemove, deleteField, orderBy, limit, Timestamp
+  updateDoc as fsUpdateDoc, arrayUnion, arrayRemove, deleteField, orderBy, limit, Timestamp, getCountFromServer
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 
 'use strict';
@@ -2908,7 +2950,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 36;
+const APP_VERSION = 37;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -3147,6 +3189,7 @@ const state = {
   leadListFilter: { search: '', status: '', page: 1 },
   members: [],
   products: [],
+  productAdmin: [],   // 管理画面がある商材の名前（設定の商材マスタで付け外し）
   tools: [],
   contractFolder: '',
   chatterSearch: '',
@@ -3355,7 +3398,7 @@ function addOrderPayments(rec) {
     if (Number(o.monthly_amount) > 0) {
       const amt = Number(o.monthly_amount) || 0;
       const item = (m, paid) => ({
-        kind: `${m}ヶ月目（${label}）`, amount: amt, due: o[`m${m}_due`] || addMonths(start, m),
+        kind: `${m}ヶ月目（${label}）`, amount: amt, due: !paid && aoWaitingStart(rec, o) ? '' : (o[`m${m}_due`] || addMonths(start, m)), waitStart: !paid && aoWaitingStart(rec, o),
         paid: paid || '', isPaid: !!paid, key: `x:${o.dealId}:m${m}`, monthIndex: m, addOrder: true, dealId: o.dealId
       });
       // 最低契約の3ヶ月（解約していても請求は残す）
@@ -3400,6 +3443,7 @@ function promoteAddOrder(upd) {
   if (!list.length || primaryHasPayment(upd)) return false;
   const o = [...list].sort((a, b) => String(a.orderDate || '').localeCompare(String(b.orderDate || '')))[0];
   const fi = Number(o.init_amount) || 0, fm = Number(o.monthly_amount) || 0;
+  const oStage = aoStageOf({ ...upd, phase: 'order' }, o);   // 繰り上げる前の、その受注の進み具合
   Object.assign(upd, {
     primaryDealId: o.dealId, init_amount: fi, monthly_amount: fm,
     planType: (fi && fm) ? 'full' : fi ? 'init_only' : fm ? 'monthly_only' : 'none',
@@ -3412,11 +3456,32 @@ function promoteAddOrder(upd) {
   upd.phase = o.m3_paid_date ? 'm3_paid' : o.m2_paid_date ? 'm2_paid' : o.m1_paid_date ? 'm1_paid' : o.init_paid_date ? 'init_paid' : 'order';
   upd.addOrders = list.filter(x => x.dealId !== o.dealId);
   upd.taxIn = !!o.taxIn;   // 繰り上がった受注の「税込で入れた印」も一緒に移す
+  // 進み具合も、その受注のものを引き継ぐ（前の1件目の段階を残さない）
+  if (o.prodStage && PROD_STAGE_KEYS.includes(o.prodStage)) { upd.prodStage = o.prodStage; upd.prodStageDates = { ...(o.prodStageDates && typeof o.prodStageDates === 'object' ? o.prodStageDates : {}), order: o.orderDate || '' }; }
+  else if (oStage === 'started') { upd.prodStage = 'started'; upd.prodStageDates = { started: o.contract_start || o.orderDate || todayStr() }; }
+  else { delete upd.prodStage; delete upd.prodStageDates; }
   return true;
 }
 
 // ================== 制作物（取引先ページの「制作」タブ） ==================
 const WORK_TYPES = ['ホームページ', 'LP', '動画', 'SNS', 'チャットボット', '口コミ', 'その他'];
+// 管理画面のある商材（設定の商材マスタで「🔑管理画面あり」にしたもの）
+function productHasAdmin(name) { return !!name && (state.productAdmin || []).includes(name); }
+function workNeedsAdmin(product, type, ed) { return productHasAdmin(product) || !!(ed && (ed.adminUrl || ed.adminId || ed.adminPass)); }
+function workProductOptions(rec, ed) {
+  const names = [...new Set([...productList(), ...(ed && ed.product ? [ed.product] : [])])];
+  const mine = new Set(splitProducts(rec && rec.product));
+  return names.map(n => `<option value="${esc(n)}"${ed && ed.product === n ? ' selected' : ''}>${esc(n)}${productHasAdmin(n) ? '（🔑管理画面あり）' : ''}${mine.has(n) ? ' ★契約中' : ''}</option>`).join('');
+}
+async function copySecret(t, what) {
+  if (!t) return;
+  try { await navigator.clipboard.writeText(t); toast(`✓ ${what}をコピーしました`); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove();
+    toast(ok ? `✓ ${what}をコピーしました` : 'コピーできませんでした', !ok);
+  }
+}
 function worksOf(rec) { return Array.isArray(rec && rec.works) ? rec.works.filter(w => w && w.id) : []; }
 function renderRecTabs(rec) {
   const el = document.getElementById('recTabs');
@@ -3453,7 +3518,14 @@ function renderWorksPanel(rec) {
     <div class="works-form">
       <select id="w-type">${WORK_TYPES.map(t => `<option${ed && ed.type === t ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
       <input type="text" id="w-title" maxlength="100" placeholder="名前（例: 店舗紹介動画）" value="${ed ? esc(ed.title || '') : ''}" />
-      <input type="url" id="w-url" class="full" maxlength="1000" inputmode="url" placeholder="URL（https://…）" value="${ed ? esc(ed.url || '') : ''}" />
+      <label class="full w-prod-l">商材<select id="w-product"><option value="">（選ばない）</option>${workProductOptions(rec, ed)}</select></label>
+      <input type="url" id="w-url" class="full" maxlength="1000" inputmode="url" placeholder="お客さんへ渡すURL（https://…）" value="${ed ? esc(ed.url || '') : ''}" />
+      <div id="w-admin-box" class="full w-admin-box"${workNeedsAdmin(ed && ed.product, ed && ed.type, ed) ? '' : ' hidden'}>
+        <div class="w-admin-ttl">🔑 管理画面</div>
+        <input type="url" id="w-admin-url" maxlength="1000" inputmode="url" autocomplete="off" placeholder="管理画面のURL（https://…）" value="${ed ? esc(ed.adminUrl || '') : ''}" />
+        <input type="text" id="w-admin-id" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ログインID・メール" value="${ed ? esc(ed.adminId || '') : ''}" />
+        <div class="w-pass-row"><input type="text" id="w-admin-pass" class="pw-mask" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="パスワード" value="${ed ? esc(ed.adminPass || '') : ''}" /><button type="button" class="btn-action" id="w-pass-eye" aria-label="パスワードを表示">👁</button></div>
+      </div>
       <label class="w-date-l">納品日・公開日（任意）<input type="date" id="w-date" value="${ed ? esc(ed.date || '') : ''}" /></label>
       <input type="text" id="w-memo" maxlength="500" placeholder="メモ（任意）" value="${ed ? esc(ed.memo || '') : ''}" />
       <div class="full" style="display:flex; gap:8px;">
@@ -3463,13 +3535,25 @@ function renderWorksPanel(rec) {
     </div>
     ${list.length ? `<div class="works-list">${list.map(w => `<div class="work-row">
       <div class="work-top"><span class="work-type">${esc(w.type || 'その他')}</span><strong>${esc(w.title || '（名前なし）')}</strong>${w.date ? `<span style="font-size:11px; color:var(--text3);">${esc(fmtDate(w.date))}</span>` : ''}</div>
-      ${w.url ? `<div class="work-url">${extLink(w.url)}</div>` : ''}
+      ${w.product ? `<div class="work-sub">商材：${esc(w.product)}</div>` : ''}
+      ${w.url ? `<div class="work-url">${w.adminUrl || w.adminId || w.adminPass ? 'お客さん用：' : ''}${extLink(w.url)}</div>` : ''}
+      ${w.adminUrl || w.adminId || w.adminPass ? `<div class="work-adm">
+        <div>🔑 管理画面：${w.adminUrl ? extLink(w.adminUrl) : '（URLなし）'}</div>
+        ${w.adminId ? `<div>ID：<span class="mono">${esc(w.adminId)}</span> <button type="button" class="mini-btn" data-wcopy="id" data-v="${esc(w.adminId)}">コピー</button></div>` : ''}
+        ${w.adminPass ? `<div>PW：<span class="mono w-pass" data-v="${esc(w.adminPass)}">••••••••</span> <button type="button" class="mini-btn" data-wpeye="1">表示</button> <button type="button" class="mini-btn" data-wcopy="pass">コピー</button></div>` : '<div style="color:var(--orange);">⚠ パスワード未登録</div>'}
+      </div>` : (workNeedsAdmin(w.product, w.type, null) ? '<div class="work-adm" style="color:var(--orange);">⚠ 管理画面のURL・パスワードが未登録です（編集から入れられます）</div>' : '')}
       ${w.memo ? `<div class="work-sub">${esc(w.memo)}</div>` : ''}
       <div class="work-btns"><button type="button" class="btn-action" data-wedit="${esc(w.id)}">編集</button><button type="button" class="btn-action" data-wdel="${esc(w.id)}">削除</button></div>
     </div>`).join('')}</div>` : `<div style="font-size:12px; color:var(--text3);">まだ制作物はありません。動画・LP・ホームページなどのURLをここに登録できます。</div>`}
   </div>`;
   Object.keys(draft).forEach(id => { const el = document.getElementById(id); if (el) el.value = draft[id]; });
   document.getElementById('w-save').addEventListener('click', () => saveWork(rec.id));
+  const syncAdm = () => { const box = document.getElementById('w-admin-box'); if (box) box.hidden = !workNeedsAdmin(document.getElementById('w-product').value, document.getElementById('w-type').value, ed) && !['w-admin-url', 'w-admin-id', 'w-admin-pass'].some(i => document.getElementById(i).value); };
+  document.getElementById('w-product').addEventListener('change', syncAdm); document.getElementById('w-type').addEventListener('change', syncAdm); syncAdm();
+  document.getElementById('w-pass-eye').addEventListener('click', () => { document.getElementById('w-admin-pass').classList.toggle('pw-mask'); });
+  body.querySelectorAll('[data-wpeye]').forEach(b => b.addEventListener('click', () => { const sp = b.parentElement.querySelector('.w-pass'); if (!sp) return; const show = sp.dataset.shown !== '1'; sp.textContent = show ? sp.dataset.v : '••••••••'; sp.dataset.shown = show ? '1' : ''; b.textContent = show ? '隠す' : '表示';
+    if (show) setTimeout(() => { if (sp.isConnected && sp.dataset.shown === '1') { sp.textContent = '••••••••'; sp.dataset.shown = ''; b.textContent = '表示'; } }, 10000); }));
+  body.querySelectorAll('[data-wcopy]').forEach(b => b.addEventListener('click', () => copySecret(b.dataset.wcopy === 'pass' ? (b.parentElement.querySelector('.w-pass') || {}).dataset.v : b.dataset.v, b.dataset.wcopy === 'pass' ? 'パスワード' : 'ID')));
   const cc = document.getElementById('w-cancel');
   if (cc) cc.addEventListener('click', () => { state.workEditId = null; state.workDraftKey = ''; renderRecordPage(); });
   body.querySelectorAll('[data-wedit]').forEach(b => b.addEventListener('click', () => { state.workEditId = b.dataset.wedit; state.workDraftKey = ''; renderRecordPage(); }));
@@ -3485,13 +3569,21 @@ async function saveWork(recId) {
   const url = document.getElementById('w-url').value.trim();
   const date = document.getElementById('w-date').value || '';
   const memo = document.getElementById('w-memo').value.trim();
-  if (!title && !url) { toast('名前かURLを入れてください', true); return; }
+  const product = (document.getElementById('w-product') || {}).value || '';
+  const adminUrl = ((document.getElementById('w-admin-url') || {}).value || '').trim();
+  const adminId = ((document.getElementById('w-admin-id') || {}).value || '').trim();
+  const adminPass = (document.getElementById('w-admin-pass') || {}).value || '';
+  if (!title && !url && !adminUrl) { toast('名前かURLを入れてください', true); return; }
   if (url && !safeUrl(url)) { toast('URLの形が正しくありません（https://… で入れてください）', true); return; }
+  if (adminUrl && !safeUrl(adminUrl)) { toast('管理画面のURLの形が正しくありません（https://… で入れてください）', true); return; }
+  if (workNeedsAdmin(product, type, null) && (!adminUrl || !adminPass) && !confirm('この商材は管理画面ありです。管理画面のURLかパスワードが空ですが、このまま保存しますか？')) return;
   const list = worksOf(rec);
   const editing = state.workEditId ? list.find(w => w.id === state.workEditId) : null;
   if (!editing && list.length >= MAX_WORKS) { toast(`制作物は1社に${MAX_WORKS}件までです（古い物を消してから足してください）`, true); return; }
   const w = { ...(editing || { id: 'w_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6), at: isoNow(), by: getMe() || '' }),
-    type: WORK_TYPES.includes(type) ? type : 'その他', title: title.slice(0, 100), url: url.slice(0, 1000), date, memo: memo.slice(0, 500), updatedAt: isoNow() };
+    type: WORK_TYPES.includes(type) ? type : 'その他', title: title.slice(0, 100), url: url.slice(0, 1000), date, memo: memo.slice(0, 500), updatedAt: isoNow(),
+    product: String(product).slice(0, 60), adminUrl: adminUrl.slice(0, 1000), adminId: adminId.slice(0, 200), adminPass: String(adminPass).slice(0, 200) };
+  ['product', 'adminUrl', 'adminId', 'adminPass'].forEach(k => { if (!w[k]) delete w[k]; });
   const works = editing ? list.map(x => x.id === w.id ? w : x) : [...list, w];
   const act = Array.isArray(rec.activity) ? [...rec.activity] : [];
   act.unshift({ at: isoNow(), type: 'system', text: `🎬 制作物を${editing ? '更新' : '追加'}: ${w.type}「${w.title || w.url}」` });
@@ -4041,6 +4133,7 @@ async function checkGoogleAccess(user) {
 async function enterApp(method) {
   if (state.appEntered) return;
   state.appEntered = true;
+  setTimeout(() => { capCheck(false).catch(() => {}); }, 30000);   // 開いて30秒後に容量を見積もる（重い読み込みと重ねない）
   state.loginMethod = method;
   if (method !== 'google') state.lockedName = '';
   googleError.textContent = '';
@@ -4814,7 +4907,9 @@ async function saveChatterPost(post) {
   await setDoc(doc(state.db, CHATTER_COLLECTION, post.id), clean);
 }
 async function deleteChatterPost(id) {
+  const p = (state.chatter || []).find(x => x.id === id);
   await deleteDoc(doc(state.db, CHATTER_COLLECTION, id));
+  if (p && Array.isArray(p.imgs)) chImgDelete(p.imgs);
 }
 // 古いチャッターの片付け（1日1回・この端末で）。保管の書き込みと元の削除は同じまとめ書きで行う（途中で止まっても片方だけにならない）
 const CHATLOG_LS = 'yamato-crm-chatlog-run-v1';
@@ -4827,7 +4922,7 @@ function chatlogDocOf(p) {
   return {
     recordId: String(p.recordId || ''), recordName: String(p.recordName || '').slice(0, 200),
     type: String(p.type || 'manual').slice(0, 20), author: String(p.author || '').slice(0, 40),
-    text: String(p.text || '').slice(0, 3000), createdAt: String(p.createdAt || ''), createdMs: chatMs(p),
+    text: (String(p.text || '') + (Array.isArray(p.imgs) && p.imgs.length ? `\n（画像${p.imgs.length}枚は60日で削除しました）` : '')).slice(0, 3000), createdAt: String(p.createdAt || ''), createdMs: chatMs(p),
     comments: (Array.isArray(p.comments) ? p.comments : []).slice(-20).map(c => ({ author: String((c && c.author) || '').slice(0, 40), text: String((c && c.text) || '').slice(0, 300), at: String((c && c.at) || '') })),
     archivedAt: isoNow()
   };
@@ -4839,14 +4934,13 @@ async function cleanupOldChatter(force) {
   if (!force && last === today) return;
   const cutoff = Date.now() - CHATTER_KEEP_DAYS * 86400000;
   const old = (state.chatter || []).filter(p => { const m = chatMs(p); return m > 0 && m < cutoff; }).slice(0, 300);
-  if (!old.length) { try { localStorage.setItem(CHATLOG_LS, today); } catch {} return; }
   state.chatlogRunning = true;
   try {
-    for (let i = 0; i < old.length; i += 100) {
+    for (let i = 0; i < old.length; i += 60) {
       if (writeLocked || !state.appEntered || !state.safeReady) break;   // 全削除・ログアウト・古い版になったら止める
       // サーバーの今の中身を読み直してから保管する（後から付いたコメントを古い中身で消さない・もう消された投稿は飛ばす）
       const fresh = [];
-      for (const p of old.slice(i, i + 100)) {
+      for (const p of old.slice(i, i + 60)) {
         try { const d = await getDoc(doc(state.db, CHATTER_COLLECTION, p.id)); if (d.exists()) fresh.push({ ...d.data(), id: p.id }); } catch {}
       }
       if (!fresh.length) continue;
@@ -4855,9 +4949,17 @@ async function cleanupOldChatter(force) {
       fresh.forEach(p => {
         if (p.recordId) b.set(doc(state.db, CHATLOG_COLLECTION, p.id), chatlogDocOf(p));
         b.delete(doc(state.db, CHATTER_COLLECTION, p.id));
+        (Array.isArray(p.imgs) ? p.imgs : []).filter(x => typeof x === 'string' && /^i_[a-z0-9_]+$/.test(x)).slice(0, CHATIMG_MAX).forEach(id => b.delete(doc(state.db, CHATIMG_COLLECTION, id)));
       });
       await b.commit();
     }
+    // 投稿の無い古い画像（投稿に失敗した・途中で閉じた）も片付ける（1日50枚まで）
+    try {
+      const live = new Set((state.chatter || []).map(p => p.id));
+      const snap = await getDocs(query(collection(state.db, CHATIMG_COLLECTION), where('atMs', '<', cutoff), limit(50)));
+      const orphan = []; snap.forEach(d => { const x = d.data() || {}; if (!live.has(x.postId)) orphan.push(d.id); });
+      if (orphan.length && !writeLocked && state.appEntered && state.safeReady) { const b = writeBatch(state.db); orphan.forEach(id => b.delete(doc(state.db, CHATIMG_COLLECTION, id))); await b.commit(); }
+    } catch (e) { console.warn('chatimg cleanup', e); }
     if (old.length < 300) { try { localStorage.setItem(CHATLOG_LS, today); } catch {} }
     state.chatlogCache = {};   // 取引先ページの保管分は読み直す
   } catch (e) { console.warn('chatter cleanup', e); }
@@ -4906,12 +5008,13 @@ function subscribeChatter() {
 async function postToChatter(type, text, opts) {
   opts = opts || {};
   const post = {
-    id: 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
+    id: (typeof opts.id === 'string' && /^p_[a-z0-9_]+$/.test(opts.id)) ? opts.id : 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8),
     type: type,
     author: (opts.author || getMe() || '匿名'),
     text: String(text || '').slice(0, 8000),
     recordId: opts.recordId || '',
     recordName: opts.recordName || '',
+    ...(Array.isArray(opts.imgs) && opts.imgs.length ? { imgs: opts.imgs.slice(0, CHATIMG_MAX) } : {}),
     likes: [],
     comments: [],
     createdAt: isoNow(),
@@ -4920,6 +5023,118 @@ async function postToChatter(type, text, opts) {
   try { await saveChatterPost(post); return post.id; }
   catch (e) { console.error(e); toast('チャッター投稿に失敗: ' + (e.message || ''), true); return false; }
 }
+
+// ============== チャッターの画像（スクショ等） ==============
+// Firebase Storage（有料）を使わず、1枚ずつ小さくしたJPEGを crm_chatimg に入れる（1枚 約280KBまで・1投稿4枚まで）
+// 投稿が60日で片付く時・投稿を消した時に画像も消す。読むのは画面に出た時だけ（1枚1回）
+const CHATIMG_COLLECTION = 'crm_chatimg', CHATIMG_MAX = 4, CHATIMG_B64 = 380000;
+const CHATIMG_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+state.chImgs = [];
+function chImgLoad(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file); const im = new Image();
+    im.onload = () => { URL.revokeObjectURL(url); res(im); };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('画像を読めませんでした')); };
+    im.src = url;
+  });
+}
+async function chImgCompress(file) {
+  if (!file || !/^image\//.test(file.type || '')) throw new Error('画像ではありません');
+  if (file.size > 40 * 1048576) throw new Error('画像が大きすぎます（40MBまで）');
+  const im = await chImgLoad(file);
+  let w = im.naturalWidth || im.width, h = im.naturalHeight || im.height;
+  if (!w || !h) throw new Error('画像を読めませんでした');
+  let scale = Math.min(1, 1600 / Math.max(w, h));
+  for (let tries = 0; tries < 6; tries++) {
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cw, ch); ctx.drawImage(im, 0, 0, cw, ch);
+    for (const q of [0.82, 0.7, 0.58]) {
+      const d = c.toDataURL('image/jpeg', q);
+      if (d.length <= CHATIMG_B64 && CHATIMG_RE.test(d)) return d;
+    }
+    scale *= 0.7;
+  }
+  throw new Error('画像を小さくできませんでした');
+}
+async function chImgAdd(files) {
+  const list = [...(files || [])].filter(f => f && /^image\//.test(f.type || ''));
+  if (!list.length) return;
+  for (const f of list) {
+    if (state.chImgs.length >= CHATIMG_MAX) { toast(`画像は1回に${CHATIMG_MAX}枚までです`, true); break; }
+    try { state.chImgs.push({ id: 'i_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8), data: await chImgCompress(f) }); }
+    catch (e) { toast(e.message || '画像を追加できませんでした', true); }
+  }
+  chImgRenderPrev();
+}
+function chImgRenderPrev() {
+  const el = document.getElementById('chImgPrev'); if (!el) return;
+  el.innerHTML = state.chImgs.map((x, i) => `<span class="ch-img-th"><img src="${esc(x.data)}" alt="添付画像${i + 1}"><button type="button" data-chimgrm="${i}" aria-label="この画像を外す">×</button></span>`).join('');
+  el.querySelectorAll('[data-chimgrm]').forEach(b => b.addEventListener('click', () => { state.chImgs.splice(Number(b.dataset.chimgrm), 1); chImgRenderPrev(); }));
+}
+async function chImgSave(postId, imgs, by) {
+  if (!imgs.length) return [];
+  const b = writeBatch(state.db);
+  imgs.forEach(x => b.set(doc(state.db, CHATIMG_COLLECTION, x.id), { data: x.data, postId, by: String(by || '').slice(0, 40), at: isoNow(), atMs: Date.now() }));
+  await b.commit();
+  return imgs.map(x => x.id);
+}
+async function chImgDelete(ids) {
+  for (const id of (Array.isArray(ids) ? ids : []).filter(x => typeof x === 'string' && /^i_[a-z0-9_]+$/.test(x))) { try { await deleteDoc(doc(state.db, CHATIMG_COLLECTION, id)); } catch {} }
+}
+const chImgCache = new Map(), chImgFail = new Map();
+function chImgGet(id) {
+  if (chImgCache.has(id)) return chImgCache.get(id);
+  const p = getDoc(doc(state.db, CHATIMG_COLLECTION, id)).then(d => { const v = d.exists() ? String(d.data().data || '') : ''; return CHATIMG_RE.test(v) ? v : ''; })
+    .catch(e => { chImgCache.delete(id); throw e; });
+  chImgCache.set(id, p);
+  if (chImgCache.size > 120) chImgCache.delete(chImgCache.keys().next().value);
+  return p;
+}
+function chImgsHTML(post) {
+  const ids = Array.isArray(post && post.imgs) ? post.imgs.filter(x => typeof x === 'string' && /^i_[a-z0-9_]+$/.test(x)).slice(0, CHATIMG_MAX) : [];
+  return ids.length ? `<div class="ch-imgs">${ids.map(id => `<button type="button" class="ch-img-btn" data-chimgopen="${esc(id)}" aria-label="画像を大きく見る"><img class="ch-img" data-chimg="${esc(id)}" alt="画像（読み込み中）"></button>`).join('')}</div>` : '';
+}
+let chImgIO = null;
+function chImgFill(root) {
+  // 画面に入った画像だけ読む（チャッターを開くたびに全部の画像を読まない）
+  if (typeof IntersectionObserver === 'function') {
+    if (!chImgIO) chImgIO = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) { chImgIO.unobserve(en.target); chImgLoadOne(en.target); } }), { rootMargin: '300px' });
+    (root || document).querySelectorAll('img[data-chimg]:not([src]):not([data-obs])').forEach(img => { img.dataset.obs = '1'; chImgIO.observe(img); });
+  } else (root || document).querySelectorAll('img[data-chimg]:not([src])').forEach(chImgLoadOne);
+  chImgBind(root);
+}
+function chImgLoadOne(img) {
+  {
+    const id = img.dataset.chimg;
+    if (Date.now() - (chImgFail.get(id) || 0) < 60000) { img.alt = '画像を読めませんでした'; img.setAttribute('src', 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='); return; }   // 失敗したら1分は読み直さない img.setAttribute('src', 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==');
+    chImgGet(id).then(v => { if (v) { img.src = v; img.alt = '画像'; } else { img.alt = '画像（削除済み）'; img.closest('.ch-img-btn')?.classList.add('gone'); } })
+      .catch(() => { img.alt = '画像を読めませんでした'; chImgFail.set(id, Date.now()); });
+  }
+}
+function chImgBind(root) {
+  (root || document).querySelectorAll('[data-chimgopen]:not([data-bound])').forEach(b => {
+    b.dataset.bound = '1';
+    b.addEventListener('click', () => chImgGet(b.dataset.chimgopen).then(v => { if (!v) return; const ov = document.getElementById('chImgView'); ov.querySelector('img').src = v; ov.classList.add('open'); }).catch(() => toast('画像を読めませんでした', true)));
+  });
+}
+document.getElementById('chImgBtn').addEventListener('click', () => document.getElementById('chImgFile').click());
+document.getElementById('chImgFile').addEventListener('change', e => { chImgAdd(e.target.files).finally(() => { e.target.value = ''; }); });
+document.getElementById('chText').addEventListener('paste', e => {
+  const items = [...((e.clipboardData && e.clipboardData.items) || [])].filter(it => it.kind === 'file' && /^image\//.test(it.type));
+  if (!items.length) return;
+  e.preventDefault(); chImgAdd(items.map(it => it.getAsFile()));
+});
+// ドラッグ＆ドロップ（PC）: 投稿欄に画像を落とすと添付
+{ const comp = document.getElementById('chComposer');
+  const hasImg = e => [...((e.dataTransfer && e.dataTransfer.items) || [])].some(it => it.kind === 'file' && /^image\//.test(it.type || ''));
+  ['dragenter', 'dragover'].forEach(ev => comp.addEventListener(ev, e => { if (!hasImg(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; comp.classList.add('drop-on'); }));
+  ['dragleave', 'dragend'].forEach(ev => comp.addEventListener(ev, e => { if (!comp.contains(e.relatedTarget)) comp.classList.remove('drop-on'); }));
+  comp.addEventListener('drop', e => { comp.classList.remove('drop-on'); const fs = [...((e.dataTransfer && e.dataTransfer.files) || [])].filter(f => /^image\//.test(f.type || '')); if (!fs.length) return; e.preventDefault(); chImgAdd(fs); });
+}
+const chImgClose = () => { const v = document.getElementById('chImgView'); if (!v.classList.contains('open')) return; v.classList.remove('open'); v.querySelector('img').removeAttribute('src'); };
+document.getElementById('chImgView').addEventListener('click', chImgClose);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') chImgClose(); });
 
 // ============== メンション・通知（🔔） ==============
 // 通知は crm_notifications に「宛先のGoogleメール」付きで保存。読めるのは宛先の本人だけ（ルールで制限）
@@ -5198,7 +5413,7 @@ function renderChatter() {
         <span class="ch-type ${t.cls}">${esc(t.label)}</span>
         ${me && post.author === me ? `<button class="ch-del" data-del="${esc(post.id)}" title="削除">×</button>` : ''}
       </div>
-      <div class="ch-body">${highlightMentions(linkifyText(post.text))}</div>
+      <div class="ch-body">${highlightMentions(linkifyText(post.text))}</div>${chImgsHTML(post)}
       ${post.recordId ? `<a class="ch-link" href="${routeHash({ type: 'account', id: post.recordId })}" data-open="${esc(post.recordId)}">🔗 <span${nameCls(state.records.find(r => r.id === post.recordId))}>${esc((state.records.find(r => r.id === post.recordId) || {}).name || post.recordName || '顧客を開く')}</span></a>` : ''}
       <div class="ch-actions">
         <button class="ch-act ${liked ? 'liked' : ''}" data-like="${esc(post.id)}">👍 いいね${likes.length ? ' ' + likes.length : ''}</button>
@@ -5228,6 +5443,7 @@ function renderChatter() {
 }
 
 function bindChatterEvents() {
+  chImgFill(document);
   document.querySelectorAll('[data-like]').forEach(el => el.addEventListener('click', async () => {
     if (!ensureMe()) return;
     const post = state.chatter.find(x => x.id === el.dataset.like); if (!post) return;
@@ -5350,13 +5566,23 @@ document.getElementById('chPostBtn').addEventListener('click', async () => {
   if (!ensureMe()) return;
   const ta = document.getElementById('chText');
   const text = ta.value.trim();
-  if (!text) { toast('内容を入力してください', true); return; }
+  const imgs = state.chImgs.slice(0, CHATIMG_MAX);
+  if (!text && !imgs.length) { toast('内容を入力してください', true); return; }
   const btn = document.getElementById('chPostBtn');
+  if (btn.disabled) return;
   btn.disabled = true;
   const author = state.lockedName || document.getElementById('chAuthorSel').value || getMe();
-  const pid = await postToChatter('manual', text, { author });
+  // 画像を先に保存 → 投稿に画像の番号を付ける（投稿に失敗したら画像も消す）
+  const postIdHint = 'p_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  let imgIds = [];
+  if (imgs.length) {
+    try { imgIds = await chImgSave(postIdHint, imgs, author); }
+    catch (e) { toast('画像を保存できませんでした: ' + (e.message || ''), true); btn.disabled = false; return; }
+  }
+  const pid = await postToChatter('manual', text || '📷 画像', { author, imgs: imgIds, id: postIdHint });
+  if (!pid && imgIds.length) chImgDelete(imgIds);
   if (pid) {
-    ta.value = ''; toast('✓ 投稿しました');
+    ta.value = ''; state.chImgs = []; chImgRenderPrev(); toast('✓ 投稿しました');
     notifyNames(mentionedNames(text), { type: 'mention', postId: pid, text });
   }
   btn.disabled = false;
@@ -5547,6 +5773,7 @@ function subscribeMeta() {
       if (!data || !Array.isArray(data.list)) return;
       if (d.id === 'members') state.members = data.list;
       if (d.id === 'products') state.products = data.list;
+      if (d.id === 'productAdmin') state.productAdmin = data.list.filter(x => typeof x === 'string').slice(0, 200);
       if (d.id === 'contractFolder') state.contractFolder = String(data.list[0] || '');
       if (d.id === 'tools') state.tools = data.list.filter(t => t && t.name).map(t => ({ name: String(t.name).slice(0, 30), cap: Math.max(1, Math.min(20, Number(t.cap) || 1)) }));
     });
@@ -5666,7 +5893,18 @@ function renderSettingsMembers() {
   const pl = document.getElementById('productList');
   if (pl) {
     const prods = state.products.length ? state.products : DEFAULT_PRODUCTS;
-    pl.innerHTML = prods.map(pr => `<span class="member-chip">${esc(pr)}<button data-rmprod="${esc(pr)}" title="削除">×</button></span>`).join('');
+    const adm = new Set(state.productAdmin || []);
+    pl.innerHTML = prods.map(pr => `<span class="member-chip prod-chip">${esc(pr)}<label class="prod-adm" title="この商材には管理画面（ログインURL・ID・パスワード）がある"><input type="checkbox" data-padm="${esc(pr)}"${adm.has(pr) ? ' checked' : ''}>🔑管理画面あり</label><button data-rmprod="${esc(pr)}" title="削除">×</button></span>`).join('')
+      + '<div style="font-size:12px; color:var(--text3); margin-top:6px;">「🔑管理画面あり」にした商材は、制作物の登録で「管理画面URL・ID・パスワード」の欄が出ます。</div>';
+    pl.querySelectorAll('[data-padm]').forEach(cb => cb.addEventListener('change', async () => {
+      const name = cb.dataset.padm;
+      const cur = new Set(state.productAdmin || []);
+      if (cb.checked) cur.add(name); else cur.delete(name);
+      cb.disabled = true;
+      try { await saveMeta('productAdmin', [...cur]); toast(cb.checked ? `✓ ${name} を管理画面ありにしました` : `✓ ${name} の管理画面ありを外しました`); }
+      catch (e) { cb.checked = !cb.checked; toast('失敗: ' + e.message, true); }
+      finally { cb.disabled = false; }
+    }));
     pl.querySelectorAll('[data-rmprod]').forEach(b => b.addEventListener('click', async () => {
       const name = b.dataset.rmprod;
       if (!confirm(`商材「${name}」を削除しますか?`)) return;
@@ -6919,9 +7157,11 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         }
         const name = (addOrdersOf(upd).slice().sort((a, b) => String(a.orderDate || '').localeCompare(String(b.orderDate || '')))[0] || {}).dealName || '';
         promoteAddOrder(upd);
-        // 繰り上がった受注の進み具合: その受注に入金があれば始まっている、無ければ「受注」から
-        if (primaryHasPayment(upd)) { upd.prodStage = 'started'; upd.prodStageDates = { started: upd.contract_start || upd.orderDate || todayStr() }; }
-        else { upd.prodStage = 'order'; upd.prodStageDates = { order: upd.orderDate || todayStr() }; }
+        // 繰り上がった受注の進み具合: 記録があればそれ（promoteAddOrder で引き継ぎ済み）。無い古い受注だけ、入金があれば始まっている・無ければ「受注」から
+        if (!upd.prodStage) {
+          if (primaryHasPayment(upd)) { upd.prodStage = 'started'; upd.prodStageDates = { started: upd.contract_start || upd.orderDate || todayStr() }; }
+          else { upd.prodStage = 'order'; upd.prodStageDates = { order: upd.orderDate || todayStr() }; }
+        }
         act.unshift({ at: isoNow(), type: 'system', text: `↪ 1件目の受注「${dealName}」を外し、追加受注「${name}」を1件目に繰り上げ (${sales})` });
         return true;
       };
@@ -6940,6 +7180,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         const startDay = closeDate || todayStr();
         const o = { ...(existingAdd || {}) };
         o.dealId = deal.id; o.dealName = dealName.slice(0, 100); o.product = deal.product || '';
+        if (!existingAdd) o.prodStage = 'order';   // v37: 追加受注も「受注」から進み具合を持つ
         o.orderDate = closeDate || o.orderDate || startDay;
         o.contract_start = o.contract_start || startDay;
         const keepAo = existingAdd && !amountsTouched;
@@ -7993,7 +8234,7 @@ function renderRecordPage() {
   const draft = draftEl ? draftEl.value : '';
   // 制作フォームの打ちかけを、描き直す前に控えておく
   state.workDraft = {};
-  ['w-type', 'w-title', 'w-url', 'w-date', 'w-memo'].forEach(k => { const el = document.getElementById(k); if (el) state.workDraft[k] = el.value; });
+  ['w-type', 'w-title', 'w-url', 'w-date', 'w-memo', 'w-product', 'w-admin-url', 'w-admin-id', 'w-admin-pass'].forEach(k => { const el = document.getElementById(k); if (el) state.workDraft[k] = el.value; });
   // 別の会社を開いたら「詳細」タブに戻す
   if (state.recTabFor !== id) { state.recTab = 'detail'; state.recTabFor = id; state.workEditId = null; }
   buildDetailBody(id);
@@ -8684,6 +8925,7 @@ async function tkImport(file) {
     if (idx !== head.start + head.count) throw new Error(`ファイルが途中で切れています（${idx}/${head.start + head.count}）`);
     if (idx < head.docs) { say(`✓ ${head.part}/${head.parts}番目のファイルが入りました（${idx} / ${head.docs}）。次は ${head.part + 1}番目のファイルを選んで押してください`); return; }
     await setDoc(metaRef, { v: head.v, hash: head.hash, docs: head.docs, accounts: head.accounts, done: head.docs, status: 'done', at: isoNow() });
+    try { localStorage.removeItem('yamato-crm-capcounts'); } catch {}
     tkCache.clear();
     say(`✓ 取り込み完了：${head.accounts.toLocaleString()}社（${head.docs}件の箱）`);
     toast('✓ 匠の過去リードを取り込みました');
@@ -8802,6 +9044,69 @@ async function copyCases() {
 document.getElementById('casesShow').addEventListener('change', e => { state.casesShow = e.target.value; state.casesPage = 1; renderCases(); });
 document.getElementById('casesCo').addEventListener('change', e => { state.casesCo = e.target.value; state.casesPage = 1; renderCases(); });
 document.getElementById('casesCopy').addEventListener('click', copyCases);
+
+// ============== データ容量の見張り（無料枠 1GiB・読み込み 5万回/日） ==============
+// サーバーの正確な使用量はアプリからは見えないので、手元のデータの大きさから見積もる（少し多めに見る）
+const CAP_LIMIT = 1024 * 1024 * 1024, CAP_WARN = 0.7, CAP_DANGER = 0.85;
+const capBytes = v => { try { return new Blob([JSON.stringify(v || [])]).size; } catch { return 0; } };
+state.cap = null; state.capCounts = null;
+async function capLoadCounts(force) {
+  // 履歴・バックアップ・匠の大きさ（1日1回だけ数える。1000件ごとに1回の読み込み）
+  let cached = null; try { cached = JSON.parse(localStorage.getItem('yamato-crm-capcounts') || 'null'); } catch {}
+  if (!force && cached && Date.now() - (Number(cached.t) || 0) < 86400000) { state.capCounts = cached; return; }
+  const out = { t: Date.now(), history: null, tkDocs: 0, tkBytes: 0 };
+  try { if (typeof getCountFromServer === 'function') { const c = await getCountFromServer(collection(state.db, HISTORY_COLLECTION)); out.history = c.data().count; } } catch (e) { console.warn('cap count', e); }
+  try { if (typeof getCountFromServer === 'function') { const c = await getCountFromServer(collection(state.db, CHATIMG_COLLECTION)); out.imgs = c.data().count; } } catch (e) { console.warn('cap count img', e); }
+  try { const m = await getDoc(doc(state.db, TK_COLLECTION, TK_META)); if (m.exists()) { const d = m.data(); out.tkDocs = Number(d.done) || 0; out.tkBytes = Number(d.bytes) || out.tkDocs * 16400; } } catch {}
+  state.capCounts = out;
+  try { localStorage.setItem('yamato-crm-capcounts', JSON.stringify(out)); } catch {}
+}
+function capEstimate() {
+  const live = capBytes(state.records) + capBytes(state.deals) + capBytes(state.chatter) + capBytes(state.calls) + capBytes(state.events) + capBytes(state.todos);
+  const nb = Array.isArray(state.backupIndex) ? Math.max(state.backupIndex.length, 1) : BACKUP_KEEP;
+  const c = state.capCounts || {};
+  const parts = {
+    data: live * 1.3,
+    backups: live * nb * 1.05,
+    history: c.history == null ? 0 : c.history * 600,
+    takumi: (c.tkBytes || 0) * 1.15,
+    images: (Number(c.imgs) || 0) * 300000
+  };
+  const total = Object.values(parts).reduce((a, b) => a + b, 0);
+  const perOpen = state.records.length + state.deals.length + state.chatter.length + state.calls.length + state.events.length + state.todos.length + 20;
+  return { parts, total, pct: total / CAP_LIMIT, perOpen, historyUnknown: c.history == null };
+}
+const capMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + 'MB';
+function capRender() {
+  const e = state.cap = capEstimate();
+  const level = e.pct >= CAP_DANGER ? 'danger' : e.pct >= CAP_WARN ? 'warn' : 'ok';
+  const readsPerDay = e.perOpen * 60;   // 目安: 4人 × 1日15回ほど開く
+  const readLevel = readsPerDay > 50000 * CAP_DANGER ? 'danger' : readsPerDay > 50000 * CAP_WARN ? 'warn' : 'ok';
+  const pill = document.getElementById('capPill');
+  if (pill) {
+    const bad = level !== 'ok' || readLevel !== 'ok';
+    pill.hidden = !bad;
+    pill.className = 'cap-pill ' + (level === 'danger' || readLevel === 'danger' ? 'danger' : 'warn');
+    pill.textContent = level !== 'ok' ? `⚠ 容量 ${Math.round(e.pct * 100)}%` : '⚠ 読み込み多め';
+  }
+  const box = document.getElementById('dataStorageInfo');
+  if (box) {
+    const bar = Math.min(100, Math.round(e.pct * 100));
+    box.innerHTML = `<div class="cap-meter ${level}"><div class="cap-fill" style="width:${bar}%"></div></div>
+      <div class="cap-line"><b>容量の見積もり：${capMB(e.total)} / 1GB（${(e.pct * 100).toFixed(1)}%）</b> ${level === 'danger' ? '🔴 危険' : level === 'warn' ? '🟡 注意' : '🟢 大丈夫'}</div>
+      <div class="cap-sub">顧客・商談・チャッターなど ${capMB(e.parts.data)} ／ 自動バックアップ ${capMB(e.parts.backups)} ／ 変更履歴 ${e.historyUnknown ? '（数えられませんでした）' : capMB(e.parts.history)} ／ 匠の過去リード ${capMB(e.parts.takumi)} ／ チャッターの画像 ${capMB(e.parts.images)}</div>
+      <div class="cap-sub">1回開くと約${e.perOpen.toLocaleString()}件を読み込みます（4人×1日15回で約${readsPerDay.toLocaleString()}回 ／ 無料枠5万回）${readLevel === 'danger' ? ' 🔴 危険' : readLevel === 'warn' ? ' 🟡 注意' : ''}</div>
+      <div class="cap-sub">70%を超えると、自動バックアップを10個→5個に減らして空きを作ります。85%を超えたら赤で知らせます。正確な量はFirebaseの「使用量」で確認できます。</div>`;
+  }
+  return e;
+}
+document.getElementById('capPill').addEventListener('click', () => switchTab('settings'));
+setInterval(() => { if (state.appEntered) capCheck(false).catch(() => {}); }, 6 * 3600000);
+async function capCheck(force) {
+  if (!state.db || !state.appEntered) return;
+  await capLoadCounts(force);
+  capRender();
+}
 
 function nameCls(r) { return r && r.phase === 'cancelled' ? ' class="name-cancel"' : ''; }
 function renderAllTable() {
@@ -9422,13 +9727,7 @@ function renderSettings() {
   else if (Notification.permission === 'denied') { ns.textContent = 'ブロック中'; ns.style.color = 'var(--red)'; }
   else { ns.textContent = '未設定'; ns.style.color = 'var(--text3)'; }
 
-  const bytes = JSON.stringify(state.records).length;
-  const sizeStr = bytes < 1024 ? bytes + 'B' : bytes < 1048576 ? (bytes/1024).toFixed(1) + 'KB' : (bytes/1048576).toFixed(2) + 'MB';
-  document.getElementById('dataStorageInfo').innerHTML = `
-    総レコード数: <strong>${state.records.length}</strong>件<br>
-    データサイズ: <strong>${sizeStr}</strong><br>
-    Firebase 無料枠: 1GB ストレージ / 50,000 読み取り/日 / 20,000 書き込み/日 (3人運用なら永久無料圏内)
-  `;
+  capRender(); capCheck(false);
 }
 
 document.getElementById('notifEnableBtn').addEventListener('click', async () => {
@@ -9884,13 +10183,7 @@ function buildDetailBody(id) {
 
   // クイックアクション
   let quickActionsHTML = '';
-  pays.forEach(p => {
-    if (!p.isPaid) {
-      quickActionsHTML += `<button class="qa paid" data-act="pay" data-key="${esc(p.key)}">✓ ${esc(p.kind)}入金完了</button>`;
-    } else {
-      quickActionsHTML += `<button class="qa unpay" data-act="unpay" data-key="${esc(p.key)}">↩ ${esc(p.kind)}の入金を取消</button>`;
-    }
-  });
+  // 入金の完了・取消ボタンは「契約ごと」のカードの中に出す
   if (rec.phase === 'm3_paid' && !rec.m3_confirmed) {
     quickActionsHTML += `<button class="qa paid" data-act="confirm-m3">▶ 4ヶ月目以降継続にする</button>`;
     quickActionsHTML += `<button class="qa cancel" data-act="cancel">❌ 解約処理へ</button>`;
@@ -9915,7 +10208,7 @@ function buildDetailBody(id) {
   const { score, level } = healthScore(rec);
 
   body.innerHTML = `
-    ${prodStepperHTML(rec)}
+    ${rec.phase === 'cancelled' ? prodStepperHTML(rec) : ''}
     <div class="detail-section">
       <div class="detail-section-title">// 基本情報</div>
       <div class="detail-row"><div class="label">フェーズ</div><div class="value">${phaseBadge(rec.phase)} <span class="health ${level}" style="margin-left:8px;"><span class="health-bar"><span class="fill" style="width:${score}%"></span></span>健康度 ${score}</span></div></div>
@@ -9955,7 +10248,7 @@ function buildDetailBody(id) {
       <div class="detail-row"><div class="label">商談日時</div><div class="value">${fmtDateTime(rec.meetingDate)}</div></div>
     </div>` : ''}
 
-    ${ordersHTML}
+    ${contractCardsHTML(rec, pays, today)}
     ${kaishuHTML}
     ${splitHTML}
     ${pays.length ? `<div class="detail-section">
@@ -9964,8 +10257,6 @@ function buildDetailBody(id) {
       <div class="detail-row"><div class="label">契約開始</div><div class="value">${fmtDate(rec.contract_start)}</div></div>
       <div class="detail-row"><div class="label">合計受領</div><div class="value mono" style="color:var(--green); font-weight:700;">${yenH(totalReceived(rec))}</div></div>
       ${recKind(rec) !== 'lead' && taxLinesOf(rec).length ? `<div class="tax-hint" style="color:var(--orange); margin:4px 0 8px;">⚠ この取引先には、税込か税抜かまだ確認していない金額があります（管理者が設定の「金額の税込チェック」で確認します）</div>` : ''}
-      ${paymentGridHTML}
-      ${aoHTML}
     ${quickActionsHTML ? `<div class="quick-actions">${quickActionsHTML}</div>` : ''}
     </div>` : ''}
 
@@ -10070,6 +10361,148 @@ function prodStepperHTML(rec) {
     <div class="quick-actions">${btns}</div>
   </div>`;
 }
+// ============== 契約ごと（1件目・追加受注）の進み具合と入金 ==============
+// 1件目の商材は1件目の商談から。見つからない古いデータは「追加受注に無い商材」（事例タブと同じ決め方）
+function primaryProductsOf(r) {
+  const aos = addOrdersOf(r);
+  const pd = r.primaryDealId ? state.deals.find(x => x.id === r.primaryDealId) : null;
+  const aoNames = new Set(aos.flatMap(o => splitProducts(o.product)));
+  const all = splitProducts(r.product), rest = all.filter(n => !aoNames.has(n));
+  return pd && String(pd.product || '').trim() ? splitProducts(pd.product) : (rest.length ? rest : all);
+}
+// 追加受注の進み具合（1件目と同じ6段階。v37より前の追加受注は段階の記録が無いので、入金の様子から決める）
+function aoStageOf(rec, o) {
+  if (!rec || !o || rec.phase === 'cancelled' || rec.phase === 'lost' || o.cancelled_date) return '';
+  if (PROD_MANUAL.includes(o.prodStage)) return o.prodStage;
+  const init = Number(o.init_amount) > 0, monthly = Number(o.monthly_amount) > 0;
+  if (!o.prodStage) {
+    if (paidMonthsFrom(o, 1).length || (monthly && !init) || (!monthly && init && o.init_paid_date) || (monthly && o.m1_due && o.m1_due <= todayStr())) return 'started';
+  }
+  return init && !o.init_paid_date ? 'order' : 'init_paid';
+}
+function aoWaitingStart(rec, o) { return !!o && o.prodStage && o.prodStage !== 'started' && !!aoStageOf(rec, o) && aoStageOf(rec, o) !== 'started'; }
+function stepsHTML(cur, dateOf, initReq, initPaid) {
+  const idx = PROD_STAGE_KEYS.indexOf(cur);
+  return PROD_STAGES.map((st, i) => {
+    let cls = i < idx ? 'done' : i === idx ? 'current' : 'todo';
+    const skip = st.key === 'init_paid' && !initReq;
+    if (st.key === 'init_paid' && initReq && !initPaid && cls === 'done') cls = 'warn';
+    const d = dateOf(st.key);
+    return `<li class="stage ${cls}${skip ? ' skip' : ''}"><span class="stage-dot">${cls === 'done' ? '✓' : cls === 'warn' ? '!' : esc(st.icon)}</span><span class="stage-lb">${esc(st.label)}</span><span class="stage-dt">${skip ? '（なし）' : cls === 'warn' ? '未入金' : d && i <= idx ? esc(fmtDate(d)) : ''}</span></li>`;
+  }).join('');
+}
+function aoStepperHTML(rec, o) {
+  const cur = aoStageOf(rec, o);
+  if (!cur) return '';
+  const ds = o.prodStageDates && typeof o.prodStageDates === 'object' ? o.prodStageDates : {};
+  const dateOf = k => k === 'order' ? (o.orderDate || '') : k === 'init_paid' ? (o.init_paid_date || '') : (ds[k] || '');
+  const idx = PROD_STAGE_KEYS.indexOf(cur), next = PROD_STAGES[idx + 1];
+  const id = esc(o.dealId);
+  let btns = '';
+  if (next) btns += `<button type="button" class="qa paid" data-stage="ao-go" data-to="${id}|${esc(next.key === 'init_paid' ? 'hearing' : next.key)}">▶ ${esc(next.key === 'init_paid' ? '（入金待ちのまま）制作ヒアリングへ' : next.label + 'へ進める')}</button>`;
+  if (o.prodStage && PROD_MANUAL.includes(cur)) btns += `<button type="button" class="qa unpay" data-stage="ao-back" data-to="${id}">◀ 1つ戻す</button>`;
+  const hint = !o.prodStage && cur === 'started' ? '<div class="stage-note">この機能より前からの契約なので「契約スタート済み」として表示しています。</div>'
+    : aoWaitingStart(rec, o) && Number(o.monthly_amount) > 0 ? '<div class="stage-note">月額の入金期限は「契約スタート」を押した日から作ります。</div>' : '';
+  return `<div class="ord-stage"><div class="ord-sub">受注後の進み具合　<span class="stage-now">いま：${esc(prodLabel(cur))}</span></div><ol class="stage-list">${stepsHTML(cur, dateOf, Number(o.init_amount) > 0, !!o.init_paid_date)}</ol>${hint}<div class="quick-actions">${btns}</div></div>`;
+}
+function payTilesHTML(list, today) {
+  if (!list.length) return '';
+  return `<div class="payment-grid">` + list.slice(0, 40).map(p => {
+    const s = paymentStatusOf(p, today);
+    const statusLabel = p.isPaid ? `✓ ${fmtDate(p.paid)}` : s === 'overdue' ? `⚠ 期限切れ` : s === 'unpaid' && p.due ? `${fmtDate(p.due)}` : p.waitStart ? '契約スタート待ち' : '未設定';
+    return `<div class="payment-cell ${s}"><div class="lbl">${esc(String(p.kind).replace(/（[^（）]*）$/, ''))}</div><div class="amt">${yenH(p.amount)}</div><div class="status ${s}">${esc(statusLabel)}</div></div>`;
+  }).join('') + `</div>`;
+}
+function payBtnsHTML(list) {
+  return list.map(p => {
+    const k = esc(String(p.kind).replace(/（[^（）]*）$/, ''));
+    return p.isPaid ? `<button class="qa unpay" data-act="unpay" data-key="${esc(p.key)}">↩ ${k}の入金を取消</button>` : `<button class="qa paid" data-act="pay" data-key="${esc(p.key)}">✓ ${k}入金完了</button>`;
+  }).join('');
+}
+function paySumHTML(list, today) {
+  if (!list.length) return '';
+  const t = todayStr();
+  const paid = list.filter(p => p.isPaid), unpaid = list.filter(p => !p.isPaid), over = unpaid.filter(p => p.due && p.due < t);
+  return ` ・ 入金済 ${yenH(paid.reduce((a, p) => a + p.amount, 0))}（${paid.length}回）${unpaid.length ? ` ・ 未入金${unpaid.length}件` : ''}${over.length ? ` <span style="color:var(--red);">期限切れ${over.length}件</span>` : ''}`;
+}
+function contractCardsHTML(rec, pays, today) {
+  const cards = [];
+  const ended = rec.phase === 'cancelled' || rec.phase === 'lost';
+  const prim = pays.filter(p => !p.addOrder);
+  const showName = n => n && n !== rec.name ? `<span class="ord-deal">${esc(n)}</span>` : '';
+  if (rec.orderDate || prim.length) {
+    const d = state.deals.find(x => x.id === rec.primaryDealId);
+    const names = primaryProductsOf(rec);
+    cards.push(`<div class="ord-card${ended ? ' ord-end' : ''}">
+      <div class="ord-head"><span class="order-tag first">1件目</span><b class="ord-prod${ended ? ' case-cancel' : ''}">${esc(names.join('・') || '商材未設定')}</b>${showName(d && d.dealName)}<span class="ord-st${ended ? ' ng' : ''}">${ended ? '解約' : '契約中'}</span></div>
+      <div class="ord-meta">${rec.orderDate ? esc(fmtDate(rec.orderDate)) + '受注 ・ ' : ''}初期${yenH(rec.init_amount)} ・ 月${yenH(rec.monthly_amount)}${paySumHTML(prim, today)}</div>
+      ${ended ? '' : prodStepperHTML(rec).replace('detail-section stage-box', 'ord-stage').replace('<div class="detail-section-title">// 受注後の進み具合', '<div class="ord-sub">受注後の進み具合')}
+      ${payTilesHTML(prim, today)}
+      ${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}</div>` : ''}
+    </div>`);
+  }
+  addOrdersOf(rec).forEach(o => {
+    const op = pays.filter(p => p.addOrder && p.dealId === o.dealId);
+    const off = ended || !!o.cancelled_date;
+    const monthly = Number(o.monthly_amount) > 0;
+    const aoBtn = !monthly || ended ? '' : o.cancelled_date
+      ? `<button class="qa unpay" data-act="ao-uncancel" data-key="${esc(o.dealId)}">↩ この契約の解約を取消（${esc(fmtDate(o.cancelled_date))}解約）</button><button type="button" class="qa" data-stage="ao-date" data-to="${esc(o.dealId)}">✏ 解約日を直す</button>`
+      : `<button class="qa unpay" data-act="ao-cancel" data-key="${esc(o.dealId)}">⏹ この契約（月${yenH(o.monthly_amount)}）を解約</button>`;
+    cards.push(`<div class="ord-card${off ? ' ord-end' : ''}">
+      <div class="ord-head"><span class="order-tag add">追加</span><b class="ord-prod${off ? ' case-cancel' : ''}">${esc(splitProducts(o.product).join('・') || '商材未設定')}</b>${showName(o.dealName)}<span class="ord-st${off ? ' ng' : ''}">${off ? '解約' + (o.cancelled_date ? '（' + esc(fmtDate(o.cancelled_date)) + '）' : '') : '契約中'}</span></div>
+      <div class="ord-meta">${o.orderDate ? esc(fmtDate(o.orderDate)) + '受注 ・ ' : ''}初期${yenH(o.init_amount)} ・ 月${yenH(o.monthly_amount)}${paySumHTML(op, today)}</div>
+      ${aoStepperHTML(rec, o)}
+      ${payTilesHTML(op, today)}
+      ${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${aoBtn}</div>` : ''}
+    </div>`);
+  });
+  const old = state.deals.filter(d => d.customerId === rec.id && d.dealPhase === 'changed');
+  if (!cards.length && !old.length) return '';
+  return `<div class="detail-section">
+    <div class="detail-section-title">// 契約ごとの進み具合・入金（${cards.length}件）</div>
+    <div class="ord-cards">${cards.join('')}</div>
+    ${old.length ? `<div class="ord-old">${old.map(d => `<div>置換済：<a class="ext" href="${routeHash({ type: 'deal', id: d.id })}">${esc(d.dealName || '商談')}</a>（${esc(splitProducts(d.product).join('・') || '—')}）契約変更で置き換え</div>`).join('')}</div>` : ''}
+  </div>`;
+}
+// 追加受注の進み具合を進める・戻す
+async function aoStageAction(kind, to) {
+  const rec = state.records.find(r => r.id === state.detailId);
+  if (!rec) return;
+  const [dealId, stage] = String(to || '').split('|');
+  const o = addOrdersOf(rec).find(x => x.dealId === dealId);
+  if (!o) return;
+  const cur = aoStageOf(rec, o);
+  const label = splitProducts(o.product).join('・') || addOrderLabel(o);
+  const patch = (base, ch) => ({ ...base, addOrders: addOrdersOf(base).map(x => x.dealId === dealId ? { ...x, ...ch } : x) });
+  if (kind === 'ao-back') {
+    if (!o.prodStage || !PROD_MANUAL.includes(cur)) return;
+    const i = PROD_MANUAL.indexOf(cur); const prev = i > 0 ? PROD_MANUAL[i - 1] : 'order';
+    if (!confirm(`追加の契約（${label}）の「${prodLabel(cur)}」を取り消して戻しますか？${cur === 'started' ? '\n※ 作り直した月額の入金期限はそのまま残ります' : ''}`)) return;
+    const ds = { ...(o.prodStageDates || {}) }; delete ds[cur];
+    await saveStage(rec, patch(rec, { prodStage: prev, prodStageDates: ds }), `◀ 追加（${label}）の${prodLabel(cur)}を取り消しました`);
+    return;
+  }
+  if (kind !== 'ao-go' || !PROD_MANUAL.includes(stage) || PROD_STAGE_KEYS.indexOf(stage) <= PROD_STAGE_KEYS.indexOf(cur)) return;
+  const monthly = Number(o.monthly_amount) > 0 && stage === 'started';
+  const warn = stage === 'hearing' && Number(o.init_amount) > 0 && !o.init_paid_date ? `<p class="stage-note" style="color:var(--red);">⚠ 初期費用（${yenH(o.init_amount)}）はまだ入金されていません。このまま進めることもできます。</p>` : '';
+  openFlow(`▶ 追加（${label}）を${prodLabel(stage)}に進める`, `${warn}<div class="form-group"><label for="flow-ao-date">${esc(prodLabel(stage))}の日付</label><input type="date" id="flow-ao-date" value="${esc(todayStr())}"></div>${monthly ? '<p class="stage-note">この日から月額（1〜3ヶ月目）の入金期限を作ります（入金済みの月は変えません）。</p>' : ''}`, `${prodLabel(stage)}にする`, async () => {
+    const d = document.getElementById('flow-ao-date').value;
+    if (!DATE_RE.test(d)) { alert('日付を入れてください'); return false; }
+    if (d > todayStr() && !confirm(`${fmtDate(d)} は未来の日付です。このまま記録しますか？`)) return false;
+    if (o.orderDate && d < String(o.orderDate).slice(0, 10) && !confirm(`${fmtDate(d)} は受注日（${fmtDate(o.orderDate)}）より前です。このまま記録しますか？`)) return false;
+    const cur2 = state.records.find(r => r.id === rec.id) || rec;
+    const o2 = addOrdersOf(cur2).find(x => x.dealId === dealId);
+    if (!o2 || aoStageOf(cur2, o2) !== cur) { alert('他の人が先に進み具合を変えました。画面を確認してください'); return true; }
+    const ch = { prodStage: stage, prodStageDates: { ...(o2.prodStageDates || {}), [stage]: d } };
+    if (monthly) {
+      ch.contract_start = d;
+      const dues = monthlyDues(d, o2.monthly_day || cur2.monthly_day);
+      [1, 2, 3].forEach(m => { if (!o2[`m${m}_paid_date`]) ch[`m${m}_due`] = dues[m - 1]; });
+    }
+    return await saveStage(cur2, patch(cur2, ch), `▶ 追加（${label}）を${prodLabel(stage)}に進めました（${fmtDate(d)}）`);
+  });
+}
+
 let flowOnOk = null;
 function openFlow(title, html, okLabel, onOk) {
   document.getElementById('flowTitle').textContent = title;
@@ -10143,6 +10576,7 @@ async function stageAction(kind, to) {
   if (kind === 'editcancel') { openEditCancelFlow(rec); return; }
   if (kind === 'dates') { openStageDatesFlow(rec); return; }
   if (kind === 'ao-date') { openAoCancelDateFlow(rec, to); return; }
+  if (kind === 'ao-go' || kind === 'ao-back') { aoStageAction(kind, to); return; }
   if (kind === 'uncancel') {
     const prev = rec.cancel_prev_phase || (rec.auto_cancel_done ? rec.auto_cancel_prev_phase : '');
     if (rec.phase !== 'cancelled' || !PHASE_MAP[prev] || prev === 'cancelled') return;
@@ -10928,7 +11362,9 @@ async function createAutoBackup(reason) {
   let list = [];
   try { const cur = await getDoc(doc(state.db, META_COLLECTION, 'backups')); list = cur.exists() && Array.isArray(cur.data().list) ? cur.data().list : []; } catch {}
   list = [{ id, at: isoNow(), reason: String(reason).slice(0, 60), appVersion: APP_VERSION, parts, by: getMe() || '', counts }, ...list.filter(x => x && x.id !== id)];
-  const keep = list.slice(0, BACKUP_KEEP), drop = list.slice(BACKUP_KEEP);
+  // 容量が70%を超えたら、古い自動バックアップを多めに片付ける（10個→5個）
+  const keepN = state.cap && state.cap.pct >= CAP_WARN ? 5 : BACKUP_KEEP;
+  const keep = list.slice(0, keepN), drop = list.slice(keepN);
   if (backupBlocked()) throw new Error('blocked');
   await fsSetDoc(doc(state.db, META_COLLECTION, 'backups'), { list: keep, updatedAt: isoNow() });
   state.backupIndex = keep;
@@ -11112,10 +11548,20 @@ service cloud.firestore {
       allow read: if isMember();
       allow write: if isAdmin();
     }
+    // チャッターの画像: メンバーが読める・作れる（JPEG等の画像だけ・40万字まで）。書き換えは不可
+    match /crm_chatimg/{iid} {
+      allow read: if isMember();
+      allow create: if isMember() && iid.matches('i_[a-z0-9_]{1,60}')
+        && request.resource.data.keys().hasOnly(['data', 'postId', 'by', 'at', 'atMs'])
+        && request.resource.data.data is string && request.resource.data.data.size() <= 400000
+        && request.resource.data.postId is string && request.resource.data.postId.size() <= 60;
+      allow update: if false;
+      allow delete: if isMember();
+    }
     // それ以外の全データ: メンバーだけ（メンバー一覧・申請・履歴・通知・保管庫・印はここでは扱わない）
     match /{coll}/{docId} {
-      allow read: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi']);
-      allow write: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi'])
+      allow read: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi', 'crm_chatimg']);
+      allow write: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi', 'crm_chatimg'])
         && !(coll == 'crm_meta' && docId == 'access');
     }
   }
@@ -11676,7 +12122,7 @@ const VAULT_COLLECTIONS = [
   ['records', 'crm_customers'], ['deals', 'crm_deals'], ['chatter', 'crm_chatter'], ['calls', 'crm_calls'],
   ['events', 'crm_events'], ['todos', 'crm_todos'], ['chatlog', 'crm_chatlog'], ['history', 'crm_history'], ['notifications', 'crm_notifications'], ['meta', 'crm_meta']
 ];
-const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests'];
+const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests', 'crm_chatimg'];
 state.wipeGate = false;
 
 function iAmWiper() {
@@ -11845,6 +12291,17 @@ async function writeVault(pass, accessOverride) {
   return { vaultId, header, ct: enc.ct, counts: payload.counts };
 }
 async function deleteAllIn(coll, keep) {
+  if (coll === CHATIMG_COLLECTION) {
+    // 画像は1件が大きいので、100件ずつ読んで消す（一度に全部読むとiPhoneで落ちる）
+    let n = 0;
+    for (let round = 0; round < 1000; round++) {
+      const snap = await getDocs(query(collection(state.db, coll), limit(100)));
+      if (snap.empty) break;
+      const b = fsWriteBatch(state.db); snap.forEach(d => b.delete(doc(state.db, coll, d.id))); await b.commit(); n += snap.size;
+      if (snap.size < 100) break;
+    }
+    return n;
+  }
   const snap = await getDocs(collection(state.db, coll));
   const ids = []; snap.forEach(d => { if (!keep || !keep(d.id)) ids.push(d.id); });
   for (let i = 0; i < ids.length; i += 400) {
