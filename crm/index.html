@@ -1183,7 +1183,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v37</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v38</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -2950,26 +2950,59 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 37;
+const APP_VERSION = 38;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
 }
-async function setDoc(...a) { guardWrite(); return fsSetDoc(...a); }
-async function updateDoc(...a) { guardWrite(); return fsUpdateDoc(...a); }
+// ---- 差分だけ読むための印（v38） ----
+// 顧客・商談・チャッター・架電・予定・TODO を書く時は必ず「_u（サーバーが受け取った時刻）」を付け、消す時は「消した印」（crm_tomb）を残す。
+// 開いた時は前回からの差分（_u が新しい物と消した印）だけを読む。時刻はサーバーの時刻なので、端末の時計のずれ・電波の遅れで取りこぼさない。
+// 書き込みは全部ここを通るので付け忘れが起きない
+const SYNC_COLLS = new Set(['crm_customers', 'crm_deals', 'crm_chatter', 'crm_calls', 'crm_events', 'crm_todos']);
+const TOMB_COLLECTION = 'crm_tomb';
+function withU(ref, data) { return SYNC_COLLS.has(refCollection(ref)) && data && typeof data === 'object' && !Array.isArray(data) ? { ...data, _u: serverTimestamp() } : data; }
+// mergeFields（書く項目を指定する保存）の時は _u も書く項目に入れる（入れないと _u が書かれない）
+function withUOpts(ref, opts) { return SYNC_COLLS.has(refCollection(ref)) && opts && Array.isArray(opts.mergeFields) && !opts.mergeFields.includes('_u') ? { ...opts, mergeFields: [...opts.mergeFields, '_u'] } : opts; }
+function tombRef(ref) { return doc(state.db, TOMB_COLLECTION, `${refCollection(ref)}__${ref.id}`); }
+async function setDoc(ref, data, opts) {
+  guardWrite();
+  const d = withU(ref, data), o = opts === undefined ? undefined : withUOpts(ref, opts);
+  syncLocalApply(ref, d, o);
+  try { return await (o === undefined ? fsSetDoc(ref, d) : fsSetDoc(ref, d, o)); } catch (e) { syncLocalRevert(ref); throw e; }
+}
+async function updateDoc(ref, data, ...rest) {
+  guardWrite();
+  const d = withU(ref, data);
+  syncLocalApply(ref, d, { merge: true });
+  try { return await fsUpdateDoc(ref, d, ...rest); } catch (e) { syncLocalRevert(ref); throw e; }
+}
 async function deleteDoc(ref) {
   guardWrite();
   const coll = refCollection(ref);
   const before = coll ? auditCache(coll, ref.id) : null;
-  const r = await fsDeleteDoc(ref);
+  let r;
+  if (SYNC_COLLS.has(coll)) {   // 消すのと「消した印」を同時に（片方だけにならない）
+    const b = fsWriteBatch(state.db); b.delete(ref); b.set(tombRef(ref), { coll, id: String(ref.id), _u: serverTimestamp() });
+    syncLocalApply(ref, null);
+    try { r = await b.commit(); } catch (e) { syncLocalRevert(ref); throw e; }
+  } else r = await fsDeleteDoc(ref);
   if (before) logHistory(coll, ref.id, before, 'delete', []);
   return r;
 }
 function refCollection(ref) { return ref ? String((ref.parent && ref.parent.id) || ref.col || '') : ''; }
 function writeBatch(db) {
   const b = fsWriteBatch(db);
-  const commit = b.commit.bind(b);
-  b.commit = async () => { guardWrite(); return commit(); };
+  const commit = b.commit.bind(b), set = b.set.bind(b), upd = b.update.bind(b), del = b.delete.bind(b);
+  const touched = [];
+  b.set = (ref, data, opts) => { const d = withU(ref, data), o = opts === undefined ? undefined : withUOpts(ref, opts); touched.push([ref, d, o]); return o === undefined ? set(ref, d) : set(ref, d, o); };
+  b.update = (ref, data, ...rest) => { const d = withU(ref, data); touched.push([ref, d, { merge: true }]); return upd(ref, d, ...rest); };
+  b.delete = ref => { const r = del(ref); touched.push([ref, null]); if (SYNC_COLLS.has(refCollection(ref))) set(tombRef(ref), { coll: refCollection(ref), id: String(ref.id), _u: serverTimestamp() }); return r; };
+  b.commit = async () => {
+    guardWrite();
+    syncMuted = new Set(); try { touched.forEach(([ref, d, o]) => syncLocalApply(ref, d, o)); } finally { const m = syncMuted; syncMuted = null; m.forEach(st => st.emit(null)); }
+    try { return await commit(); } catch (e) { touched.forEach(([ref]) => syncLocalRevert(ref)); throw e; }
+  };
   return b;
 }
 
@@ -3401,8 +3434,9 @@ function addOrderPayments(rec) {
         kind: `${m}ヶ月目（${label}）`, amount: amt, due: !paid && aoWaitingStart(rec, o) ? '' : (o[`m${m}_due`] || addMonths(start, m)), waitStart: !paid && aoWaitingStart(rec, o),
         paid: paid || '', isPaid: !!paid, key: `x:${o.dealId}:m${m}`, monthIndex: m, addOrder: true, dealId: o.dealId
       });
-      // 最低契約の3ヶ月（解約していても請求は残す）
-      [1, 2, 3].forEach(m => list.push(item(m, o[`m${m}_paid_date`])));
+      // 最低契約の3ヶ月（解約していても請求は残す）。ただし契約スタート前に解約した受注は月額が始まっていないので、未入金の月は出さない
+      const neverStarted = !!o.prodStage && o.prodStage !== 'started' && (!!o.cancelled_date || rec.phase === 'cancelled' || rec.phase === 'lost');
+      [1, 2, 3].forEach(m => { if (neverStarted && !o[`m${m}_paid_date`]) return; list.push(item(m, o[`m${m}_paid_date`])); });
       // 4ヶ月目以降: 入金済みの月は履歴として出す
       paidMonthsFrom(o, 4).forEach(m => list.push(item(m, o[`m${m}_paid_date`])));
       // 解約していなければ、3ヶ月目の入金後は毎月の次回請求を出す（1件目の「継続中」と同じ考え方）
@@ -3435,7 +3469,7 @@ function phaseAfterUnpay(rec, key) {
 }
 // 入金ボタンの二度押し防止（保存が終わるまで次を受け付けない）
 let paymentBusy = false;
-function primaryHasPayment(r) { return !!(r.init_paid_date || r.m1_paid_date || r.m2_paid_date || r.m3_paid_date); }
+function primaryHasPayment(r) { return !!(r && (r.init_paid_date || Object.keys(r).some(k => /^m\d+_paid_date$/.test(k) && r[k]))); }   // 4ヶ月目以降の入金も見る
 // 1件目の受注（取引先の入金欄）が受注でなくなった時、追加受注のうち一番古いものを1件目に繰り上げる。
 // 1件目に入金済みがある時は繰り上げない（お金の記録を守る）。繰り上げたら true
 function promoteAddOrder(upd) {
@@ -3453,6 +3487,9 @@ function promoteAddOrder(upd) {
     m2_due: o.m2_due || '', m2_paid_date: o.m2_paid_date || '',
     m3_due: o.m3_due || '', m3_paid_date: o.m3_paid_date || ''
   });
+  // 4ヶ月目以降の入金・期限も一緒に移す（消すと入金合計が減る）
+  Object.keys(upd).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4) delete upd[k]; });
+  Object.keys(o).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4 && o[k]) upd[k] = o[k]; });
   upd.phase = o.m3_paid_date ? 'm3_paid' : o.m2_paid_date ? 'm2_paid' : o.m1_paid_date ? 'm1_paid' : o.init_paid_date ? 'init_paid' : 'order';
   upd.addOrders = list.filter(x => x.dealId !== o.dealId);
   upd.taxIn = !!o.taxIn;   // 繰り上がった受注の「税込で入れた印」も一緒に移す
@@ -4134,7 +4171,8 @@ async function enterApp(method) {
   if (state.appEntered) return;
   state.appEntered = true;
   setTimeout(() => { capCheck(false).catch(() => {}); }, 30000);
-  setTimeout(() => { usageRecord(); }, 40000);   // 今日開いた回数・読み込みの見積もりを足す   // 開いて30秒後に容量を見積もる（重い読み込みと重ねない）
+  setTimeout(() => { usageRecord(); }, 40000);   // 今日開いた回数・読み込みの見積もりを足す
+  setTimeout(() => { syncCleanTombs(); }, 90000);   // 古い「消した印」を片付ける   // 開いて30秒後に容量を見積もる（重い読み込みと重ねない）
   state.loginMethod = method;
   if (method !== 'google') state.lockedName = '';
   googleError.textContent = '';
@@ -4157,6 +4195,7 @@ passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin
 document.getElementById('logoutBtn').addEventListener('click', () => doLogout(false));
 function doLogout(fromAuth) {
   if (!fromAuth && state.auth && state.authUser) { signOut(state.auth).catch(() => {}); }
+  syncClearAll();   // 端末に残したデータを消す（同じ端末を別の人が使っても見えないように）
   state.appEntered = false; state.loginMethod = ''; state.access = null;
   state.googleSeen = {}; state.accessRequests = []; state.reqLoadedAt = 0;
   // 同じ端末を別の人が使う時に、前の人の名前のまま投稿しないように
@@ -4198,7 +4237,36 @@ async function saveRecord(rec) {
     if (v === undefined) return; // skip undefined
     clean[k] = v;
   });
+  // 追加受注（配列）は丸ごと上書きになるので、保存の直前にサーバーの最新を読み、受注ごとに合わせる
+  // （他の端末が別の受注の進み具合・入金を変えた直後でも、その変更を消さない）
+  const base = rec[BASE];
+  if (base && Array.isArray(clean.addOrders) && stableJson(clean.addOrders) !== stableJson(base.addOrders || [])) {
+    try {
+      const sv = await getDoc(ref);
+      const S = sv.exists() && Array.isArray(sv.data().addOrders) ? sv.data().addOrders : null;
+      if (S && stableJson(S) !== stableJson(base.addOrders || [])) clean.addOrders = mergeAddOrders(base.addOrders || [], clean.addOrders, S);
+    } catch (e) { console.warn('addOrders merge', e); }
+  }
   await saveAudited(COLLECTION, ref, rec.id, clean, rec[BASE]);
+}
+function mergeAddOrders(B, M, S) {
+  const key = o => o && o.dealId;
+  const bm = new Map(B.map(o => [key(o), o])), mm = new Map(M.map(o => [key(o), o])), sm = new Map(S.map(o => [key(o), o]));
+  const out = [];
+  M.forEach(o => {
+    const id = key(o);
+    if (!bm.has(id)) { out.push(o); return; }                                   // 自分が足した
+    if (stableJson(o) !== stableJson(bm.get(id))) {                              // 自分が変えた: 自分が変えた項目だけ自分の値、ほかはサーバーの最新
+      const b0 = bm.get(id), s0 = sm.get(id);
+      if (!s0) { out.push(o); return; }
+      const m = { ...s0 };
+      new Set([...Object.keys(o), ...Object.keys(b0)]).forEach(k => { if (stableJson(o[k]) !== stableJson(b0[k])) { if (k in o) m[k] = o[k]; else delete m[k]; } });
+      out.push(m); return;
+    }
+    if (sm.has(id)) out.push(sm.get(id));                                        // 自分は変えていない → サーバーの最新
+  });
+  S.forEach(o => { const id = key(o); if (!bm.has(id) && !mm.has(id)) out.push(o); });   // 他の人が足した
+  return out;
 }
 async function deleteRecordFromDb(id) {
   await deleteDoc(doc(state.db, COLLECTION, id));
@@ -4249,7 +4317,7 @@ function updatePristine(map, snap) {
   snap.forEach(d => { const x = d.data(); if (x) { try { all.set(d.id, JSON.parse(JSON.stringify(x))); } catch {} } });
   return all;
 }
-const AUDIT_IGNORE = new Set(['id', 'updatedAt', 'updatedBy', '_updatedServer', 'createdAt', 'activity', 'callCount', 'lastCallAt', 'lastCallResult', 'primaryDealId', 'taxIn', 'taxChecked', 'taxRetyped']);
+const AUDIT_IGNORE = new Set(['id', 'updatedAt', 'updatedBy', '_updatedServer', '_u', 'createdAt', 'activity', 'callCount', 'lastCallAt', 'lastCallResult', 'primaryDealId', 'taxIn', 'taxChecked', 'taxRetyped']);
 const AUDIT_LABELS = {
   name: '屋号', rep_name: '代表者', tel: '電話', mobile: '携帯', email: 'メール', url: 'URL', url2: 'URL2', url3: 'URL3', pref: '都道府県',
   industry: '業種', place: '住所・場所', map: '地図', phase: 'フェーズ', kind: '種別', leadStatus: 'リードの状況', apo_owner: 'アポ取得者', sales_owner: '営業者',
@@ -4345,7 +4413,7 @@ async function saveAudited(coll, ref, id, clean, base) {
     return;
   }
   const keys = [...new Set([...Object.keys(ref0), ...Object.keys(clean)])]
-    .filter(k => !['id', 'updatedAt', 'updatedBy', '_updatedServer'].includes(k))
+    .filter(k => !['id', 'updatedAt', 'updatedBy', '_updatedServer', '_u'].includes(k))
     .filter(k => !(isEmptyVal(ref0[k]) && isEmptyVal(clean[k])) && stableJson(ref0[k]) !== stableJson(clean[k]));
   if (!keys.length) return;   // 何も変えていない
   const payload = {};
@@ -4443,10 +4511,201 @@ function renderHistoryInto() {
   if (el && el.dataset.for === state.histFor) el.innerHTML = historyHTML(state.histList);
 }
 
+
+// ============== 差分だけ読む（v38: 開くたびに全部を読み直さない） ==============
+// 端末（IndexedDB）に前回の中身と「どこまで読んだか（サーバーの時刻）」を残し、開いた時は
+//  ① 端末の中身ですぐ表示 → ② _u が前回より新しい物だけ読む → ③ 消した印（crm_tomb）を見て消す
+// ・3日に1回・初めての端末・データを戻した後・新しい版を出した後（印 crm_meta/sync が変わった時）は全部を読み直す（取りこぼしの保険）
+// ・前回より2分前から読み直す。IndexedDB が使えない端末は今まで通り毎回全部読む
+// ・サーバーの返事が全部そろうまで（＝端末の古い中身のままの間は）、自動キャンセルなどの自動の書き込みはしない
+const SYNC_VER = 2, SYNC_MARGIN = 2 * 60000, SYNC_FULL_EVERY = 72 * 3600000;
+state.syncSt = {}; state.syncEpoch = ''; state.syncTomb = null;
+const syncDB = (() => { let p = null; return () => p || (p = new Promise(res => {
+  try { if (typeof indexedDB === 'undefined' || !indexedDB) { res(null); return; } const r = indexedDB.open('yamato-crm-sync', 1);
+    r.onupgradeneeded = () => { try { r.result.createObjectStore('c'); } catch {} }; r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null);
+    setTimeout(() => res(null), 4000); } catch { res(null); } })); })();
+async function syncIdb(mode, fn) { const db = await syncDB(); if (!db) return null; return new Promise(res => { setTimeout(() => res(null), 3000); try { const tx = db.transaction('c', mode); const rq = fn(tx.objectStore('c')); tx.oncomplete = () => res(rq && 'result' in rq ? rq.result : true); tx.onerror = () => res(null); tx.onabort = () => res(null); } catch { res(null); } }); }
+const syncKey = coll => normEmail(state.authUser && state.authUser.email) + '|' + coll;
+const syncGet = key => syncIdb('readonly', s => s.get(key));
+const syncPut = (key, v) => syncIdb('readwrite', s => s.put(v, key));
+function syncCloseAll() {
+  Object.values(state.syncSt || {}).forEach(st => { st.closed = true; clearTimeout(st.saveT); (st.unsubs || []).forEach(u => { try { u(); } catch {} }); st.unsubs = []; });
+  if (state.syncTomb) { state.syncTomb.closed = true; clearTimeout(state.syncTomb.saveT); try { state.syncTomb.unsub && state.syncTomb.unsub(); } catch {} }
+  state.syncSt = {}; state.syncTomb = null;
+}
+function syncClearAll() { syncCloseAll(); return syncIdb('readwrite', s => s.clear()); }
+// Firestore の時刻などは、そのまま残せる形に直す
+function syncPlain(d) { try { return JSON.parse(JSON.stringify(d || {})); } catch { return {}; } }
+function tsMs(v) { if (!v) return 0; if (typeof v === 'number') return v; if (typeof v.toMillis === 'function') { try { return v.toMillis(); } catch { return 0; } } if (typeof v.seconds === 'number') return v.seconds * 1000 + Math.floor((Number(v.nanoseconds) || 0) / 1e6); return 0; }
+const tsAt = ms => (Timestamp && typeof Timestamp.fromMillis === 'function') ? Timestamp.fromMillis(Math.max(0, ms)) : Math.max(0, ms);
+async function syncLoadEpoch() {
+  let ok = false, e = '';
+  try { const d = await getDoc(doc(state.db, META_COLLECTION, 'sync')); ok = true; e = d.exists() ? String(d.data().epoch || '') : ''; } catch {}
+  state.syncEpoch = e;
+  // 読めて、まだ印が無い時だけ作る（待たない。作れるまでの間はこの回は全部読む）
+  if (ok && !e) { const ne = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); fsSetDoc(doc(state.db, META_COLLECTION, 'sync'), { epoch: ne, at: isoNow() }).catch(() => {}); }
+}
+// データを戻した時・新しい版を出した時など: 全員の端末に「全部読み直して」と知らせる
+async function syncBumpEpoch(own) {
+  const e = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (own) state.syncEpoch = e;   // 自分の画面は今サーバーと同じ中身なので、読み直さずに新しい印で残す
+  try { await fsSetDoc(doc(state.db, META_COLLECTION, 'sync'), { epoch: e, at: isoNow() }); }
+  catch (err) { console.warn('sync epoch', err); toast('⚠ 他の端末に「読み直し」を知らせられませんでした（20時間以内に自動で読み直します）', true); }
+}
+// 自分の書き込みをすぐ画面に出す（差分の購読では、サーバーに届くまで自分の変更が見えないため）
+function syncLocalApply(ref, data, opts) {
+  const coll = refCollection(ref), st = state.syncSt && state.syncSt[coll];
+  if (!st || st.full || st.closed) return;
+  const id = String(ref.id);
+  if (!st.prev.has(id)) st.prev.set(id, st.map.has(id) ? st.map.get(id) : null);
+  const emit = ch => { if (syncMuted) syncMuted.add(st); else st.emit(ch); };
+  if (data === null) { if (st.map.has(id)) { st.map.delete(id); emit([{ type: 'removed', doc: { id, data: () => null } }]); } return; }
+  const plain = {}; Object.keys(data).forEach(k => { const v = data[k]; if (v && typeof v === 'object' && !Array.isArray(v) && Object.getPrototypeOf(v) !== Object.prototype) return; plain[k] = syncPlain({ v }).v; });   // 特殊な値（arrayUnion 等）は届いてから
+  const cur = st.map.get(id);
+  const merged = (opts && (opts.merge || opts.mergeFields)) ? { ...(cur || {}), ...plain } : plain;
+  if (opts && (opts.merge || opts.mergeFields)) Object.keys(data).forEach(k => { const v = data[k]; if (v && typeof v === 'object' && v._methodName === 'deleteField') delete merged[k]; });
+  st.map.set(id, merged); emit([{ type: 'modified', doc: { id, data: () => merged } }]);
+}
+let syncMuted = null;
+// サーバーに断られた: 書く前の中身に戻す
+function syncLocalRevert(ref) {
+  const coll = refCollection(ref), st = state.syncSt && state.syncSt[coll];
+  if (!st || st.full || !st.prev.has(String(ref.id))) return;
+  const id = String(ref.id), before = st.prev.get(id); st.prev.delete(id);
+  if (before) st.map.set(id, before); else st.map.delete(id);
+  st.emit(null);
+  if (before && state.syncTomb && state.syncTomb.by[coll]) st.applyTombs(state.syncTomb.by[coll].filter(x => x[0] === id));
+}
+// 消した印は1本の購読で読み、各一覧に配る（同じ印を何度も読まない）
+function syncTombStart(fromMs) {
+  if (state.syncTomb) { if (fromMs >= state.syncTomb.from) return; try { state.syncTomb.unsub(); } catch {} }
+  const t = { from: fromMs, maxU: fromMs, live: false, closed: false, saveT: null, by: {} };
+  state.syncTomb = t;
+  t.unsub = onSnapshot(query(collection(state.db, TOMB_COLLECTION), where('_u', '>', tsAt(fromMs - SYNC_MARGIN))), snap => {
+    const by = {};
+    snap.forEach(x => { const d = x.data() || {}; const u = tsMs(d._u); if (u > t.maxU) t.maxU = u; if (typeof d.id === 'string' && SYNC_COLLS.has(d.coll)) (by[d.coll] = by[d.coll] || []).push([d.id, u]); });
+    t.by = by;
+    Object.keys(by).forEach(c => { const st = state.syncSt[c]; if (st && !st.full) st.applyTombs(by[c]); });
+    if (!(snap.metadata && snap.metadata.fromCache)) { t.live = true; Object.values(state.syncSt).forEach(st => st.trySave && st.trySave()); }
+  }, e => console.warn('tomb', e));
+}
+// 自動キャンセルに要るのは顧客（と、差分で読んだ時の消した印）。ほかの一覧がエラーでも止めない
+function syncAllLive() {
+  const st = (state.syncSt || {})['crm_customers'];
+  if (!st || !st.live || st.errored) return false;
+  if (!st.full && !(state.syncTomb && state.syncTomb.live)) return false;
+  return true;
+}
+// onSnapshot の代わり。cb には今まで通り「全件の一覧」（forEach / docChanges）を渡す
+function syncOnSnapshot(coll, fullQuery, cb, onErr, opts) {
+  opts = opts || {};
+  const st = { map: new Map(), prev: new Map(), maxU: 0, fullAt: 0, full: true, live: false, saveT: null, firstReads: null, unsubs: [], closed: false };
+  state.syncSt[coll] = st;
+  const keep = d => !opts.keep || opts.keep(d);
+  st.emit = changes => {
+    if (st.closed) return;
+    const docs = []; st.map.forEach((d, id) => { if (keep(d)) docs.push({ id, data: () => d, exists: () => true }); });
+    cb({ forEach: f => docs.forEach(f), docs, size: docs.length, empty: !docs.length, docChanges: () => changes || [], metadata: { fromCache: false } });
+  };
+  // 端末に残す: サーバーの返事がそろってから（消した印も読めてから）。読んだ所までの時刻は「サーバーの _u の最大」
+  st.trySave = () => {
+    clearTimeout(st.saveT);
+    st.saveT = setTimeout(() => {
+      // 読んだ所までの時刻: この一覧の _u の最大。_u の付いた物がまだ無い一覧は、他の一覧で見たサーバーの時刻（この一覧はその時点まで読めている）
+      const since = st.maxU || Math.max(0, ...Object.values(state.syncSt || {}).map(x => x.live ? x.maxU : 0), state.syncTomb && state.syncTomb.live ? state.syncTomb.maxU : 0);
+      if (st.closed || !st.live || !since || !state.appEntered || writeLocked || !state.syncEpoch) return;
+      if (!st.full && !(state.syncTomb && state.syncTomb.live)) return;
+      const docs = []; st.map.forEach((d, id) => { const v = st.prev.has(id) ? st.prev.get(id) : d; if (v && keep(v)) docs.push([id, v]); });
+      st.prev.forEach((v, id) => { if (v && !st.map.has(id) && keep(v)) docs.push([id, v]); });
+      syncPut(syncKey(coll), { ver: SYNC_VER, epoch: state.syncEpoch, since, fullAt: st.fullAt, docs });
+      if (state.syncTomb && state.syncTomb.live) syncPut(syncKey(TOMB_COLLECTION), { ver: SYNC_VER, epoch: state.syncEpoch, since: state.syncTomb.maxU });
+    }, 2500);
+  };
+  st.applyTombs = list => {
+    const out = [];
+    list.forEach(([id, u]) => { const cur = st.map.get(id); if (cur && !st.prev.has(id) && tsMs(cur._u) <= u) { st.map.delete(id); out.push({ type: 'removed', doc: { id, data: () => null } }); } });
+    if (out.length) { st.emit(out); st.trySave(); }
+  };
+  const apply = (snap, incremental) => {
+    let changes = null; try { changes = typeof snap.docChanges === 'function' ? snap.docChanges() : null; } catch { changes = null; }
+    const out = [];
+    const take = (id, raw, pending) => {
+      const d = syncPlain(raw);
+      if (!pending) { st.prev.delete(id); const u = tsMs(raw && raw._u); if (u > st.maxU) st.maxU = u; }
+      else if (st.prev.has(id) && st.map.has(id)) return;   // 自分の書き込みはもう出してある
+      st.map.set(id, d); out.push({ type: 'modified', doc: { id, data: () => d } });
+    };
+    if (changes) {
+      changes.forEach(ch => {
+        const id = ch.doc.id;
+        if (ch.type === 'removed') { if (!incremental && st.map.has(id)) { st.map.delete(id); out.push({ type: 'removed', doc: { id, data: () => null } }); } return; }
+        take(id, ch.doc.data(), !!(ch.doc.metadata && ch.doc.metadata.hasPendingWrites));
+      });
+    } else {   // docChanges が無い時（テスト部品など）: 全体と比べる
+      const seen = new Set();
+      snap.forEach(x => { seen.add(x.id); take(x.id, x.data(), false); });
+      if (!incremental) [...st.map.keys()].forEach(id => { if (!seen.has(id)) { st.map.delete(id); out.push({ type: 'removed', doc: { id, data: () => null } }); } });
+    }
+    if (!(snap.metadata && snap.metadata.fromCache)) {
+      if (st.firstReads == null) st.firstReads = Math.max(1, out.length);
+      if (!incremental && !st.fullAt) st.fullAt = Date.now();
+      if (!st.live) { st.live = true; if (syncAllLive()) syncOnLive(); }
+      st.trySave();
+    }
+    return out;
+  };
+  (async () => {
+    const [c, ct] = st.closed ? [null, null] : await Promise.all([syncGet(syncKey(coll)), syncGet(syncKey(TOMB_COLLECTION))]);
+    if (st.closed) return;
+    const ok = !!c && c.ver === SYNC_VER && !!state.syncEpoch && c.epoch === state.syncEpoch && Date.now() - (Number(c.fullAt) || 0) < SYNC_FULL_EVERY
+      && Array.isArray(c.docs) && Number(c.since) > 0;
+    if (ok) {
+      st.full = false; st.fullAt = Number(c.fullAt); st.maxU = Number(c.since);
+      c.docs.forEach(x => { if (Array.isArray(x) && typeof x[0] === 'string' && x[1] && typeof x[1] === 'object') st.map.set(x[0], x[1]); });
+      st.emit(null);   // ① 端末に残した分ですぐ表示（自動の書き込みはサーバーの返事がそろうまでしない）
+      // ③ 消した印（端末に残した「印をどこまで読んだか」から。無ければ、この一覧を読んだ所から）
+      const tombFrom = ct && ct.ver === SYNC_VER && ct.epoch === state.syncEpoch && Number(ct.since) > 0 ? Math.min(Number(ct.since), Number(c.since)) : Number(c.since) - 7 * 86400000;
+      syncTombStart(tombFrom);
+      if (state.syncTomb && state.syncTomb.by[coll]) st.applyTombs(state.syncTomb.by[coll]);
+      // ② 前回より新しい物だけ
+      st.unsubs.push(onSnapshot(query(collection(state.db, coll), where('_u', '>', tsAt(Number(c.since) - SYNC_MARGIN))), snap => { st.errored = false; const out = apply(snap, true); if (out.length) st.emit(out); }, e => { st.errored = true; st.live = false; clearTimeout(st.saveT); if (onErr) onErr(e); }));
+    } else {
+      st.full = true;
+      st.unsubs.push(onSnapshot(fullQuery, snap => { st.errored = false; st.emit(apply(snap, false)); }, e => { st.errored = true; st.live = false; clearTimeout(st.saveT); if (onErr) onErr(e); }));
+    }
+  })();
+  return () => { st.closed = true; clearTimeout(st.saveT); st.unsubs.forEach(u => { try { u(); } catch {} }); st.unsubs = []; };
+}
+// iPhone のホーム画面アプリを裏に回して30分以上たつと、つなぎ直しは「全部読み直し」の料金になる。
+// 25分以上隠れていた後に表に戻ったら、端末に残した分から差分で読み直す（全部読み直しにならない）
+{ let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (!hiddenAt || Date.now() - hiddenAt < 25 * 60000 || !state.appEntered || !state.db) { hiddenAt = 0; return; }
+    hiddenAt = 0;
+    // 端末に残すのを待ってから、購読を張り直す
+    const sts = Object.values(state.syncSt || {});
+    if (!sts.length || sts.some(st => st.prev && st.prev.size)) return;   // 送り中の書き込みがある時はそのまま
+    setTimeout(() => { if (!state.appEntered) return; syncCloseAll(); subscribeAll(); subscribeChatter(); subscribeDeals(); subscribeCalls(); subscribeEvents(); subscribeTodos(); }, 3000);
+  });
+}
+// サーバーの返事がそろった → 止めていた自動の処理を動かす
+function syncOnLive() { try { scheduleAutoCancel(); } catch {} }
+// 古い「消した印」を片付ける（7日より前。端末は20時間に1回は全部読み直すので、それより古い印は要らない）
+async function syncCleanTombs() {
+  if (!state.db || !state.appEntered || writeLocked) return;
+  try {
+    const snap = await getDocs(query(collection(state.db, TOMB_COLLECTION), where('_u', '<', tsAt(Date.now() - 7 * 86400000)), limit(200)));
+    if (snap.empty) return;
+    const b = fsWriteBatch(state.db); snap.forEach(d => b.delete(doc(state.db, TOMB_COLLECTION, d.id))); await b.commit();
+  } catch (e) { console.warn('tomb clean', e); }
+}
+// 今回開いた時に実際に読んだ件数（見積もり用）
+function syncReadsThisOpen() { let n = 0; Object.values(state.syncSt || {}).forEach(st => { n += Number(st.firstReads) || 0; }); return n; }
 function subscribeAll() {
   if (state.unsubscribe) { try { state.unsubscribe(); } catch {} }
   const q = query(collection(state.db, COLLECTION));
-  state.unsubscribe = onSnapshot(q, snap => {
+  state.unsubscribe = syncOnSnapshot(COLLECTION, q, snap => {
     const list = [];
     const pristine = updatePristine(state.recPristine, snap);
     snap.forEach(d => {
@@ -4982,7 +5241,7 @@ function chatlogFor(recordId) {
 function subscribeChatter() {
   if (state.chatterUnsub) { try { state.chatterUnsub(); } catch {} }
   const q = query(collection(state.db, CHATTER_COLLECTION));
-  state.chatterUnsub = onSnapshot(q, snap => {
+  state.chatterUnsub = syncOnSnapshot(CHATTER_COLLECTION, q, snap => {
     const list = [];
     snap.forEach(d => { const data = d.data(); if (data) list.push({ ...data, id: d.id }); });
     list.sort((a, b) => {
@@ -5122,8 +5381,10 @@ function chImgBind(root) {
 document.getElementById('chImgBtn').addEventListener('click', () => document.getElementById('chImgFile').click());
 document.getElementById('chImgFile').addEventListener('change', e => { chImgAdd(e.target.files).finally(() => { e.target.value = ''; }); });
 document.getElementById('chText').addEventListener('paste', e => {
-  const items = [...((e.clipboardData && e.clipboardData.items) || [])].filter(it => it.kind === 'file' && /^image\//.test(it.type));
-  if (!items.length) return;
+  const all = [...((e.clipboardData && e.clipboardData.items) || [])];
+  const items = all.filter(it => it.kind === 'file' && /^image\//.test(it.type));
+  // Excel・Word・Numbers などは文字と一緒に「画像」も入れるので、文字がある時は文字を貼る（画像にしない）
+  if (!items.length || all.some(it => it.kind === 'string' && it.type === 'text/plain')) return;
   e.preventDefault(); chImgAdd(items.map(it => it.getAsFile()));
 });
 // ドラッグ＆ドロップ（PC）: 投稿欄に画像を落とすと添付
@@ -5760,6 +6021,16 @@ function kickOut() {
   googleError.textContent = '✕ ログインできるメンバーから外されたため、ログアウトしました';
 }
 
+// 誰かがデータを戻した → この端末の保存分を捨てて全部読み直す
+function onSyncEpochSeen(e) {
+  if (!e || !state.syncEpoch || e === state.syncEpoch || !state.appEntered) return;
+  state.syncEpoch = e;
+  syncClearAll().then(() => {   // syncClearAll は先に全部の購読を閉じる（古い購読が後から古い中身を書かないように）
+    if (!state.appEntered) return;
+    subscribeAll(); subscribeChatter(); subscribeDeals(); subscribeCalls(); subscribeEvents(); subscribeTodos();
+    toast('データが戻されたので、最新の内容を読み直しました');
+  });
+}
 function subscribeMeta() {
   if (state.metaUnsub) { try { state.metaUnsub(); } catch {} }
   const q = query(collection(state.db, META_COLLECTION));
@@ -5767,6 +6038,8 @@ function subscribeMeta() {
     snap.forEach(d => {
       const data = d.data();
       if (d.id === 'app' && data) { onAppVersionSeen(Number(data.version) || 0); return; }
+      if (d.id === 'sync' && data) { onSyncEpochSeen(String(data.epoch || '')); return; }
+      if (d.id === 'usage') return;
       if (d.id === 'backups' && data) { state.backupIndex = Array.isArray(data.list) ? data.list : []; return; }
       if (d.id === 'logo') { applyLogo(data && data.data); return; }
       if (d.id === ACCESS_DOC) return;   // メンバー一覧は subscribeAccess で単独に見る
@@ -5925,7 +6198,7 @@ async function saveDeal(d) {
 function subscribeDeals() {
   if (state.dealsUnsub) { try { state.dealsUnsub(); } catch {} }
   const q = query(collection(state.db, DEALS_COLLECTION));
-  state.dealsUnsub = onSnapshot(q, snap => {
+  state.dealsUnsub = syncOnSnapshot(DEALS_COLLECTION, q, snap => {
     const list = [];
     const pristine = updatePristine(state.dealPristine, snap);
     snap.forEach(d => { const data = d.data(); if (data && data.dealName) { const item = { ...data, id: d.id }; item[BASE] = pristine.get(d.id) || null; list.push(item); } });
@@ -6189,6 +6462,7 @@ async function runAutoCancel() {
 let autoCancelTimer = null;
 function scheduleAutoCancel() {
   clearTimeout(autoCancelTimer);
+  if (!syncAllLive()) return;   // 端末に残した古い中身のままでは自動キャンセルしない（サーバーの返事がそろったら syncOnLive から呼ぶ）
   autoCancelTimer = setTimeout(runAutoCancel, 1500);
 }
 
@@ -7465,7 +7739,7 @@ async function saveCall(c) {
 function subscribeCalls() {
   if (state.callsUnsub) { try { state.callsUnsub(); } catch {} }
   const q = query(collection(state.db, CALLS_COLLECTION), where('atMs', '>=', callsCutoffMs()));
-  state.callsUnsub = onSnapshot(q, snap => {
+  state.callsUnsub = syncOnSnapshot(CALLS_COLLECTION, q, snap => {
     const list = [];
     snap.forEach(d => { const data = d.data(); if (data && data.result) list.push({ ...data, id: d.id }); });
     list.sort((a, b) => (Number(b.atMs) || 0) - (Number(a.atMs) || 0));
@@ -7476,7 +7750,7 @@ function subscribeCalls() {
     else if (active === 'calendar') renderCalendar();
     else if (active === 'reports') renderPerformance();
     else if (active === 'dashboard') renderDashboard();
-  }, err => console.error('calls onSnapshot:', err));
+  }, err => console.error('calls onSnapshot:', err), { keep: d => (Number(d.atMs) || 0) >= callsCutoffMs() });
 }
 
 const callModal = document.getElementById('callModal');
@@ -7686,7 +7960,7 @@ async function saveEvent(ev) {
 function subscribeEvents() {
   if (state.eventsUnsub) { try { state.eventsUnsub(); } catch {} }
   const q = query(collection(state.db, EVENTS_COLLECTION));
-  state.eventsUnsub = onSnapshot(q, snap => {
+  state.eventsUnsub = syncOnSnapshot(EVENTS_COLLECTION, q, snap => {
     const list = [];
     snap.forEach(d => { const data = d.data(); if (data && data.date && data.title) list.push({ ...data, id: d.id }); });
     state.events = list;
@@ -8947,11 +9221,13 @@ function caseRows() {
     const g = PHASE_MAP[r.phase] && PHASE_MAP[r.phase].group;
     if (g !== 'active' && r.phase !== 'cancelled') return;
     const allCancel = r.phase === 'cancelled';
-    const put = (names, date, cancelled, cancelDate) => {
+    const put = (names, date, cancelled, cancelDate, st) => {
       (names.length ? names : [CASE_NONE]).forEach(n => {
         const key = r.id + '\u0001' + n;
         const cur = map.get(key);
-        if (!cur) { map.set(key, { r, name: n, date: date || '', cancelled, cancelDate: cancelled ? (cancelDate || '') : '' }); return; }
+        if (!cur) { map.set(key, { r, name: n, date: date || '', cancelled, cancelDate: cancelled ? (cancelDate || '') : '', st: cancelled ? '' : (st || '') }); return; }
+        // 同じ商材が1件目と追加の両方にある時は、続いている中で一番進んでいる段階を出す
+        if (!cancelled && PROD_STAGE_KEYS.indexOf(st || '') > PROD_STAGE_KEYS.indexOf(cur.st || '')) cur.st = st || '';
         if (date && (!cur.date || date < cur.date)) cur.date = date;
         if (!cancelled) { cur.cancelled = false; cur.cancelDate = ''; }
         else if (cur.cancelled && cancelDate && cancelDate > cur.cancelDate) cur.cancelDate = cancelDate;
@@ -8964,8 +9240,8 @@ function caseRows() {
     const aoNames = new Set(aos.flatMap(o => splitProducts(o.product)));
     const all = splitProducts(r.product), rest = all.filter(n => !aoNames.has(n));
     const primNames = pd && String(pd.product || '').trim() ? splitProducts(pd.product) : (rest.length ? rest : all);
-    if (primNames.length || !aos.length) put(primNames, String(r.orderDate || r.contract_start || '').slice(0, 10), allCancel, r.cancel_date);
-    aos.forEach(o => { const ns = splitProducts(o.product); if (ns.length || !all.length) put(ns, String(o.orderDate || '').slice(0, 10), allCancel || !!o.cancelled_date, o.cancelled_date || r.cancel_date); });
+    if (primNames.length || !aos.length) put(primNames, String(r.orderDate || r.contract_start || '').slice(0, 10), allCancel, r.cancel_date, prodStageOf(r));
+    aos.forEach(o => { const ns = splitProducts(o.product); if (ns.length || !all.length) put(ns, String(o.orderDate || '').slice(0, 10), allCancel || !!o.cancelled_date, o.cancelled_date || r.cancel_date, aoStageOf(r, o)); });
   });
   return [...map.values()];
 }
@@ -8980,7 +9256,7 @@ function caseProducts(rows) {
 const caseProdLabel = n => n === CASE_NONE ? '商材未設定' : n;
 function caseStatus(x) {
   if (x.cancelled) return `<span class="case-cancel-st">解約${x.cancelDate ? '（' + esc(fmtDate(x.cancelDate)) + '）' : ''}</span>`;
-  const st = prodStageOf(x.r);
+  const st = x.st != null ? x.st : prodStageOf(x.r);
   return esc(st ? prodLabel(st) : (PHASE_MAP[x.r.phase] ? PHASE_MAP[x.r.phase].label : ''));
 }
 function caseFiltered() {
@@ -9066,7 +9342,8 @@ async function capLoadCounts(force) {
 // 開いた時点でデータが揃ってから（約40秒後）その時の件数を足す。7日より前の日は消す
 async function usageRecord() {
   if (!state.db || !state.appEntered || writeLocked || typeof increment !== 'function') return;
-  const n = state.records.length + state.deals.length + state.chatter.length + state.calls.length + state.events.length + state.todos.length + 30;
+  // 実際に読んだ件数（差分だけ読めた時は少ない）。数えられない時は全件
+  const n = (syncReadsThisOpen() || (state.records.length + state.deals.length + state.chatter.length + state.calls.length + state.events.length + state.todos.length)) + 30;
   const day = todayStr().replace(/-/g, '');
   const ref = doc(state.db, META_COLLECTION, 'usage');
   try {
@@ -9114,7 +9391,7 @@ function capRender() {
     box.innerHTML = `<div class="cap-meter ${level}"><div class="cap-fill" style="width:${bar}%"></div></div>
       <div class="cap-line"><b>容量の見積もり：${capMB(e.total)} / 1GB（${(e.pct * 100).toFixed(1)}%）</b> ${level === 'danger' ? '🔴 危険' : level === 'warn' ? '🟡 注意' : '🟢 大丈夫'}</div>
       <div class="cap-sub">顧客・商談・チャッターなど ${capMB(e.parts.data)} ／ 自動バックアップ ${capMB(e.parts.backups)} ／ 変更履歴 ${e.historyUnknown ? '（数えられませんでした）' : capMB(e.parts.history)} ／ 匠の過去リード ${capMB(e.parts.takumi)} ／ チャッターの画像 ${capMB(e.parts.images)}</div>
-      <div class="cap-sub">1回開くと約${e.perOpen.toLocaleString()}件を読み込みます。${e.today ? `今日はチームで${e.today.opens}回開いて、読み込みは約${Math.round(readsToday).toLocaleString()}回（無料枠5万回/日）${readLevel === 'danger' ? ' 🔴 危険' : readLevel === 'warn' ? ' 🟡 注意' : ' 🟢'}` : '今日の回数はまだ数えていません'}</div>
+      <div class="cap-sub">${syncReadsThisOpen() ? `今回開いた時の読み込みは約${(syncReadsThisOpen() + 30).toLocaleString()}件（前回からの差分だけ）。全部読み直すと約${e.perOpen.toLocaleString()}件。` : `1回開くと約${e.perOpen.toLocaleString()}件を読み込みます。`}${e.today ? `今日はチームで${e.today.opens}回開いて、読み込みは約${Math.round(readsToday).toLocaleString()}回（無料枠5万回/日）${readLevel === 'danger' ? ' 🔴 危険' : readLevel === 'warn' ? ' 🟡 注意' : ' 🟢'}` : '今日の回数はまだ数えていません'}</div>
       <div class="cap-sub">70%を超えると、自動バックアップを10個→5個に減らして空きを作ります。85%を超えたら赤で知らせます。正確な量はFirebaseの「使用量」で確認できます。</div>`;
   }
   return e;
@@ -10844,7 +11121,7 @@ async function detailQuickAction(act, key) {
   try {
     await saveRecord(updated);
     toast('✓ ' + activityText);
-    setTimeout(() => openDetail(state.detailId), 300);
+    { const id = state.detailId; setTimeout(() => { if (state.detailId === id && !document.querySelector('.modal-overlay.open')) openDetail(id); }, 300); }   // 開いた画面を勝手に閉じない
   } catch (e) { alert('失敗: ' + e.message); }
   finally { showLoading(false); paymentBusy = false; }
 }
@@ -10974,7 +11251,7 @@ function todoSort(a, b) {
 function subscribeTodos() {
   if (state.todosUnsub) { try { state.todosUnsub(); } catch {} state.todosUnsub = null; }
   try {
-    state.todosUnsub = onSnapshot(query(collection(state.db, TODOS_COLLECTION)), snap => {
+    state.todosUnsub = syncOnSnapshot(TODOS_COLLECTION, query(collection(state.db, TODOS_COLLECTION)), snap => {
       const list = [];
       snap.forEach(d => { const x = d.data(); if (x && todoValidDate(x.date) && x.title) list.push({ ...x, id: d.id, done: x.done === true }); });
       state.todos = list; state.todosLoaded = true;
@@ -11290,7 +11567,7 @@ const BACKUP_COLLECTIONS = [
   ['calls', 'crm_calls'], ['events', 'crm_events'], ['todos', 'crm_todos'], ['chatlog', 'crm_chatlog'], ['meta', 'crm_meta']
 ];
 // 復元で上書きしない管理用の設定（版番号・バックアップ一覧）
-const META_SYSTEM_IDS = ['app', 'backups', 'backupsPending', 'access', 'googleSeen', 'webConfig'];
+const META_SYSTEM_IDS = ['app', 'backups', 'backupsPending', 'access', 'googleSeen', 'webConfig', 'sync', 'usage'];
 function stripServerTs(o) {
   const c = { ...o }; delete c._updatedServer;
   // Firestoreの時刻型は文字にしておく（JSONにそのまま入らないため）
@@ -11426,7 +11703,7 @@ function lockOldVersion(v) {
       if (!confirm(`公開中の版を v${APP_VERSION} に戻したのは「わざと」ですか？\n\n（不具合で前の版に戻した時だけ「OK」。単に再読み込みしていないだけなら「キャンセル」して再読み込みしてください）`)) return;
       try {
         await createAutoBackup(`v${APP_VERSION}に戻す前`);
-        if (!backupBlocked()) await fsSetDoc(doc(state.db, META_COLLECTION, 'app'), { version: APP_VERSION, at: isoNow(), by: getMe() || '', rolledBack: true });
+        if (!backupBlocked()) { await fsSetDoc(doc(state.db, META_COLLECTION, 'app'), { version: APP_VERSION, at: isoNow(), by: getMe() || '', rolledBack: true }); await syncBumpEpoch(); }   // 版を戻した間の書き込みは _u が無いので、全員に全部読み直してもらう
         writeLocked = false; state.safeReady = true;
         bar.remove();
         toast(`✓ v${APP_VERSION} を公開中の版にしました`);
@@ -11448,7 +11725,7 @@ async function ensureSafeVersion() {
     // 新しい版を初めて開いた: 何かを書き込む前に全データを保存
     try { await createAutoBackup(stored ? `v${stored}→v${APP_VERSION} 更新前` : `v${APP_VERSION} 初回`); }
     catch (e) { backupOk = false; console.error('auto backup', e); }
-    try { if (!backupBlocked()) await fsSetDoc(doc(state.db, META_COLLECTION, 'app'), { version: APP_VERSION, at: isoNow(), by: getMe() || '' }); }
+    try { if (!backupBlocked()) { await fsSetDoc(doc(state.db, META_COLLECTION, 'app'), { version: APP_VERSION, at: isoNow(), by: getMe() || '' }); await syncBumpEpoch(true); } }   // 新しい版を出した: 全員一度全部読み直す
     catch (e) { console.error('version write', e); }
   } else {
     // 毎日1回の自動バックアップ（最後のバックアップから24時間以上たっていたら）
@@ -11858,6 +12135,7 @@ async function restoreFromAutoBackup(b) {
       lines.push(`${key}: ${arr.length}件`);
     }
     logBulkHistory(COLLECTION, `自動バックアップ「${fmtDateTime(b.at)}」の時点に全体を戻した（${lines.join(' / ')}）`);
+    await syncBumpEpoch();   // 全員の端末に「全部読み直して」と知らせる
     alert('この時点に戻しました\n' + lines.join('\n'));
   } catch (e) { alert('戻せませんでした: ' + e.message); }
   finally { showLoading(false); }
@@ -11908,6 +12186,7 @@ document.getElementById('restoreFile').addEventListener('change', async e => {
       lines.push(`${key}: 追加 ${toAdd.length} / スキップ ${arr.length - toAdd.length}`);
     }
     logBulkHistory(COLLECTION, `バックアップファイルから復元（${lines.join(' / ') || '追加なし'}）`);
+    await syncBumpEpoch();
     alert('復元完了\n' + (lines.join('\n') || '追加可能なデータなし'));
   } catch (err) { alert('復元失敗: ' + err.message); }
   finally { showLoading(false); e.target.value = ''; }
@@ -12141,7 +12420,7 @@ const VAULT_COLLECTIONS = [
   ['records', 'crm_customers'], ['deals', 'crm_deals'], ['chatter', 'crm_chatter'], ['calls', 'crm_calls'],
   ['events', 'crm_events'], ['todos', 'crm_todos'], ['chatlog', 'crm_chatlog'], ['history', 'crm_history'], ['notifications', 'crm_notifications'], ['meta', 'crm_meta']
 ];
-const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests', 'crm_chatimg'];
+const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests', 'crm_chatimg', 'crm_tomb'];
 state.wipeGate = false;
 
 function iAmWiper() {
@@ -12206,6 +12485,7 @@ function clearLocalTraces() {
   wipeSetFlag(true);
 }
 function enterWipedMode() {
+  syncClearAll();
   writeLocked = true; state.wipeWriteStop = true;
   if (state.wipeGate === 'vault') { renderVaultPage(); return; }
   state.wipeGate = 'wiped';
@@ -12694,6 +12974,7 @@ async function vaultRestore(payload) {
     }
     if (b) await b.commit();
   }
+  await syncBumpEpoch();   // 戻した物は _u が付いていないので、全員に全部読み直してもらう
   // メンバー一覧は最後に戻す
   if (accessDoc) await restoreAccessDoc(accessDoc);
   await fsSetDoc(doc(state.db, PUBLIC_COLLECTION, PUBLIC_DOC), { wiped: false, at: new Date().toISOString() });
@@ -12703,6 +12984,8 @@ async function vaultRestore(payload) {
 async function initApp() {
   state.isInitialLoad = true;
   showLoading(true);
+  await syncLoadEpoch();
+  if (!state.appEntered) return;
   subscribeAll();
   subscribeChatter();
   subscribeDeals();
