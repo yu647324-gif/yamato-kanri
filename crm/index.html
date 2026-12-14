@@ -2941,7 +2941,7 @@ import {
 import {
   getFirestore, collection, doc, setDoc as fsSetDoc, getDoc, getDocs, deleteDoc as fsDeleteDoc,
   query, where, onSnapshot, serverTimestamp, writeBatch as fsWriteBatch,
-  updateDoc as fsUpdateDoc, arrayUnion, arrayRemove, deleteField, orderBy, limit, Timestamp, getCountFromServer
+  updateDoc as fsUpdateDoc, arrayUnion, arrayRemove, deleteField, orderBy, limit, Timestamp, getCountFromServer, increment
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 
 'use strict';
@@ -4133,7 +4133,8 @@ async function checkGoogleAccess(user) {
 async function enterApp(method) {
   if (state.appEntered) return;
   state.appEntered = true;
-  setTimeout(() => { capCheck(false).catch(() => {}); }, 30000);   // 開いて30秒後に容量を見積もる（重い読み込みと重ねない）
+  setTimeout(() => { capCheck(false).catch(() => {}); }, 30000);
+  setTimeout(() => { usageRecord(); }, 40000);   // 今日開いた回数・読み込みの見積もりを足す   // 開いて30秒後に容量を見積もる（重い読み込みと重ねない）
   state.loginMethod = method;
   if (method !== 'google') state.lockedName = '';
   googleError.textContent = '';
@@ -9061,6 +9062,23 @@ async function capLoadCounts(force) {
   state.capCounts = out;
   try { localStorage.setItem('yamato-crm-capcounts', JSON.stringify(out)); } catch {}
 }
+// 今日チーム全体で何回開いたか・どれだけ読んだか（見積もり）を数える。1回開くごとに1回だけ書く
+// 開いた時点でデータが揃ってから（約40秒後）その時の件数を足す。7日より前の日は消す
+async function usageRecord() {
+  if (!state.db || !state.appEntered || writeLocked || typeof increment !== 'function') return;
+  const n = state.records.length + state.deals.length + state.chatter.length + state.calls.length + state.events.length + state.todos.length + 30;
+  const day = todayStr().replace(/-/g, '');
+  const ref = doc(state.db, META_COLLECTION, 'usage');
+  try {
+    const cur = await getDoc(ref); const data = cur.exists() ? cur.data() : {};
+    const upd = { [`d${day}`]: { opens: increment(1), reads: increment(n) }, updatedAt: isoNow() };
+    const old = Object.keys(data).filter(k => /^d\d{8}$/.test(k) && k < 'd' + (dd => `${dd.getFullYear()}${String(dd.getMonth() + 1).padStart(2, '0')}${String(dd.getDate()).padStart(2, '0')}`)(new Date(Date.now() - 7 * 86400000)));
+    old.forEach(k => { upd[k] = deleteField(); });
+    await setDoc(ref, upd, { merge: true });
+    state.usageToday = { opens: ((data[`d${day}`] || {}).opens || 0) + 1, reads: ((data[`d${day}`] || {}).reads || 0) + n };
+    capRender();
+  } catch (e) { console.warn('usage', e); }
+}
 function capEstimate() {
   const live = capBytes(state.records) + capBytes(state.deals) + capBytes(state.chatter) + capBytes(state.calls) + capBytes(state.events) + capBytes(state.todos);
   const nb = Array.isArray(state.backupIndex) ? Math.max(state.backupIndex.length, 1) : BACKUP_KEEP;
@@ -9073,15 +9091,16 @@ function capEstimate() {
     images: (Number(c.imgs) || 0) * 300000
   };
   const total = Object.values(parts).reduce((a, b) => a + b, 0);
-  const perOpen = state.records.length + state.deals.length + state.chatter.length + state.calls.length + state.events.length + state.todos.length + 20;
-  return { parts, total, pct: total / CAP_LIMIT, perOpen, historyUnknown: c.history == null };
+  const perOpen = state.records.length + state.deals.length + state.chatter.length + state.calls.length + state.events.length + state.todos.length + 30;
+  return { parts, total, pct: total / CAP_LIMIT, perOpen, historyUnknown: c.history == null, today: state.usageToday || null };
 }
 const capMB = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + 'MB';
 function capRender() {
   const e = state.cap = capEstimate();
   const level = e.pct >= CAP_DANGER ? 'danger' : e.pct >= CAP_WARN ? 'warn' : 'ok';
-  const readsPerDay = e.perOpen * 60;   // 目安: 4人 × 1日15回ほど開く
-  const readLevel = readsPerDay > 50000 * CAP_DANGER ? 'danger' : readsPerDay > 50000 * CAP_WARN ? 'warn' : 'ok';
+  // 読み込み: 今日チームで実際に開いた回数から見積もる（数えていない時は警告を出さない）
+  const readsToday = e.today ? e.today.reads * 1.3 : 0;   // 開いている間の更新の分を3割足す
+  const readLevel = !e.today ? 'ok' : readsToday > 50000 * CAP_DANGER ? 'danger' : readsToday > 50000 * CAP_WARN ? 'warn' : 'ok';
   const pill = document.getElementById('capPill');
   if (pill) {
     const bad = level !== 'ok' || readLevel !== 'ok';
@@ -9095,7 +9114,7 @@ function capRender() {
     box.innerHTML = `<div class="cap-meter ${level}"><div class="cap-fill" style="width:${bar}%"></div></div>
       <div class="cap-line"><b>容量の見積もり：${capMB(e.total)} / 1GB（${(e.pct * 100).toFixed(1)}%）</b> ${level === 'danger' ? '🔴 危険' : level === 'warn' ? '🟡 注意' : '🟢 大丈夫'}</div>
       <div class="cap-sub">顧客・商談・チャッターなど ${capMB(e.parts.data)} ／ 自動バックアップ ${capMB(e.parts.backups)} ／ 変更履歴 ${e.historyUnknown ? '（数えられませんでした）' : capMB(e.parts.history)} ／ 匠の過去リード ${capMB(e.parts.takumi)} ／ チャッターの画像 ${capMB(e.parts.images)}</div>
-      <div class="cap-sub">1回開くと約${e.perOpen.toLocaleString()}件を読み込みます（4人×1日15回で約${readsPerDay.toLocaleString()}回 ／ 無料枠5万回）${readLevel === 'danger' ? ' 🔴 危険' : readLevel === 'warn' ? ' 🟡 注意' : ''}</div>
+      <div class="cap-sub">1回開くと約${e.perOpen.toLocaleString()}件を読み込みます。${e.today ? `今日はチームで${e.today.opens}回開いて、読み込みは約${Math.round(readsToday).toLocaleString()}回（無料枠5万回/日）${readLevel === 'danger' ? ' 🔴 危険' : readLevel === 'warn' ? ' 🟡 注意' : ' 🟢'}` : '今日の回数はまだ数えていません'}</div>
       <div class="cap-sub">70%を超えると、自動バックアップを10個→5個に減らして空きを作ります。85%を超えたら赤で知らせます。正確な量はFirebaseの「使用量」で確認できます。</div>`;
   }
   return e;
