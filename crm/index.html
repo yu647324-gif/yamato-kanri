@@ -4631,7 +4631,7 @@ function syncOnSnapshot(coll, fullQuery, cb, onErr, opts) {
     const out = [];
     const take = (id, raw, pending) => {
       const d = syncPlain(raw);
-      if (!pending) { st.prev.delete(id); const u = tsMs(raw && raw._u); if (u > st.maxU) st.maxU = u; }
+      if (!pending) { st.prev.delete(id); const u = Math.max(tsMs(raw && raw._u), tsMs(raw && raw._updatedServer)); if (u > st.maxU) st.maxU = u; }   // どちらもサーバーの時刻
       else if (st.prev.has(id) && st.map.has(id)) return;   // 自分の書き込みはもう出してある
       st.map.set(id, d); out.push({ type: 'modified', doc: { id, data: () => d } });
     };
