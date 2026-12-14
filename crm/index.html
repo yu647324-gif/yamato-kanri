@@ -288,6 +288,23 @@ button { font-family: inherit; cursor: pointer; }
 .tk-panel { max-height: 50vh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 .tk-item .tk-name, #tk-title { overflow-wrap: anywhere; word-break: break-all; }
 .tk-kv .tel-link { display: inline-flex; align-items: center; min-height: 44px; }
+.case-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 14px 4px; }
+.case-chip { min-height: 44px; padding: 6px 14px; border-radius: 22px; border: 1px solid var(--border); background: var(--bg2, transparent); color: inherit; font-size: 14px; cursor: pointer; }
+.case-chip.on { background: var(--accent, #2563eb); color: #fff; border-color: transparent; }
+.case-chip.extra { border-style: dashed; }
+.case-chip .case-n { font-size: 12px; opacity: .8; margin-left: 4px; } .case-chip .case-n s { color: #dc2626; margin-left: 2px; }
+.case-chip.on .case-n s { color: #fecaca; }
+.case-title { padding: 4px 14px 8px; font-weight: 700; font-size: 14px; }
+.case-cancel { color: #dc2626 !important; text-decoration: line-through; text-decoration-color: #dc2626; text-decoration-thickness: 2px; }
+.case-cancel-st { color: #dc2626; font-weight: 700; }
+.case-row-cancel td { opacity: .85; }
+#casesTable tr[data-id] { cursor: pointer; }
+@media (min-width: 641px) and (max-width: 1500px) { .nav-tab { padding: 0 8px; gap: 3px; font-size: 12.5px; } }
+@media (min-width: 641px) and (max-width: 1180px) { .nav-tab .nav-ic { display: none; } }
+@media (min-width: 641px) { #casesTable td:nth-child(4) a, #casesTable td:nth-child(5) a { display: inline-block; max-width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; } }
+.case-cancel-st { white-space: nowrap; }
+.case-chip.on .case-n s { color: #fff; opacity: .9; }
+#casesTable a.ext { display: inline-block; padding: 6px 0; }
 .phone-check { margin: 10px 14px 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .phone-check.ok { background: rgba(22,163,74,.12); color: #15803d; border: 1px solid #16a34a; }
 .phone-check.ng { background: rgba(220,38,38,.12); color: #dc2626; border: 1px solid #dc2626; }
@@ -1128,7 +1145,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v35</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v36</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1139,6 +1156,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
       <button class="nav-tab" data-tab="deals"><span class="nav-ic">🤝</span> <span class="nav-lb">商談</span> <span class="badge" id="dealBadge" title="前にこのタブを開いてから増えた件数（開くと0）">0</span></button>
       <button class="nav-tab" data-tab="payments"><span class="nav-ic">💰</span> <span class="nav-lb">入金管理</span> <span class="badge orange" id="paymentsBadge" style="display:none;" title="期限切れの未入金（入金されると減る）">0</span></button>
       <button class="nav-tab" data-tab="active"><span class="nav-ic">🔄</span> <span class="nav-lb">進行中</span> <span class="badge" id="activeBadge" title="前にこのタブを開いてから新しく受注した件数（開くと0）">0</span></button>
+      <button class="nav-tab" data-tab="cases"><span class="nav-ic">📚</span> <span class="nav-lb">事例</span></button>
       <button class="nav-tab" data-tab="dup" hidden><span class="nav-ic">🔍</span> <span class="nav-lb">重複</span></button>
       <button class="nav-tab" data-tab="reports"><span class="nav-ic">📈</span> <span class="nav-lb">レポート</span></button>
       <button class="nav-tab" data-tab="settings"><span class="nav-ic">⚙️</span> <span class="nav-lb">設定</span></button>
@@ -1676,6 +1694,32 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
     </section>
 
     <!-- ACTIVE CONTRACTS -->
+    <section class="view" id="view-cases">
+      <div class="section-head">
+        <div>
+          <div class="section-title"><span class="eyebrow">// CASES</span></div>
+          <div style="font-size: 22px; font-weight: 700; margin-top: 6px;">商材ごとの契約一覧（事例）</div>
+          <p class="section-sub">商材を押すと、その商材を契約した会社が出ます。解約は赤い取り消し線。商材は「設定 → 商材マスタ」に合わせて増減します</p>
+        </div>
+        <div class="section-actions"><button class="btn-action" id="casesCopy" type="button">📋 進行中をコピー</button></div>
+      </div>
+      <div class="panel">
+        <div id="casesChips" class="case-chips"></div>
+        <div class="search-bar">
+          <select id="casesShow" aria-label="表示"><option value="all">進行中＋解約（解約は赤線）</option><option value="on">進行中だけ</option><option value="off">解約だけ</option></select>
+          <select id="casesCo" aria-label="会社"><option value="">全会社</option><option value="yamato">大和</option><option value="kizuna">絆</option><option value="none">会社未設定</option></select>
+        </div>
+        <div id="casesTitle" class="case-title"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>屋号</th><th>状態</th><th>契約日</th><th>URL</th><th>制作物</th><th>ほかの商材</th></tr></thead>
+            <tbody id="casesTable"></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="casesPagination"></div>
+      </div>
+    </section>
+
     <section class="view" id="view-active">
       <div class="section-head">
         <div>
@@ -2864,7 +2908,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 35;
+const APP_VERSION = 36;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -3499,7 +3543,7 @@ function buildOrdersListHTML(rec) {
   addOrdersOf(rec).forEach(o => {
     const op = pays.filter(p => p.addOrder && p.dealId === o.dealId);
     rows.push({ tag: '追加', name: o.dealName || '追加受注', dealId: o.dealId, date: o.orderDate, init: o.init_amount, monthly: o.monthly_amount,
-      st: o.cancelled_date ? `解約(${fmtDate(o.cancelled_date)})` : o.m3_paid_date && Number(o.monthly_amount) > 0 ? '継続中' : '契約中', sum: summary(op) });
+      st: (rec.phase === 'cancelled' || rec.phase === 'lost') && !o.cancelled_date ? '解約' : o.cancelled_date ? `解約(${fmtDate(o.cancelled_date)})` : o.m3_paid_date && Number(o.monthly_amount) > 0 ? '継続中' : '契約中', sum: summary(op) });
   });
   state.deals.filter(d => d.customerId === rec.id && d.dealPhase === 'changed').forEach(d => {
     rows.push({ tag: '置換済', name: d.dealName, dealId: d.id, date: d.closeDate, init: d.amount_init, monthly: d.amount_monthly, st: '契約変更で置き換え', old: true });
@@ -3577,7 +3621,7 @@ function unsplitWonDeals(rec) {
 
 // ================== スマホ用: 一覧表のセルに列見出しを付ける ==================
 // thead の見出しを各セルの data-label に入れる。CSS(640px以下)でカード表示にした時の左ラベルになる
-const M_CARD_TABLES = ['leadListTable', 'dealTable', 'allTable', 'paymentsTable', 'activeTable', 'dupTable', 'slotTable'];
+const M_CARD_TABLES = ['leadListTable', 'dealTable', 'allTable', 'paymentsTable', 'activeTable', 'casesTable', 'dupTable', 'slotTable'];
 function labelTableCells(tbody) {
   const table = tbody && tbody.closest('table');
   if (!table) return;
@@ -4372,7 +4416,7 @@ async function addActivity(rec, type, text) {
 }
 
 // ============== TAB SWITCH ==============
-const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','dup','reports','settings','record','dealpage'];
+const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','cases','dup','reports','settings','record','dealpage'];
 // タブ切替はURL（#/タブ名）経由で行う。戻るボタン・ブックマークが効くようにするため
 function switchTab(name) { navigate({ type: 'tab', name }); if (name === 'settings' && iAmAdmin()) loadRequests().then(renderAccessPanel); }
 function showTab(name) {
@@ -4392,6 +4436,7 @@ function showTab(name) {
   else if (name === 'deals') renderDealList();
   else if (name === 'payments') renderPayments();
   else if (name === 'active') renderActive();
+  else if (name === 'cases') renderCases();
   else if (name === 'dup') renderDup();
   else if (name === 'chatter') renderChatter();
   else if (name === 'todo') renderTodo();
@@ -4441,6 +4486,7 @@ function renderAll() {
   else if (active === 'all') renderAllTable();
   else if (active === 'payments') renderPayments();
   else if (active === 'active') renderActive();
+  else if (active === 'cases') renderCases();
   else if (active === 'dup') renderDup();
   else if (active === 'chatter') renderChatter();
   else if (active === 'calendar') renderCalendar();
@@ -5510,6 +5556,7 @@ function subscribeMeta() {
     renderBackupList();
     if (currentRoute.type !== 'tab') refreshOpenPage();
     if (document.querySelector('.nav-tab.active')?.dataset.tab === 'calendar') renderCalendar();
+    if (document.querySelector('.nav-tab.active')?.dataset.tab === 'cases') renderCases();
   }, err => console.error('meta onSnapshot:', err));
 }
 function memberOptions(selected) {
@@ -5657,6 +5704,7 @@ function subscribeDeals() {
     else if (active === 'dashboard') renderDashboard();
     else if (active === 'reports') renderPerformance();
     else if (active === 'settings') renderTaxPanel();   // 税込チェックは商談の印も見るので、商談が変わったら出し直す
+    else if (active === 'cases') renderCases();   // 1件目の商材は商談から見る
   }, err => console.error('deals onSnapshot:', err));
 }
 
@@ -7844,7 +7892,7 @@ function monthInCallsWindow(y, m) { return new Date(y, m, 1).getTime() >= callsC
 // ==================================================================
 // ============ 会社ごとのURL / 全画面ページ（Salesforce型） ============
 // ==================================================================
-const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','dup','reports','settings']);
+const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','cases','dup','reports','settings']);
 let currentRoute = { type: 'tab', name: 'dashboard' };
 function parseHash() {
   const h = String(location.hash || '').replace(/^#\/?/, '');
@@ -8643,6 +8691,117 @@ async function tkImport(file) {
   finally { btn.disabled = false; }
 }
 document.getElementById('tkImportBtn').addEventListener('click', () => tkImport(document.getElementById('tkFile').files[0]));
+
+// ============== 事例（商材ごとの契約一覧） ==============
+// 商材マスタ（設定）の並びでボタンを出す。マスタに無い名前・商材未設定も消さずに別ボタンで出す
+// 1社×1商材で1行。1件目の受注と追加受注に同じ商材があれば1行にまとめ、どれか続いていれば「進行中」
+state.casesProd = null; state.casesShow = 'all'; state.casesCo = ''; state.casesPage = 1;
+const CASE_NONE = '__none__';
+function caseRows() {
+  const map = new Map();
+  state.records.forEach(r => {
+    if (!r || recKind(r) === 'lead') return;
+    const g = PHASE_MAP[r.phase] && PHASE_MAP[r.phase].group;
+    if (g !== 'active' && r.phase !== 'cancelled') return;
+    const allCancel = r.phase === 'cancelled';
+    const put = (names, date, cancelled, cancelDate) => {
+      (names.length ? names : [CASE_NONE]).forEach(n => {
+        const key = r.id + '\u0001' + n;
+        const cur = map.get(key);
+        if (!cur) { map.set(key, { r, name: n, date: date || '', cancelled, cancelDate: cancelled ? (cancelDate || '') : '' }); return; }
+        if (date && (!cur.date || date < cur.date)) cur.date = date;
+        if (!cancelled) { cur.cancelled = false; cur.cancelDate = ''; }
+        else if (cur.cancelled && cancelDate && cancelDate > cur.cancelDate) cur.cancelDate = cancelDate;
+      });
+    };
+    // 取引先の product は「1件目＋追加受注」の商材を足したもの。1件目の商材は1件目の商談から取り、
+    // 商談が見つからない古いデータは「追加受注に無い商材」を1件目とみなす（追加だけ解約した商材が「進行中」に化けないように）
+    const aos = addOrdersOf(r);
+    const pd = r.primaryDealId ? state.deals.find(x => x.id === r.primaryDealId) : null;
+    const aoNames = new Set(aos.flatMap(o => splitProducts(o.product)));
+    const all = splitProducts(r.product), rest = all.filter(n => !aoNames.has(n));
+    const primNames = pd && String(pd.product || '').trim() ? splitProducts(pd.product) : (rest.length ? rest : all);
+    if (primNames.length || !aos.length) put(primNames, String(r.orderDate || r.contract_start || '').slice(0, 10), allCancel, r.cancel_date);
+    aos.forEach(o => { const ns = splitProducts(o.product); if (ns.length || !all.length) put(ns, String(o.orderDate || '').slice(0, 10), allCancel || !!o.cancelled_date, o.cancelled_date || r.cancel_date); });
+  });
+  return [...map.values()];
+}
+function caseProducts(rows) {
+  const master = productList().filter(Boolean);
+  const set = new Set(master);
+  const extra = [...new Set(rows.map(x => x.name).filter(n => n !== CASE_NONE && !set.has(n)))].sort((a, b) => a.localeCompare(b, 'ja'));
+  const out = master.map(n => ({ name: n, extra: false })).concat(extra.map(n => ({ name: n, extra: true })));
+  if (rows.some(x => x.name === CASE_NONE)) out.push({ name: CASE_NONE, extra: true });
+  return out;
+}
+const caseProdLabel = n => n === CASE_NONE ? '商材未設定' : n;
+function caseStatus(x) {
+  if (x.cancelled) return `<span class="case-cancel-st">解約${x.cancelDate ? '（' + esc(fmtDate(x.cancelDate)) + '）' : ''}</span>`;
+  const st = prodStageOf(x.r);
+  return esc(st ? prodLabel(st) : (PHASE_MAP[x.r.phase] ? PHASE_MAP[x.r.phase].label : ''));
+}
+function caseFiltered() {
+  const rows = caseRows();
+  const prods = caseProducts(rows);
+  if (!prods.some(p => p.name === state.casesProd)) state.casesProd = prods.length ? prods[0].name : null;
+  let list = rows.filter(x => x.name === state.casesProd);
+  if (state.casesCo) list = list.filter(x => coOf(x.r) === (state.casesCo === 'none' ? '' : state.casesCo));
+  const counts = { all: list.length, on: list.filter(x => !x.cancelled).length };
+  if (state.casesShow === 'on') list = list.filter(x => !x.cancelled);
+  else if (state.casesShow === 'off') list = list.filter(x => x.cancelled);
+  list.sort((a, b) => (a.cancelled - b.cancelled) || String(b.date).localeCompare(String(a.date)) || String(a.r.name || '').localeCompare(String(b.r.name || ''), 'ja'));
+  return { rows, prods, list, counts };
+}
+function renderCases() {
+  const box = document.getElementById('casesChips'); if (!box) return;
+  const { rows, prods, list, counts } = caseFiltered();
+  box.innerHTML = prods.map(p => {
+    const rs = rows.filter(x => x.name === p.name); const on = rs.filter(x => !x.cancelled).length;
+    return `<button type="button" class="case-chip${p.name === state.casesProd ? ' on' : ''}${p.extra ? ' extra' : ''}" data-cp="${esc(p.name)}" title="${p.extra ? (p.name === CASE_NONE ? '商材が入っていない契約' : '商材マスタに無い名前（名前を変えた・消した商材）') : ''}">${esc(caseProdLabel(p.name))}${p.extra && p.name !== CASE_NONE ? ' ⚠' : ''} <span class="case-n">${on}社${rs.length - on ? ` <s>解約${rs.length - on}</s>` : ''}</span></button>`;
+  }).join('') || '<span style="color:var(--text3)">商材マスタが空です（設定で追加）</span>';
+  box.querySelectorAll('[data-cp]').forEach(b => b.addEventListener('click', () => { state.casesProd = b.dataset.cp; state.casesPage = 1; renderCases(); }));
+  document.getElementById('casesTitle').textContent = state.casesProd == null ? '' : `${caseProdLabel(state.casesProd)}：進行中 ${counts.on}社 ／ 解約 ${counts.all - counts.on}社`;
+  const tb = document.getElementById('casesTable');
+  const PS = 50;
+  const pages = Math.max(1, Math.ceil(list.length / PS)); if (state.casesPage > pages) state.casesPage = pages;
+  const page = list.slice((state.casesPage - 1) * PS, state.casesPage * PS);
+  if (!page.length) {
+    tb.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">∅</div><div class="empty-text">該当する契約がありません</div></div></td></tr>`;
+  } else {
+    tb.innerHTML = page.map(x => {
+      const r = x.r;
+      const others = [...new Set(rows.filter(y => y.r === r && y.name !== x.name && y.name !== CASE_NONE).map(y => y.name))];
+      const works = worksOf(r).filter(w => w.url).slice(0, 3);
+      return `<tr data-id="${esc(r.id)}"${x.cancelled ? ' class="case-row-cancel"' : ''}>
+        <td><strong class="${x.cancelled ? 'case-cancel' : ''}">${esc(r.name || '（名前なし）')}</strong>${coTag(r)}${r.industry ? `<div style="font-size:11px;color:var(--text3);">${esc(r.industry)}</div>` : ''}</td>
+        <td>${caseStatus(x)}</td>
+        <td class="mono" style="font-size:12px;">${x.date ? esc(fmtDate(x.date)) : '—'}</td>
+        <td style="font-size:12px; max-width:240px; overflow:hidden; text-overflow:ellipsis;">${r.url ? extLink(r.url) : '—'}</td>
+        <td style="font-size:12px;">${works.length ? works.map(w => extLink(w.url, (w.type ? w.type + '：' : '') + (w.title || w.url))).join('<br>') : '—'}</td>
+        <td style="font-size:12px;">${others.length ? others.map(esc).join('、') : '—'}</td>
+      </tr>`;
+    }).join('');
+    tb.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', e => { if (e.target.closest('a')) return; openDetail(tr.dataset.id); }));
+  }
+  if (typeof labelTableCells === 'function') labelTableCells(tb);
+  renderPagination('casesPagination', list.length, state.casesPage, p => { state.casesPage = p; renderCases(); });
+}
+// 事例を渡す時用: 今の一覧（進行中だけ）を文字でコピー
+async function copyCases() {
+  const { list } = caseFiltered();
+  const on = list.filter(x => !x.cancelled);
+  if (!on.length) { toast('進行中の契約がありません', true); return; }
+  const text = `【${caseProdLabel(state.casesProd)}の事例】\n` + on.map(x => [x.r.name, x.r.url, ...worksOf(x.r).filter(w => w.url).map(w => `${w.title || w.type || '制作物'}: ${w.url}`)].filter(Boolean).join('\n')).join('\n\n');
+  try { await navigator.clipboard.writeText(text); toast(`✓ ${on.length}社をコピーしました`); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove();
+    toast(ok ? `✓ ${on.length}社をコピーしました` : 'コピーできませんでした', !ok);
+  }
+}
+document.getElementById('casesShow').addEventListener('change', e => { state.casesShow = e.target.value; state.casesPage = 1; renderCases(); });
+document.getElementById('casesCo').addEventListener('change', e => { state.casesCo = e.target.value; state.casesPage = 1; renderCases(); });
+document.getElementById('casesCopy').addEventListener('click', copyCases);
 
 function nameCls(r) { return r && r.phase === 'cancelled' ? ' class="name-cancel"' : ''; }
 function renderAllTable() {
