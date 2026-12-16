@@ -203,6 +203,10 @@ button { font-family: inherit; cursor: pointer; }
 .ch-type.nagare { background: rgba(232,163,61,0.15); color: #e8a33d; }
 .ch-type.manual { background: var(--surface3); color: var(--text2); }
 .ch-body { font-size: 14px; line-height: 1.75; color: var(--text); white-space: pre-wrap; word-break: break-word; }
+.ch-fold .ch-fold-body { max-height: calc(1.75em * 6 + 2px); overflow: hidden; position: relative; transition: max-height .25s ease; }
+.ch-fold .ch-fold-body::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2.2em; background: linear-gradient(to bottom, transparent, var(--surface, #fff)); pointer-events: none; }
+.ch-fold.open .ch-fold-body { max-height: none; } .ch-fold.open .ch-fold-body::after { display: none; }
+.ch-fold-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; margin-top: 2px; border: 0; background: none; color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; }
 .ch-link { display: inline-block; margin-top: 9px; font-size: 12px; color: var(--accent); cursor: pointer; text-decoration: underline; }
 .ch-actions { display: flex; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
 .ch-act { background: none; border: none; color: var(--text3); font-size: 12px; display: flex; align-items: center; gap: 5px; padding: 4px 0; min-height: 32px; }
@@ -1183,7 +1187,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v38</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v39</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -2950,7 +2954,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 38;
+const APP_VERSION = 39;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -5398,6 +5402,29 @@ const chImgClose = () => { const v = document.getElementById('chImgView'); if (!
 document.getElementById('chImgView').addEventListener('click', chImgClose);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') chImgClose(); });
 
+// ============== 長い投稿は折りたたむ（最初の6行だけ出して「続きを見る」） ==============
+const CH_FOLD_LINES = 6;
+function chFoldHTML(html, rawText, cls, style) {
+  const lines = String(rawText || '').split('\n');
+  const long = lines.length > CH_FOLD_LINES + 1 || String(rawText || '').length > 420;
+  const st = style ? ` style="${style}"` : '';
+  if (!long) return `<div class="${cls}"${st}>${html}</div>`;
+  const hidden = Math.max(0, lines.length - CH_FOLD_LINES);
+  return `<div class="ch-fold" data-fold="1"><div class="${cls} ch-fold-body"${st}>${html}</div><button type="button" class="ch-fold-btn" aria-expanded="false">▼ 続きを見る${hidden ? `（あと${hidden}行）` : ''}</button></div>`;
+}
+function chFoldBind(root) {
+  (root || document).querySelectorAll('.ch-fold[data-fold="1"]').forEach(box => {
+    box.dataset.fold = '2';
+    const btn = box.querySelector('.ch-fold-btn');
+    btn.addEventListener('click', () => {
+      const open = box.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '▲ 閉じる' : btn.dataset.label || '▼ 続きを見る';
+      if (!open) box.scrollIntoView({ block: 'nearest' });
+    });
+    btn.dataset.label = btn.textContent;
+  });
+}
 // ============== メンション・通知（🔔） ==============
 // 通知は crm_notifications に「宛先のGoogleメール」付きで保存。読めるのは宛先の本人だけ（ルールで制限）
 const NOTIF_COLLECTION = 'crm_notifications';
@@ -5675,7 +5702,7 @@ function renderChatter() {
         <span class="ch-type ${t.cls}">${esc(t.label)}</span>
         ${me && post.author === me ? `<button class="ch-del" data-del="${esc(post.id)}" title="削除">×</button>` : ''}
       </div>
-      <div class="ch-body">${highlightMentions(linkifyText(post.text))}</div>${chImgsHTML(post)}
+      ${chFoldHTML(highlightMentions(linkifyText(post.text)), post.text, 'ch-body')}${chImgsHTML(post)}
       ${post.recordId ? `<a class="ch-link" href="${routeHash({ type: 'account', id: post.recordId })}" data-open="${esc(post.recordId)}">🔗 <span${nameCls(state.records.find(r => r.id === post.recordId))}>${esc((state.records.find(r => r.id === post.recordId) || {}).name || post.recordName || '顧客を開く')}</span></a>` : ''}
       <div class="ch-actions">
         <button class="ch-act ${liked ? 'liked' : ''}" data-like="${esc(post.id)}">👍 いいね${likes.length ? ' ' + likes.length : ''}</button>
@@ -5706,6 +5733,7 @@ function renderChatter() {
 
 function bindChatterEvents() {
   chImgFill(document);
+  chFoldBind(document.getElementById('chFeed') || document);
   document.querySelectorAll('[data-like]').forEach(el => el.addEventListener('click', async () => {
     if (!ensureMe()) return;
     const post = state.chatter.find(x => x.id === el.dataset.like); if (!post) return;
@@ -8644,7 +8672,7 @@ function renderRecordSide(rec) {
         <span class="ch-type ${t.cls}">${esc(t.label)}</span>${pp.archived ? '<span style="font-size:10px; color:var(--text3);">60日より前（保管）</span>' : ''}
         <span style="color:var(--text3); font-size:11px;">${esc(pp.author || '—')} · ${esc(pp.createdAt ? fmtDateTime(pp.createdAt) : '')}</span>
       </div>
-      <div style="white-space:pre-wrap; line-height:1.6;">${linkifyText(pp.text)}</div>
+      ${chFoldHTML(linkifyText(pp.text), pp.text, 'ch-body', 'font-size:13px; line-height:1.6;')}
       ${(pp.comments || []).length ? `<div style="font-size:11px; color:var(--text2); margin-top:4px;">💬 ${(pp.comments || []).map(c => `${esc(c.author || '')}: ${linkifyText(c.text)}`).join(' ／ ')}</div>` : ''}
     </div>`;
   }).join('') : `<div class="rel-empty">${(state.chatlogCache && state.chatlogCache[rec.id] && state.chatlogCache[rec.id].loading) ? '読み込み中…' : (state.chatlogCache && state.chatlogCache[rec.id] && state.chatlogCache[rec.id].failed) ? '60日より前の投稿を読み込めませんでした（電波を確かめてください）' : 'この会社の投稿はまだありません'}</div>`;
@@ -8672,6 +8700,7 @@ function renderRecordSide(rec) {
     relPanel('💬 チャッター（全期間）', posts.length, '', postsHTML);
 
   bindContractPanel(el);
+  chFoldBind(el);
   el.querySelectorAll('.todo-side').forEach(bindTodoRows);
   ['ad-start', 'ad-stop'].forEach(i => { const x = document.getElementById(i); if (x) ['input', 'change'].forEach(evn => x.addEventListener(evn, () => { x.dataset.dirty = '1'; })); });
   { const b = document.getElementById('adSaveBtn'); if (b) b.addEventListener('click', () => saveAdDates(rec.id)); }
