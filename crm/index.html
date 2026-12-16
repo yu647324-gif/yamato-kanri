@@ -1018,7 +1018,7 @@ a.ext, a.tel-link { color: var(--accent); }
 .acc-btn + .acc-btn { margin-left: 12px; }
 [data-bk-restore] { margin-left: 12px; }
 @media (max-width: 900px), (pointer: coarse) {
-  #chText, #chSearch, .ch-comment-input input, #chAuthorSel, #paymentsFilter, #activeFilter,
+  #chText, #chSearch, .ch-comment-input input, #chAuthorSel, #paymentsFilter, #activeFilter, #activeSort,
   .ct-form input, .ct-form select { font-size: 16px !important; }
   #chAuthorSel { min-height: 40px; }
   .btn-action, .acc-btn, .qa { min-height: 44px !important; }
@@ -1187,7 +1187,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v39</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v40</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1807,6 +1807,12 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
               <option value="m3near">3ヶ月目近い</option>
               <option value="cancelled">解約のみ</option>
               <option value="all">全て</option>
+            </select>
+            <select id="activeSort" aria-label="並び順" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 10px; font-size:12px; border-radius:2px; font-family:'JetBrains Mono', monospace; margin-left:6px;">
+              <option value="phase">段階順</option>
+              <option value="recent">契約が新しい順</option>
+              <option value="oldest">契約が古い順</option>
+              <option value="name">屋号順</option>
             </select>
           </div>
         </div>
@@ -2954,7 +2960,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 39;
+const APP_VERSION = 40;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -3199,6 +3205,7 @@ const state = {
   allFilter: { search: '', phase: '', tag: '', sort: 'updated', page: 1 },
   paymentsFilter: 'unpaid',
   activeFilter: 'active',
+  activeSort: 'phase',
   paymentsPage: 1, activePage: 1,
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
@@ -9633,7 +9640,13 @@ function renderActive() {
   else if (state.activeFilter === 'm3near') list = list.filter(r => r.phase === 'm3_paid' && !r.m3_confirmed);
   else if (state.activeFilter === 'cancelled') list = list.filter(r => r.phase === 'cancelled');
 
-  list.sort((a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase));
+  // 並び順: 段階順（今まで通り）／契約が新しい順・古い順（一番新しい受注日。追加受注も見る）／屋号順
+  const latestOrder = r => { const ds = [String(r.orderDate || r.contract_start || '').slice(0, 10), ...addOrdersOf(r).map(o => String(o.orderDate || '').slice(0, 10))].filter(Boolean); return ds.length ? ds.sort().pop() : ''; };
+  const byPhase = (a, b) => PHASE_ORDER.indexOf(a.phase) - PHASE_ORDER.indexOf(b.phase);
+  if (state.activeSort === 'recent') list.sort((a, b) => latestOrder(b).localeCompare(latestOrder(a)) || byPhase(a, b));
+  else if (state.activeSort === 'oldest') list.sort((a, b) => (latestOrder(a) || '9').localeCompare(latestOrder(b) || '9') || byPhase(a, b));
+  else if (state.activeSort === 'name') list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'ja') || byPhase(a, b));
+  else list.sort(byPhase);
 
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   if (state.activePage > totalPages) state.activePage = totalPages;
@@ -9657,7 +9670,7 @@ function renderActive() {
     const st = prodStageOf(r);
     return `<tr data-id="${esc(r.id)}">
       <td>${phaseBadge(r.phase)}</td>
-      <td><strong${nameCls(r)}>${esc(r.name)}</strong>${nameTags(r)}${newChip('active', r)}${adTag(r)}${st && st !== 'started' ? `<span class="stage-badge">${esc(prodLabel(st))}</span>` : ''}</td>
+      <td><strong${nameCls(r)}>${esc(r.name)}</strong>${nameTags(r)}${newChip('active', r)}${adTag(r)}${st && st !== 'started' ? `<span class="stage-badge">${esc(prodLabel(st))}</span>` : ''}${state.activeSort === 'recent' || state.activeSort === 'oldest' ? (() => { const d = latestOrder(r); return d ? `<div style="font-size:11px; color:var(--text3);">契約 ${esc(fmtDate(d))}${addOrdersOf(r).length ? '（追加' + addOrdersOf(r).length + '件）' : ''}</div>` : ''; })() : ''}</td>
       <td style="font-size:11px;">${esc(plan.label)}</td>
       <td>${progressHTML}</td>
       <td class="mono">${fmtDate(r.contract_start)}</td>
@@ -11251,6 +11264,7 @@ document.getElementById('allClearBtn').addEventListener('click', () => {
 
 document.getElementById('paymentsFilter').addEventListener('change', () => { state.paymentsFilter = document.getElementById('paymentsFilter').value; state.paymentsPage = 1; renderPayments(); });
 document.getElementById('activeFilter').addEventListener('change', () => { state.activeFilter = document.getElementById('activeFilter').value; state.activeStage = null; state.activePage = 1; renderActive(); });
+document.getElementById('activeSort').addEventListener('change', () => { state.activeSort = document.getElementById('activeSort').value; state.activePage = 1; renderActive(); });
 
 // ================== TODO（その日にやること・みんなで共有） ==================
 const TODOS_COLLECTION = 'crm_todos';
