@@ -81,6 +81,8 @@
   .login-label { display: block; font-size: 11px; font-weight: 500; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.15em; margin-bottom: 10px; }
   .login-input { width: 100%; background: transparent; border: none; border-bottom: 1.5px solid var(--ink); padding: 8px 0 12px; font-size: 18px; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.3em; outline: none; transition: border-color 0.2s; min-height: var(--tap-min); }
   .login-input:focus { border-bottom-color: var(--accent); }
+  .remember-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: var(--ink-soft); cursor: pointer; min-height: 32px; }
+  .remember-row input { width: 18px; height: 18px; accent-color: var(--ink); }
   .login-error { margin-top: 14px; font-size: 12px; color: var(--warn); min-height: 16px; letter-spacing: 0.02em; line-height: 1.5; }
   .login-btn { width: 100%; margin-top: 24px; background: var(--ink); color: var(--bg); padding: 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; border-radius: 2px; transition: background 0.2s, transform 0.1s; min-height: var(--tap-min); }
   .login-btn:hover { background: var(--accent); }
@@ -662,6 +664,7 @@ service cloud.firestore {
     <div class="login-divider"></div>
     <label class="login-label" for="passwordInput">パスワード</label>
     <input type="password" id="passwordInput" class="login-input" placeholder="••••••••" autocomplete="current-password" inputmode="text" />
+    <label class="remember-row"><input type="checkbox" id="rememberLogin" /> この端末ではログインしたままにする</label>
     <div class="login-error" id="loginError"></div>
     <button class="login-btn" id="loginBtn">ログイン / Sign in</button>
     <div class="connection-status" id="connectionStatus">
@@ -1551,6 +1554,11 @@ async function tryLogin() {
     if (inputHash === PASSWORD_HASH) {
       loginError.textContent = '';
       passwordInput.value = '';
+      // 「ログインしたままにする」: この端末にだけ覚える(パスワードが変わると自動で無効)
+      try {
+        if (document.getElementById('rememberLogin').checked) localStorage.setItem(REMEMBER_KEY, inputHash);
+        else localStorage.removeItem(REMEMBER_KEY);
+      } catch {}
       showScreen('app');
       await init();
     } else {
@@ -1567,10 +1575,15 @@ async function tryLogin() {
   }
 }
 
+const REMEMBER_KEY = 'accounting-remember-login-v1';
+function rememberedLogin() {
+  try { return localStorage.getItem(REMEMBER_KEY) === PASSWORD_HASH; } catch { return false; }
+}
 loginBtn.addEventListener('click', tryLogin);
 passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(REMEMBER_KEY); } catch {}
   if (state.unsubscribe) { try { state.unsubscribe(); } catch {} state.unsubscribe = null; }
   state.incomeCache = {};
   state.expenseCache = {};
@@ -3520,9 +3533,14 @@ async function startup() {
   showLoading(true);
   try {
     await initFirebase(cfg);
-    showScreen('login');
-    updateConnectionStatus();
-    passwordInput.focus();
+    if (rememberedLogin()) {
+      showScreen('app');
+      await init();
+    } else {
+      showScreen('login');
+      updateConnectionStatus();
+      passwordInput.focus();
+    }
   } catch (e) {
     console.error('Firebase init failed:', e);
     alert('Firebase初期化に失敗しました。設定を確認してください。\n\n' + (e.message || ''));
