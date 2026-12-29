@@ -1058,12 +1058,12 @@ service cloud.firestore {
             <div class="dl-formtitle" id="ctFormTitle">会社を追加</div>
             <form class="dl-ctform" id="contractForm" novalidate>
               <div class="field"><label class="field-label" for="ctClient">会社名</label><input type="text" id="ctClient" list="ctClientList" maxlength="100" autocomplete="off" /><datalist id="ctClientList"></datalist></div>
-              <div class="field"><label class="field-label" for="ctStart">入金開始日（1回目の入金）</label><input type="date" id="ctStart" /></div>
+              <div class="field"><label class="field-label" for="ctStart">広告開始日（CRMの配信開始日）</label><input type="date" id="ctStart" /></div>
               <div class="field"><label class="field-label" for="ctMonths">契約の月数</label><input type="text" id="ctMonths" inputmode="numeric" maxlength="3" placeholder="空欄＝期限なし" /></div>
               <details class="dl-more" id="ctMore">
-                <summary>そのほか（毎月の入金日・上限・メモ・停止）</summary>
+                <summary>そのほか（毎月の区切りの日・上限・メモ・停止）</summary>
                 <div class="dl-ctform-more">
-                  <div class="field"><label class="field-label" for="ctPayDay">毎月の入金日</label><input type="text" id="ctPayDay" inputmode="numeric" maxlength="2" placeholder="入金開始日から自動" /></div>
+                  <div class="field"><label class="field-label" for="ctPayDay">毎月の区切りの日</label><input type="text" id="ctPayDay" inputmode="numeric" maxlength="2" placeholder="広告開始日から自動" /></div>
                   <div class="field"><label class="field-label" for="ctBudget">1か月の上限（円）</label><input type="text" id="ctBudget" inputmode="numeric" maxlength="12" value="1500" /></div>
                   <div class="field"><label class="field-label" for="ctAccount">広告アカウントID</label><input type="text" id="ctAccount" maxlength="40" placeholder="(任意)" autocomplete="off" /></div>
                   <div class="field"><label class="field-label" for="ctNote">メモ</label><input type="text" id="ctNote" maxlength="200" placeholder="(任意)" autocomplete="off" /></div>
@@ -1075,7 +1075,7 @@ service cloud.firestore {
           </div>
           <div id="dlTodo"></div>
           <div id="dlList"></div>
-          <p class="ad-help dl-foot">1か月＝その会社の入金日から、次の入金日の前日まで（会社ごとに違う）。1か月の予算は会社ごとの上限（ふつう¥1,500）までしか記録できません。カードの決済額は「広告費」タブです。</p>
+          <p class="ad-help dl-foot">1か月＝その会社の広告開始日から、翌月の同じ日の前日まで（例：11/24開始なら 11/24〜12/23 が1か月目）。1か月の予算は会社ごとの上限（ふつう¥1,500）までしか記録できません。カードの決済額は「広告費」タブです。</p>
         </div>
       </div>
     </section>
@@ -1480,7 +1480,7 @@ function deliveryStatus(c, today) {
   if (!run) return { ...base, key: 'none', label: '未配信' };
   if (today < run.from) return { ...base, key: 'planned', label: `配信予定（${mdLabel(run.from)}〜${mdLabel(run.to)}）` };
   if (today <= run.to) return { ...base, key: 'running', label: `配信中（${mdLabel(run.to)}まで）` };
-  return { ...base, key: 'done', label: cy.nextStart ? `この1か月分おわり（次の入金 ${mdLabel(cy.nextStart)}）` : 'この1か月分おわり（最後の月）' };
+  return { ...base, key: 'done', label: cy.nextStart ? `この1か月分おわり（次は${mdLabel(cy.nextStart)}から）` : 'この1か月分おわり（最後の月）' };
 }
 function normRun(v, c, n) {
   if (!v || !isRealDate(v.from) || !isRealDate(v.to) || v.from > v.to) return null;
@@ -1536,8 +1536,8 @@ function buildContract(input, existing) {
   const client = normClient(input.client || '').slice(0, 100);
   if (!client) return { error: '会社名を入れてください' };
   if (badClientName(client)) return { error: '会社名が正しくありません' };
-  if (!isRealDate(input.start)) return { error: '入金開始日を入れてください' };
-  if (parseDateStr(input.start).y > 2090) return { error: '入金開始日の年が正しくありません' };
+  if (!isRealDate(input.start)) return { error: '広告開始日を入れてください' };
+  if (parseDateStr(input.start).y > 2090) return { error: '広告開始日の年が正しくありません' };
   const payDay = input.payDay === '' || input.payDay == null ? parseDateStr(input.start).d : parseSmallInt(input.payDay);
   if (!Number.isInteger(payDay) || payDay < 1 || payDay > 31) return { error: '毎月の入金日は1〜31で入れてください' };
   const months = input.months === '' || input.months == null ? 0 : parseSmallInt(input.months);
@@ -3646,7 +3646,7 @@ cf('contractForm').addEventListener('submit', e => {
   const c = r.value;
   const sd = parseDateStr(c.start).d;
   if (c.payDay !== sd && !(existing && existing.payDay === c.payDay && existing.start === c.start)
-    && !confirm(`入金開始日（${ymdLabel(c.start)}）と、毎月の入金日（${c.payDay}日）が違います。\n\n2か月目は ${ymdLabel(cycleStart(c, 2))} から始まります。このまま保存しますか？`)) return;
+    && !confirm(`広告開始日（${ymdLabel(c.start)}）と、毎月の区切りの日（${c.payDay}日）が違います。\n\n2か月目は ${ymdLabel(cycleStart(c, 2))} から始まります。このまま保存しますか？`)) return;
   const dup = existing && ctOrig && ctOrig.id === c.id && c.client === ctOrig.client ? null : state.contracts.find(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(c.client));
   if (dup) { alert(`「${dup.client}」はもうあります。直す時はその会社の「詳しく」→「会社の情報を修正」から。`); return; }
   ctSaving = true;
@@ -3717,7 +3717,7 @@ function renderDelivery() {
     Object.keys(c.runs).forEach(k => { const r = c.runs[k]; if (r.budget > c.budget) todo.push(`<div class="dl-todo-row"><span class="dl-ico">🔴</span><span class="dl-tx">${name}：${k}か月目が上限を ¥${fmt(r.budget - c.budget)} 超えています</span><button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + k)}">修正</button></div>`); });
     if (!c.paused && cy.nextStart && cy.phase !== 'ended') {
       const d = daysBetween(today, cy.nextStart);
-      if (d >= 0 && d <= 7) todo.push(`<div class="dl-todo-row"><span class="dl-ico">💴</span><span class="dl-tx">${name}：${nw(mdLabel(cy.nextStart))}に入金予定（${d === 0 ? '今日' : 'あと' + d + '日'}）</span></div>`);
+      if (d >= 0 && d <= 7) todo.push(`<div class="dl-todo-row"><span class="dl-ico">📅</span><span class="dl-tx">${name}：${nw(mdLabel(cy.nextStart))}から次の月（${d === 0 ? '今日' : 'あと' + d + '日'}）</span></div>`);
     }
   });
   const rank = h => h.includes('🔴') ? 0 : h.includes('⚠️') ? 1 : 2;
@@ -3744,7 +3744,7 @@ function renderDelivery() {
     const money = st.remaining < 0
       ? `予算 ¥${fmt(st.used)}／上限 ¥${fmt(c.budget)} ・ <span class="dl-overtx">¥${fmt(-st.remaining)} 超え</span>`
       : `予算 ¥${fmt(st.used)}／上限 ¥${fmt(c.budget)} ・ <b>残り ¥${fmt(st.remaining)}</b>`;
-    const line3 = [cy && cy.nextStart && !c.paused ? `次の入金 ${nw(mdLabel(cy.nextStart))}` : '', firstFrom ? `初回配信 ${nw(ymdLabel(firstFrom))}` : '初回配信 —'].filter(Boolean).join(' ・ ');
+    const line3 = [cy && cy.nextStart && !c.paused ? `次の月は ${nw(mdLabel(cy.nextStart))}から` : '', firstFrom ? `初回配信 ${nw(ymdLabel(firstFrom))}` : '初回配信 —'].filter(Boolean).join(' ・ ');
     const mainLabel = cy && cy.phase === 'before' ? (mainRun ? '予定を修正' : '1か月目を予定') : (run ? '配信を修正' : '配信を記録');
     // 詳しく: 契約の情報・これまでの月・次の月の予定・修正/削除
     let rows = '';
@@ -3783,7 +3783,7 @@ function renderDelivery() {
       <details class="dl-detail" data-id="${escapeHtml(c.id)}"${detailOpen ? ' open' : ''}>
         <summary>詳しく（これまでの月・修正）</summary>
         <div class="dl-detail-body">
-          <div class="dl-muted" style="margin-bottom:6px;">毎月${c.payDay}日入金 ・ 入金開始 ${nw(ymdLabel(c.start))}${c.months ? ` ・ 全${c.months}か月（最後は ${nw(ymdLabel(cycleEnd(c, c.months)))} まで）` : ' ・ 期限なし'}${c.accountId ? ' ・ ID ' + escapeHtml(c.accountId) : ''}</div>
+          <div class="dl-muted" style="margin-bottom:6px;">広告開始 ${nw(ymdLabel(c.start))} ・ 毎月${c.payDay}日で区切り${c.months ? ` ・ 全${c.months}か月（最後は ${nw(ymdLabel(cycleEnd(c, c.months)))} まで）` : ' ・ 期限なし'}${c.accountId ? ' ・ ID ' + escapeHtml(c.accountId) : ''}</div>
           ${c.note ? `<div style="margin-bottom:6px;">メモ: ${escapeHtml(c.note)}</div>` : ''}
           ${rows || '<div class="dl-muted">まだ記録がありません</div>'}
           ${runEditN && runEditN !== mainN ? runForm : ''}
