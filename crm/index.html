@@ -327,6 +327,9 @@ button { font-family: inherit; cursor: pointer; }
 .pw-mask { -webkit-text-security: disc; }
 @media (pointer: coarse) { .mini-btn, .cap-pill { min-height: 44px; } .ch-img-th button { width: 36px; height: 36px; top: -10px; right: -10px; } }
 .ch-img-view.open { display: flex; } .ch-img-view img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pay-lock { font-size: 12px; color: var(--text3); }
+.pay-lock-note { padding: 8px 14px; font-size: 12px; color: var(--text2); border-bottom: 1px solid var(--border); }
+.pay-lock-note[hidden] { display: none; }
 .phone-check { margin: 10px 14px 0; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; line-height: 1.6; }
 .phone-check.ok { background: rgba(22,163,74,.12); color: #15803d; border: 1px solid #16a34a; }
 .phone-check.ng { background: rgba(220,38,38,.12); color: #dc2626; border: 1px solid #dc2626; }
@@ -1187,7 +1190,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v40</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v41</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1719,6 +1722,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
             </select>
           </div>
         </div>
+        <div id="payLockNote" class="pay-lock-note" hidden></div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -2270,6 +2274,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div class="form-group collapse" id="grp-init-paid">
           <label for="f-init-paid">初期費用 入金日</label>
           <input type="date" id="f-init-paid" />
+          <div class="tax-hint" id="f-init-paid-lock" hidden></div>
         </div>
 
         <div class="form-group collapse" id="grp-monthly-amount">
@@ -2960,7 +2965,7 @@ import {
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 40;
+const APP_VERSION = 41;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) throw new Error('この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）');
@@ -6025,6 +6030,19 @@ const META_COLLECTION = 'crm_meta';
 async function saveMeta(key, value) {
   await setDoc(doc(state.db, META_COLLECTION, key), { list: value, updatedAt: isoNow(), _updatedServer: serverTimestamp() });
 }
+// 入金を押せるかどうかが変わったら、開いている画面のボタンを出し直す
+let payUiLast = null;
+function payUiRefresh() {
+  const sig = iCanPay() + '|' + payerNames();
+  if (sig === payUiLast) return;
+  const first = payUiLast === null; payUiLast = sig;
+  if (first || !state.appEntered) return;
+  try {
+    if (document.querySelector('.nav-tab.active')?.dataset.tab === 'payments') renderPayments();
+    if (state.detailId && state.records.some(r => r.id === state.detailId)) renderRecordPage();
+    if (document.getElementById('leadModal').classList.contains('open')) lockPaidInputs();
+  } catch (e) { console.warn('payUi', e); }
+}
 // メンバー一覧を単独で購読（鍵をかけた後、外された人には「読めない」エラーが届く → その場で閉じる）
 function subscribeAccess() {
   if (state.accessUnsub) { try { state.accessUnsub(); } catch {} state.accessUnsub = null; }
@@ -6033,6 +6051,7 @@ function subscribeAccess() {
     if (!d.exists() && d.metadata && d.metadata.fromCache) return;
     const data = d.exists() ? d.data() : null;
     state.access = data;
+    payUiRefresh();
     if (state.loginMethod === 'google' && state.authUser) {
       const email = normEmail(state.authUser.email);
       const ok = data && Array.isArray(data.memberEmails) && data.memberEmails.map(normEmail).includes(email);
@@ -9507,6 +9526,7 @@ function renderPayments() {
 
   list.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
 
+  { const n = document.getElementById('payLockNote'); if (n) { n.hidden = iCanPay(); n.textContent = iCanPay() ? '' : `🔒 入金済みにできるのは ${payerNames()} さんだけです（金額・状況は見られます）`; } }
   // Stats
   const unpaidList = allPayments.filter(p => !p.isPaid);
   document.getElementById('payUnpaidTotal').innerHTML = `${yenH(unpaidList.reduce((s, p) => s + p.amount, 0))}`;
@@ -9531,6 +9551,7 @@ function renderPayments() {
     document.getElementById('paymentsPagination').innerHTML = '';
     return;
   }
+  const canPay = iCanPay();
   tbody.innerHTML = page.map(p => {
     const status = paymentStatusOf(p, today);
     const statusLabel = p.isPaid ? `<span class="phase init_paid">入金済 ${fmtDate(p.paid)}</span>`
@@ -9538,7 +9559,7 @@ function renderPayments() {
       : p.waitStart ? `<span class="phase prospect">契約スタート待ち</span>`
       : `<span class="phase m1_unpaid">未入金</span>`;
     const overdueStyle = status === 'overdue' ? 'color: var(--red); font-weight: 700;' : '';
-    const actionBtn = p.isPaid
+    const actionBtn = !canPay ? '<span class="pay-lock" title="入金済みにできる人だけが押せます">🔒</span>' : p.isPaid
       ? `<button class="btn-action" data-act="undo-paid" data-rec="${esc(p.record.id)}" data-key="${esc(p.key)}" style="padding:6px 10px; font-size:11px;">入金取消</button>`
       : `<button class="btn-action primary" data-act="mark-paid" data-rec="${esc(p.record.id)}" data-key="${esc(p.key)}" style="padding:6px 10px; font-size:11px;">入金完了</button>`;
     return `<tr data-id="${esc(p.record.id)}">
@@ -9562,6 +9583,7 @@ function renderPayments() {
 
 async function paymentQuickAction(recId, key, action) {
   if (paymentBusy) return;
+  if (!iCanPay()) { payDenied(); return; }
   const rec = state.records.find(r => r.id === recId);
   if (!rec) return;
   const pay = paymentsOf(rec).find(x => x.key === key);
@@ -10211,10 +10233,20 @@ function openLeadModal(id, prefill) {
   }
 
   updateFormVisibility();
+  lockPaidInputs();
   modal.classList.add('open');
   setTimeout(() => document.getElementById('f-name').focus(), 100);
 }
 
+// 編集画面: 入金を押せない人には「入金日」を触れなくし、「入金済」のフェーズを選べなくする（今そのフェーズの取引先はそのまま）
+const PAY_PHASES = ['init_paid', 'm1_paid', 'm2_paid', 'm3_paid'];
+function lockPaidInputs() {
+  const can = iCanPay();
+  const inp = document.getElementById('f-init-paid'); inp.disabled = !can;
+  const note = document.getElementById('f-init-paid-lock'); note.hidden = can; note.textContent = can ? '' : `🔒 入れられるのは ${payerNames()} さんだけ`;
+  const r = state.editingId ? state.records.find(x => x.id === state.editingId) : null;
+  [...document.getElementById('f-phase').options].forEach(o => { o.disabled = !can && PAY_PHASES.includes(o.value) && !(r && r.phase === o.value); });
+}
 function updateFormVisibility() {
   const phase = document.getElementById('f-phase').value;
   const ptRadio = document.querySelector('input[name="planType"]:checked');
@@ -10270,6 +10302,9 @@ document.getElementById('leadSaveBtn').addEventListener('click', async () => {
   const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean).slice(0, 20);
   const meetingDate = document.getElementById('f-meeting-date').value;
   if (phase === 'appo' && !meetingDate) { alert('アポ取得の場合、商談日時を入力してください'); return; }
+  const canPayNow = iCanPay();
+  const recBeforePay = state.editingId ? state.records.find(r => r.id === state.editingId) : null;
+  if (!canPayNow && PAY_PHASES.includes(phase) && !(recBeforePay && recBeforePay.phase === phase)) { alert(`「入金済」のフェーズにできるのは ${payerNames()} さんだけです`); return; }
 
   const contractStart = document.getElementById('f-contract-start').value;
   const monthlyDay = Number(document.getElementById('f-monthly-day').value) || 0;
@@ -10289,7 +10324,7 @@ document.getElementById('leadSaveBtn').addEventListener('click', async () => {
     contract_start: contractStart || '',
     init_amount: Number(document.getElementById('f-init-amount').value) || 0,
     init_due: document.getElementById('f-init-due').value || '',
-    init_paid_date: document.getElementById('f-init-paid').value || '',
+    init_paid_date: canPayNow ? (document.getElementById('f-init-paid').value || '') : ((recBeforePay && recBeforePay.init_paid_date) || ''),
     monthly_amount: Number(document.getElementById('f-monthly-amount').value) || 0,
     monthly_day: monthlyDay,
     m1_due, m2_due, m3_due,
@@ -10752,6 +10787,7 @@ function payTilesHTML(list, today) {
   }).join('') + `</div>`;
 }
 function payBtnsHTML(list) {
+  if (!iCanPay()) return list.length ? `<span class="pay-lock">🔒 入金済みにできるのは ${esc(payerNames())} さんだけ</span>` : '';
   return list.map(p => {
     const k = esc(String(p.kind).replace(/（[^（）]*）$/, ''));
     return p.isPaid ? `<button class="qa unpay" data-act="unpay" data-key="${esc(p.key)}">↩ ${k}の入金を取消</button>` : `<button class="qa paid" data-act="pay" data-key="${esc(p.key)}">✓ ${k}入金完了</button>`;
@@ -11062,6 +11098,7 @@ const DETAIL_ACTS = ['pay', 'unpay', 'confirm-m3', 'cancel', 'unlink-kaishu', 'a
 async function detailQuickAction(act, key) {
   if (!DETAIL_ACTS.includes(act)) return;   // 知らない操作では何も書かない
   if ((act === 'pay' || act === 'unpay') && paymentBusy) return;
+  if ((act === 'pay' || act === 'unpay') && !iCanPay()) { payDenied(); return; }
   const rec = state.records.find(r => r.id === state.detailId);
   if (!rec) return;
   const updated = { ...rec };
@@ -11825,7 +11862,9 @@ service cloud.firestore {
         && d.memberEmails.hasAll(d.admins)
         && myEmail() in d.admins && myEmail() in d.memberEmails
         && (!('wipers' in d) || (d.wipers is list && d.admins.hasAll(d.wipers)))
-        && (d.get('wipers', []) == access().get('wipers', []) || isWiper() || access().get('wipers', []).size() == 0);
+        && (d.get('wipers', []) == access().get('wipers', []) || isWiper() || access().get('wipers', []).size() == 0)
+        && (!('payers' in d) || (d.payers is list && d.admins.hasAll(d.payers)))
+        && (d.get('payers', []) == access().get('payers', []) || access().get('payers', []).size() == 0 || myEmail() in access().get('payers', []));
     }
     // メンバー一覧: 読めるのはメンバー本人だけ。直せるのは管理者だけ（消す・壊す・自分を外すは不可）
     match /crm_meta/access {
@@ -11910,8 +11949,25 @@ function iAmAdmin() {
   const me = normEmail(state.authUser && state.authUser.email);
   return !!me && state.access && Array.isArray(state.access.admins) && state.access.admins.map(normEmail).includes(me);
 }
+// ---- 入金済みにできる人（v41） ----
+// access.payers に入っている管理者だけが「入金完了・入金取消」を押せる。まだ誰も選んでいない間は管理者全員
+function payerEmails() {
+  const a = state.access; if (!a) return [];
+  const adm = (Array.isArray(a.admins) ? a.admins : []).map(normEmail);
+  const ps = (Array.isArray(a.payers) ? a.payers : []).map(normEmail).filter(e => adm.includes(e));
+  return ps.length ? ps : adm;
+}
+function iCanPay() {
+  if (!state.access) return state.loginMethod !== 'google';   // Googleログインを始める前（1人で使っている時）だけ誰でも押せる
+  return payerEmails().includes(normEmail(state.authUser && state.authUser.email));
+}
+function payerNames() {
+  const ps = payerEmails();
+  return [...new Set(accessMembers().filter(m => ps.includes(normEmail(m.email))).map(m => m.name || m.email))].join('・') || '管理者';
+}
+function payDenied() { toast(`🔒 入金済みの操作ができるのは ${payerNames()} さんだけです`, true); }
 // 一覧を保存（memberEmails / admins はルールが使う形に毎回作り直す）
-async function saveAccess(members, admins, wipers) {
+async function saveAccess(members, admins, wipers, payers) {
   if (!state.safeReady) throw new Error('起動直後の自動バックアップが終わるまで少し待ってから、もう一度押してください');
   const clean = [];
   const seen = new Set();
@@ -11930,7 +11986,11 @@ async function saveAccess(members, admins, wipers) {
   const wp = [...new Set((Array.isArray(wipers) ? wipers : curWp).map(normEmail))].filter(e => adm.includes(e));
   // 全削除できる人の変更（管理者から外して自動で外れる場合も含む）は、全削除できる人だけ
   if (curWp.length && JSON.stringify(wp) !== JSON.stringify(curWp) && !curWp.includes(me)) throw new Error('全削除できる人の変更（その人を管理者から外すことも含む）は、全削除できる人しかできません');
-  const data = { members: clean, memberEmails: clean.map(m => m.email), admins: adm, wipers: wp, updatedAt: isoNow(), by: getMe() || '' };
+  // 入金を押せる人（管理者の中から）。指定が無ければ今の設定を引き継ぐ。変えられるのは、今押せる人だけ
+  const curPy = (state.access && Array.isArray(state.access.payers) ? state.access.payers : []).map(normEmail);
+  const py = [...new Set((Array.isArray(payers) ? payers : curPy).map(normEmail))].filter(e => adm.includes(e));
+  if (curPy.length && JSON.stringify([...py].sort()) !== JSON.stringify([...curPy].sort()) && !curPy.includes(me)) throw new Error('入金を押せる人の変更（その人を管理者から外すことも含む）は、入金を押せる人しかできません');
+  const data = { members: clean, memberEmails: clean.map(m => m.email), admins: adm, wipers: wp, payers: py, updatedAt: isoNow(), by: getMe() || '' };
   await setDoc(doc(state.db, META_COLLECTION, ACCESS_DOC), data);
   state.access = data;
   renderAccessPanel();
@@ -11958,6 +12018,7 @@ function renderAccessPanel() {
   const wiperSet = new Set((state.access && Array.isArray(state.access.wipers) ? state.access.wipers : []).map(normEmail));
   const me = normEmail(state.authUser && state.authUser.email);
   const admin = iAmAdmin();
+  const payerSet = new Set((state.access && Array.isArray(state.access.payers) ? state.access.payers : []).map(normEmail).filter(e => adminSet.has(e)));
   const memberNames = (state.members || []).filter(Boolean);
   // まだ始めていない（一覧が無い）
   if (!state.access) {
@@ -11981,16 +12042,18 @@ function renderAccessPanel() {
   }
   const reqs = (state.accessRequests || []).filter(r => !members.some(m => normEmail(m.email) === normEmail(r.email)));
   el.innerHTML = `
-    <p style="font-size:12px; color:var(--text2); line-height:1.7; margin-bottom:10px;">ここに入っているGoogleアカウントだけがログインできます。${admin ? '' : '<br>（追加・削除は管理者だけができます）'}</p>
+    <p style="font-size:12px; color:var(--text2); line-height:1.7; margin-bottom:10px;">ここに入っているGoogleアカウントだけがログインできます。${admin ? '' : '<br>（追加・削除は管理者だけができます）'}<br>💰 入金済みのボタンを押せるのは <strong>${esc(payerNames())}</strong>${payerSet.size ? '' : '（まだ選んでいないので管理者全員。下の「入金を許可」で選べます）'}</p>
     ${members.map(m => `<div class="acc-row">
         <strong>${esc(m.name || '（名前なし）')}</strong>
         <span class="acc-mail">${esc(m.email)}</span>
         ${adminSet.has(normEmail(m.email)) ? '<span class="acc-admin">管理者</span>' : ''}
         ${wiperSet.has(normEmail(m.email)) ? '<span class="acc-admin" style="background:rgba(239,68,68,0.15); color:var(--red);">🔒 全削除できる</span>' : ''}
+        ${payerSet.has(normEmail(m.email)) ? '<span class="acc-admin" style="background:rgba(22,163,74,0.15); color:var(--green);">💰 入金を押せる</span>' : ''}
         ${(state.googleSeen || {})[normEmail(m.email)] ? '<span class="acc-seen">✓ Googleで入れた</span>' : '<span class="acc-notyet">まだ入っていない</span>'}
         ${admin && normEmail(m.email) !== me ? `<button type="button" class="btn-action acc-btn" data-acc-rm="${esc(m.email)}">外す</button>
           <button type="button" class="btn-action acc-btn" data-acc-admin="${esc(m.email)}">${adminSet.has(normEmail(m.email)) ? '管理者を外す' : '管理者にする'}</button>` : ''}
         ${admin && adminSet.has(normEmail(m.email)) && (iAmWiper() || !wiperSet.size) ? `<button type="button" class="btn-action acc-btn" data-acc-wiper="${esc(m.email)}">${wiperSet.has(normEmail(m.email)) ? '全削除の許可を外す' : '全削除を許可'}</button>` : ''}
+        ${admin && adminSet.has(normEmail(m.email)) && (!payerSet.size || payerSet.has(me)) ? `<button type="button" class="btn-action acc-btn" data-acc-payer="${esc(m.email)}">${payerSet.has(normEmail(m.email)) ? '入金の許可を外す' : '入金を許可'}</button>` : ''}
       </div>`).join('')}
     ${admin && reqs.length ? `<div style="margin-top:14px; font-size:12px; font-weight:700;">承認待ち（${reqs.length}件）</div>
       ${reqs.map(r => `<div class="acc-row"><span class="acc-mail">${esc(normEmail(r.email))}</span>${r.name ? `<span style="color:var(--text3);">${esc(r.name)}</span>` : ''}
@@ -12023,6 +12086,19 @@ function renderAccessPanel() {
       if (!on && wp.length <= 1 && !confirm('全削除できる人がいなくなります。よろしいですか？')) return;
       await saveAccess(list, (state.access.admins || []).map(normEmail), on ? [...wp, email] : wp.filter(x => x !== email));
       toast('✓ 変更しました'); renderWipePanel();
+    } catch (e) { alert('変更できませんでした: ' + e.message); }
+  }));
+  el.querySelectorAll('[data-acc-payer]').forEach(b => b.addEventListener('click', async () => {
+    const email = normEmail(b.dataset.accPayer);
+    try {
+      const list = await reload();
+      const cur = (Array.isArray(state.access.payers) ? state.access.payers : []).map(normEmail).filter(e => (state.access.admins || []).map(normEmail).includes(e));
+      const on = !cur.includes(email);
+      if (on && !cur.length && email !== me && !confirm(`${email} だけが入金済みのボタンを押せるようになり、あなたは押せなくなります。よろしいですか？\n（自分も押したい時は、先に自分の「入金を許可」を押してください）`)) return;
+      if (!on && cur.length > 1 && email === me && !confirm('自分の許可を外すと、入金済みのボタンも、この許可の変更もできなくなります。よろしいですか？')) return;
+      if (!on && cur.length <= 1 && !confirm('入金を押せる人が0人になるので、管理者全員が押せる状態に戻ります。よろしいですか？')) return;
+      await saveAccess(list, (state.access.admins || []).map(normEmail), undefined, on ? [...cur, email] : cur.filter(x => x !== email));
+      payUiRefresh(); toast('✓ 変更しました');
     } catch (e) { alert('変更できませんでした: ' + e.message); }
   }));
   el.querySelectorAll('[data-acc-admin]').forEach(b => b.addEventListener('click', async () => {
