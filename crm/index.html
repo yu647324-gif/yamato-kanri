@@ -346,6 +346,47 @@ button { font-family: inherit; cursor: pointer; }
 .co-tag.co-k { background: #db2777; }
 .heat-tag { display: inline-block; font-size: 13px; font-weight: 800; line-height: 1; padding: 2px 5px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; border: 1.5px solid currentColor; }
 .heat-tag.h1 { color: #16a34a; } .heat-tag.h2 { color: #0891b2; } .heat-tag.h3 { color: #d97706; } .heat-tag.h4 { color: #dc2626; }
+/* 配信管理 */
+.adb-list { padding: 6px 16px 14px; }
+.adb-mute { color: var(--text3); }
+.adb-group { margin-top: 14px; }
+.adb-gtitle { font-size: 15px; font-weight: 700; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--border2); }
+.adb-g-todo .adb-gtitle { border-bottom-color: var(--orange); }
+.adb-item { border-bottom: 1px solid var(--border); }
+.adb-item.over { background: var(--red-dim); }
+.adb-row > summary { list-style: none; cursor: pointer; display: block; padding: 10px 2px; min-height: var(--tap-min); }
+.adb-row > summary::-webkit-details-marker { display: none; }
+.adb-r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.adb-name { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.adb-money { white-space: nowrap; font-size: 15px; }
+.adb-over { color: var(--red); }
+.adb-chev { color: var(--text3); margin-left: 6px; display: inline-block; }
+.adb-row[open] .adb-chev { transform: rotate(90deg); }
+.adb-r2 { display: block; font-size: 13px; color: var(--text2); margin-top: 3px; line-height: 1.5; }
+.adb-r2 b { color: var(--text); }
+.adb-r3 { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.adb-chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 10px; background: var(--surface2, rgba(127,127,127,0.12)); color: var(--text2); white-space: nowrap; }
+.adb-chip.ok { background: var(--green-dim); color: var(--green); }
+.adb-chip.on { background: var(--accent-dim); color: var(--accent); }
+.adb-chip.bad { background: var(--red-dim); color: var(--red); }
+.adb-issues { display: block; font-size: 12px; color: var(--orange); margin-top: 4px; line-height: 1.6; }
+.adb-nw { white-space: nowrap; }
+.adb-body { padding: 4px 2px 12px; font-size: 13px; }
+.adb-ops { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.adb-ops .btn-action { min-height: var(--tap-min); }
+.adb-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; padding: 12px; border: 1px dashed var(--border2); border-radius: 4px; align-items: end; }
+.adb-form label { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.adb-form input { width: 100%; font-size: 16px; min-height: var(--tap-min); box-sizing: border-box; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 10px 12px; border-radius: 2px; }
+.adb-form input:focus { outline: none; border-color: var(--accent); }
+.adb-fhead { grid-column: 1 / -1; font-weight: 700; }
+.adb-hist { margin-top: 10px; }
+.adb-hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.adb-hrow.cur { font-weight: 700; }
+.adb-hsub { display: contents; }
+.adb-hrow .adb-link { grid-row: 1 / span 2; grid-column: 2; }
+.adb-link { background: none; border: 0; color: var(--accent); text-decoration: underline; font-size: 13px; min-height: 44px; min-width: 44px; cursor: pointer; }
+@media (max-width: 480px) { .adb-form { grid-template-columns: 1fr; } .adb-list { padding: 4px 10px 12px; } }
+@media (max-width: 360px) { .adb-r1 { flex-wrap: wrap; } .adb-money { width: 100%; text-align: right; } }
 .ad-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; white-space: nowrap; }
 .ad-tag.ad-before { background: rgba(234,88,12,.15); color: #c2410c; border: 1px solid #ea580c; }
 .ad-tag.ad-on { background: rgba(22,163,74,.12); color: #15803d; }
@@ -1200,6 +1241,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
       <button class="nav-tab" data-tab="all"><span class="nav-ic">🏢</span> <span class="nav-lb">顧客</span> <span class="badge" id="acctBadge" title="前にこのタブを開いてから増えた件数（開くと0）">0</span></button>
       <button class="nav-tab" data-tab="deals"><span class="nav-ic">🤝</span> <span class="nav-lb">商談</span> <span class="badge" id="dealBadge" title="前にこのタブを開いてから増えた件数（開くと0）">0</span></button>
       <button class="nav-tab" data-tab="payments"><span class="nav-ic">💰</span> <span class="nav-lb">入金管理</span> <span class="badge orange" id="paymentsBadge" style="display:none;" title="期限切れの未入金（入金されると減る）">0</span></button>
+      <button class="nav-tab" data-tab="adboard"><span class="nav-ic">📢</span> <span class="nav-lb">配信</span></button>
       <button class="nav-tab" data-tab="active"><span class="nav-ic">🔄</span> <span class="nav-lb">進行中</span> <span class="badge" id="activeBadge" title="前にこのタブを開いてから新しく受注した件数（開くと0）">0</span></button>
       <button class="nav-tab" data-tab="cases"><span class="nav-ic">📚</span> <span class="nav-lb">事例</span></button>
       <button class="nav-tab" data-tab="dup" hidden><span class="nav-ic">🔍</span> <span class="nav-lb">重複</span></button>
@@ -1767,6 +1809,17 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
         <div class="pagination" id="casesPagination"></div>
       </div>
+    </section>
+
+    <section class="view" id="view-adboard">
+      <div class="section-head">
+        <div>
+          <div class="section-title"><span class="eyebrow">// SNS ADS</span></div>
+          <div style="font-size: 22px; font-weight: 700; margin-top: 6px;">配信管理 <span id="adbToday" class="adb-mute" style="font-size:13px;font-weight:400;"></span></div>
+          <p class="section-sub">SNS広告の会社ごとの「何か月目・今月の配信・入金・解約・停止」。1か月＝配信開始日から1か月（例：11/24開始なら 12/24〜1/23 が2か月目）。1か月の予算は¥1,500まで。会社名を押すと記録できます。</p>
+        </div>
+      </div>
+      <div class="panel"><div id="adbList" class="adb-list"></div></div>
     </section>
 
     <section class="view" id="view-active">
@@ -3856,6 +3909,322 @@ function paymentsOf(rec) {
   return primary.concat(addOrderPayments(rec));
 }
 
+// ============== 配信管理（SNS広告の1か月ごとの配信・入金・解約・停止をまとめて見る） ==============
+// 1か月 = 広告配信開始日(ad_start)から、翌月の同じ日の前日まで。月ごとの配信の記録は ad_run_<n> に置く
+// （項目を月ごとに分けて、2人が別の月を同時に記録しても消し合わないようにする）。
+const ADB_CAP = 1500;   // 1か月に使う配信予算の上限（全社共通）
+const adbDim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+function adbParse(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 2000 || y > 2090 || mo < 1 || mo > 12 || d < 1 || d > adbDim(y, mo)) return null;
+  return { y, m: mo, d };
+}
+const adbStr = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+function adbAddDays(s, n) { const p = adbParse(s); if (!p) return ''; const t = new Date(Date.UTC(p.y, p.m - 1, p.d + n)); return adbStr(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+const adbMd = s => { const p = adbParse(s); return p ? `${p.m}/${p.d}` : ''; };
+// n か月目の開始日（1か月目は開始日そのもの。その日が無い月は月末）
+function adbCycleStart(start, n) {
+  const p = adbParse(start); if (!p || !(n >= 1)) return '';
+  if (n === 1) return start;
+  const mi = (p.m - 1) + (n - 1), y = p.y + Math.floor(mi / 12), m = (mi % 12) + 1;
+  return adbStr(y, m, Math.min(p.d, adbDim(y, m)));
+}
+const adbCycleEnd = (start, n) => adbAddDays(adbCycleStart(start, n + 1), -1);
+// 今日が何か月目か。開始前は n=0
+function adbCycle(start, today) {
+  const s = adbParse(start), t = adbParse(today);
+  if (!s || !t) return null;
+  if (today < start) return { n: 0, from: '', to: '', next: start };
+  let n = (t.y - s.y) * 12 + (t.m - s.m) + 1;
+  while (n > 1 && adbCycleStart(start, n) > today) n--;
+  while (adbCycleStart(start, n + 1) <= today) n++;
+  return { n, from: adbCycleStart(start, n), to: adbCycleEnd(start, n), next: adbCycleStart(start, n + 1) };
+}
+function adbRunOf(r, n) {
+  const v = r && r['ad_run_' + n];
+  if (!v || typeof v !== 'object' || !adbParse(v.from) || !adbParse(v.to) || v.from > v.to || typeof v.budget !== 'number' || !Number.isInteger(v.budget) || v.budget < 0) return null;
+  return { from: v.from, to: v.to, budget: v.budget, note: String(v.note || '').slice(0, 100) };
+}
+function adbRunMonths(r) { return Object.keys(r || {}).map(k => /^ad_run_([1-9]\d{0,3})$/.exec(k)).filter(Boolean).map(m => +m[1]).filter(n => adbRunOf(r, n)).sort((a, b) => a - b); }
+function adbCheckRunDates(start, n, run) { const from = adbCycleStart(start, n), to = adbCycleEnd(start, n); return !from || run.from < from || run.to > to; }
+function adbCheckRun(start, n, run) {
+  if (!Number.isInteger(n) || n < 1) return '月が正しくありません';
+  if (!adbParse(run.from) || !adbParse(run.to)) return '配信開始と配信終了の日付を入れてください';
+  if (run.from > run.to) return '配信終了が配信開始より前です';
+  const from = adbCycleStart(start, n), to = adbCycleEnd(start, n);
+  if (run.from < from || run.to > to) return `${n}か月目は ${fmtDate(from)}〜${fmtDate(to)} です。この中の日付にしてください`;
+  if (!Number.isInteger(run.budget) || run.budget < 0) return '予算は円の整数で入れてください';
+  if (run.budget > ADB_CAP) return `予算が1か月の上限 ¥${ADB_CAP.toLocaleString()} を超えています（¥${run.budget.toLocaleString()}）`;
+  return '';
+}
+// 入金の様子（月費・初期費用）。期限を過ぎた未入金があれば先に出す
+function adbPayInfo(r, today) {
+  let pays = [];
+  try { pays = paymentsOf(r) || []; } catch { pays = []; }
+  const S = v => String(v || '');
+  // 期限当日はまだ「期限切れ」ではない（入金管理と同じ）
+  const overdue = pays.filter(p => !p.isPaid && p.due && S(p.due) < today).sort((a, b) => S(a.due).localeCompare(S(b.due)));
+  const paid = pays.filter(p => p.isPaid && p.paid).sort((a, b) => S(b.paid).localeCompare(S(a.paid)));
+  const upcoming = pays.filter(p => !p.isPaid && p.due && S(p.due) >= today).sort((a, b) => S(a.due).localeCompare(S(b.due)));
+  const plan = PLAN_TYPES[r.planType] || PLAN_TYPES.none;
+  return { overdue, last: paid[0] || null, next: upcoming[0] || null, monthly: !!plan.hasMonthly && Number(r.monthly_amount) > 0 };
+}
+// 1社の今の状態をまとめる
+function adbInfo(r, today) {
+  const st = adStateOf(r);                 // before / on / off / nostop
+  const start = adbParse(r.ad_start) ? r.ad_start : '';
+  const cy = start ? adbCycle(start, today) : null;
+  const n = cy ? cy.n : 0;
+  const run0 = n >= 1 ? adbRunOf(r, n) : null;
+  const run = run0 && !adbCheckRunDates(start, n, run0) ? run0 : null;   // 期間から外れた記録は今月の分に数えない
+  const cancelled = r.phase === 'cancelled';
+  const pay = adbPayInfo(r, today);
+  const issues = [];
+  if (r.ad_start && !start) issues.push('配信開始日の形が正しくない（顧客ページで直してください）');
+  if (start && r.ad_stop && String(r.ad_stop) < start) issues.push('配信停止日が配信開始日より前になっている');
+  if (st === 'nostop') issues.push(cancelled ? '解約したのに配信停止日が入っていない' : 'SNS広告の受注が無くなったのに配信停止日が入っていない');
+  if (pay.overdue.length) issues.push(`未入金 ${pay.overdue.length}件（期限 ${adbMd(pay.overdue[0].due)}）`);
+  // 継続中は次の1件しか請求に出ないので、最後の月費の入金から日が空いていたら知らせる
+  if (pay.monthly && !cancelled && st === 'on' && pay.last && String(pay.last.paid) < adbAddDays(today, -40) && !pay.overdue.length) issues.push(`最後の入金（${adbMd(pay.last.paid)}）から1か月以上たっている`);
+  if (st === 'on' && n >= 1 && !run && !run0) issues.push(`${n}か月目の配信がまだ記録されていない`);
+  if (run && run.budget > ADB_CAP) issues.push('上限超え');
+  // 開始日を直した後などで、記録がその月の期間から外れていたら知らせる
+  const outside = start ? adbRunMonths(r).filter(k => { const v = adbRunOf(r, k); return v.from < adbCycleStart(start, k) || v.to > adbCycleEnd(start, k); }) : [];
+  if (outside.length) issues.push(`${outside.join('・')}か月目の記録が期間から外れている（配信開始日が変わった？）`);
+  let group = 'on';
+  if (issues.length) group = 'todo';
+  else if (st === 'before') group = 'wait';
+  else if (st === 'off') group = 'stop';
+  return { st, start, cy, n, run, cancelled, pay, issues, group, used: run ? run.budget : 0 };
+}
+const ADB_GROUPS = [
+  ['todo', '⚠️ 対応が必要', '入金・配信の記録・停止日を確かめてください'],
+  ['on', '● 配信中', ''],
+  ['wait', '配信まだ', ''],
+  ['stop', '停止・解約', ''],
+];
+// ============== 会計ノートとつなぐ（同じサイトの会計ノートの接続設定を使う） ==============
+// 会計ノート → CRM: Meta広告のカード決済額（会社ごと・月ごと）を配信タブに出す。
+// CRM → 会計ノート: 入金済みの入金と配信の様子を「config_crm_mirror」に写す（会計ノートで入金の記帳・配信の一覧に使う）。
+const ACCT_CFG_KEY = 'accounting-firebase-config-v1';
+const ACCT_COLL = 'accounting_records';
+const ACCT_MIRROR_ID = 'config_crm_mirror';
+const acct = { db: null, ads: [], hash: '', timer: null, err: '', unsub: null };
+function acctNameKey(s) {
+  return String(s || '').normalize('NFKC').replace(/[(（][^)）]*[)）]/g, '').replace(/株式会社|有限会社|合同会社|一般社団法人/g, '')
+    .replace(/[\s・･\-‐ー_.,、。'’"]/g, '').toLowerCase();
+}
+function acctSameName(a, b) {
+  const x = acctNameKey(a), y = acctNameKey(b);
+  if (!x || !y) return false;
+  if (x === y) return true;
+  const [sh, lo] = x.length <= y.length ? [x, y] : [y, x];
+  return sh.length >= 3 && lo.includes(sh);
+}
+function acctInit() {
+  if (acct.db || !state.db) return;
+  let cfg = null;
+  try { cfg = JSON.parse(localStorage.getItem(ACCT_CFG_KEY) || 'null'); } catch { cfg = null; }
+  if (!cfg || typeof cfg !== 'object' || !cfg.apiKey || !cfg.projectId || cfg.projectId === BUILTIN_CONFIG.projectId) return;
+  try {
+    const app = getApps().find(a => a.name === 'acct') || initializeApp(cfg, 'acct');
+    acct.db = getFirestore(app);
+    acct.unsub = onSnapshot(query(collection(acct.db, ACCT_COLL), where('category', '==', '広告宣伝')), snap => {
+      acct.ads = snap.docs.map(d => d.data()).filter(x => x && typeof x.adClient === 'string' && /^\d{4}-\d{2}$/.test(String(x.adMonth || '')) && Number.isFinite(Number(x.amount)))
+        .map(x => ({ client: x.adClient, month: x.adMonth, amount: Math.round(Number(x.amount)) }));
+      acct.err = '';
+      if (document.querySelector('.nav-tab.active')?.dataset.tab === 'adboard') renderAdBoard();
+    }, e => { acct.err = String((e && e.message) || e); console.warn('acct ads', e); });
+  } catch (e) { acct.err = String((e && e.message) || e); console.warn('acct init', e); acct.db = null; }
+}
+// その会社のMeta決済（新しい月から）
+function acctAdsFor(name) { return acct.ads.filter(a => acctSameName(a.client, name)).sort((a, b) => b.month.localeCompare(a.month)); }
+// 会計ノートに写す中身
+function acctMirrorData() {
+  const today = todayStr();
+  const from = adbAddDays(today, -550);   // 1年半前まで
+  const payments = [], ads = [];
+  (state.records || []).forEach(r => {
+    if (!r || recKind(r) === 'lead') return;
+    let pays = []; try { pays = paymentsOf(r) || []; } catch { pays = []; }
+    pays.forEach(p => {
+      if (!p.isPaid || !p.paid || String(p.paid) < from) return;
+      payments.push({ key: `${r.id}|${p.key}`, rid: r.id, client: String(r.name || '').slice(0, 100), kind: String(p.kind || '').slice(0, 60), amount: Math.round(Number(p.amount) || 0), paid: String(p.paid).slice(0, 10) });
+    });
+    if (!adStateOf(r)) return;
+    const x = adbInfo(r, today);
+    ads.push({ rid: r.id, client: String(r.name || '').slice(0, 100), start: x.start, stop: String(r.ad_stop || ''), st: x.st, group: x.group, n: x.n,
+      from: x.cy ? x.cy.from : '', to: x.cy ? x.cy.to : '', used: x.used, cap: ADB_CAP, run: x.run ? { from: x.run.from, to: x.run.to, budget: x.run.budget } : null,
+      cancelled: !!x.cancelled, issues: x.issues.slice(0, 6), payLast: x.pay.last ? { paid: String(x.pay.last.paid), kind: String(x.pay.last.kind || '') } : null,
+      overdue: x.pay.overdue.length, nextPay: x.pay.next ? String(x.pay.next.due || '') : '' });
+  });
+  payments.sort((a, b) => b.paid.localeCompare(a.paid));
+  return { payments: payments.slice(0, 1500), ads };
+}
+// 変わった時だけ、少し待ってから写す（打ち込みのたびに書かない）
+function acctScheduleMirror() {
+  if (!acct.db) return;
+  clearTimeout(acct.timer);
+  acct.timer = setTimeout(async () => {
+    try {
+      const data = acctMirrorData();
+      const h = stableJson(data);
+      if (h === acct.hash) return;
+      await fsSetDoc(doc(acct.db, ACCT_COLL, ACCT_MIRROR_ID), { type: 'config', key: 'crm_mirror', updatedAt: isoNow(), by: String(selfName() || '').slice(0, 40), ...data });
+      acct.hash = h;
+    } catch (e) { acct.err = String((e && e.message) || e); console.warn('acct mirror', e); }
+  }, 4000);
+}
+
+// 1か月分の記録を書く（その項目だけ）。書く直前にサーバーの値を読み、開いた時から他の人が変えていたら止める
+async function adbWriteRun(rid, n, run, orig) {
+  const ref = doc(state.db, COLLECTION, rid);
+  const sv = await getDoc(ref);
+  if (!sv.exists()) throw Object.assign(new Error('gone'), { userMessage: 'この顧客は削除されています' });
+  const before = adbRunOf(sv.data(), n);
+  if (JSON.stringify(before) === JSON.stringify(run)) return 'same';   // もう同じ内容（自分の遅れた保存など）
+  if (JSON.stringify(before) !== orig) throw Object.assign(new Error('conflict'), { userMessage: `他の人が${n}か月目の記録を先に変えました。画面を確かめて、もう一度開いて保存してください` });
+  const key = 'ad_run_' + n;
+  const payload = { [key]: run === null ? deleteField() : run, updatedAt: isoNow(), _updatedServer: serverTimestamp() };
+  const me = selfName(); if (me) payload.updatedBy = me;
+  await setDoc(ref, payload, { mergeFields: Object.keys(payload) });
+  try { logHistory(COLLECTION, rid, { ...sv.data(), [key]: run || undefined }, 'update', [{ k: key, label: auditLabel(key), from: auditValue(key, before), to: auditValue(key, run) }]); } catch (e) { console.warn('adb history', e); }
+  return 'saved';
+}
+let adbSaving = false;
+let adbEditKey = null;     // 記録中の 'recId|n'
+let adbEditOrig = 'null';  // 開いた時のその月の記録(他の人が先に変えたら保存を止める)
+const adbOpen = new Set();
+function renderAdBoard() {
+  const el = document.getElementById('adbList'); if (!el) return;
+  const keep = {}; ['adbFrom', 'adbTo', 'adbBudget', 'adbNote'].forEach(id => { const x = document.getElementById(id); if (x) keep[id] = x.value; });
+  const keepFor = document.getElementById('adbForm')?.dataset.key || null;
+  const fe = document.activeElement, focusId = fe && /^adb(From|To|Budget|Note)$/.test(fe.id) ? fe.id : '';
+  let selS = null, selE = null; try { if (focusId && fe.type === 'text') { selS = fe.selectionStart; selE = fe.selectionEnd; } } catch {}
+  document.querySelectorAll('#adbList details.adb-row').forEach(d => { if (d.open) adbOpen.add(d.dataset.id); else adbOpen.delete(d.dataset.id); });
+  const today = todayStr();
+  document.getElementById('adbToday').textContent = `今日 ${fmtDate(today)}`;
+  const list = (state.records || []).filter(r => recKind(r) !== 'lead' && adStateOf(r)).map(r => ({ r, x: adbInfo(r, today) }))
+    .sort((a, b) => (a.x.cy && a.x.cy.next || '9999').localeCompare(b.x.cy && b.x.cy.next || '9999') || String(a.r.name || '').localeCompare(String(b.r.name || ''), 'ja'));
+  if (!list.length) { el.innerHTML = '<div class="empty">SNS広告の契約がある取引先がありません</div>'; return; }
+  const nw = t => `<span class="adb-nw">${t}</span>`;
+  const row = ({ r, x }) => {
+    const parts = [];
+    if (!x.start) parts.push('配信開始日 未入力');
+    else if (x.st === 'off') parts.push(`${fmtDate(x.start)}開始`);
+    else if (x.n === 0) parts.push(`${fmtDate(x.start)}から配信予定`);
+    else parts.push(`<b>${x.n}か月目</b>`, `今月 ${nw(adbMd(x.cy.from) + '〜' + adbMd(x.cy.to))}`, `${fmtDate(x.start)}開始`);
+    if (r.ad_stop) parts.push(`停止 ${fmtDate(r.ad_stop)}`);
+    const payTx = x.pay.overdue.length ? `<span class="adb-chip bad">未入金 ¥${x.pay.overdue.reduce((s, p) => s + (p.amount || 0), 0).toLocaleString()}（期限 ${adbMd(x.pay.overdue[0].due)}）</span>`
+      : x.pay.last ? `<span class="adb-chip ok">入金 ✓${adbMd(x.pay.last.paid)}（${esc(x.pay.last.kind)}）</span>` : '<span class="adb-chip">入金の記録なし</span>';
+    const nextPay = !x.pay.overdue.length && x.pay.next ? `<span class="adb-chip">次の入金 ${adbMd(x.pay.next.due)}</span>` : '';
+    const meta = acctAdsFor(r.name).slice(0, 2).map(a => `${+a.month.slice(5)}月 ¥${a.amount.toLocaleString()}`).join(' ・ ');
+    const metaTx = meta ? `<span class="adb-chip" title="会計ノートの広告費（カード決済・税込）">Meta決済 ${esc(meta)}</span>` : '';
+    const stChip = x.cancelled ? '<span class="adb-chip bad">解約</span>' : x.st === 'off' ? '<span class="adb-chip">配信停止</span>' : x.run && today >= x.run.from && today <= x.run.to ? `<span class="adb-chip on">配信中（${adbMd(x.run.to)}まで）</span>` : x.run && today > x.run.to ? '<span class="adb-chip">今月分は配信済み</span>' : '';
+    const right = !x.start || x.n === 0 || x.st === 'off' ? '<span class="adb-mute">—</span>' : `<b class="${x.used > ADB_CAP ? 'adb-over' : ''}">¥${x.used.toLocaleString()}</b><span class="adb-mute"> / ${ADB_CAP.toLocaleString()}</span>`;
+    const months = adbRunMonths(r);
+    const lastN = Math.max(x.n, months.length ? months[months.length - 1] : 0);
+    let hist = '';
+    for (let n = lastN; n >= 1; n--) {
+      const rr = adbRunOf(r, n);
+      const outside = rr && (rr.from < adbCycleStart(x.start, n) || rr.to > adbCycleEnd(x.start, n));
+      hist += `<div class="adb-hrow${n === x.n ? ' cur' : ''}"><div><b>${n}か月目${n > x.n ? '（予定）' : ''}</b>${outside ? ' <span class="adb-over">期間外</span>' : ''} <span class="adb-mute">${nw(adbMd(adbCycleStart(x.start, n)) + '〜' + adbMd(adbCycleEnd(x.start, n)))}</span></div>
+        <div class="adb-hsub"><span>${rr ? `配信 ${nw(adbMd(rr.from) + '〜' + adbMd(rr.to))} ・ ¥${rr.budget.toLocaleString()}` : '<span class="adb-mute">配信なし</span>'}</span><button type="button" class="adb-link" data-adb-edit="${esc(r.id + '|' + n)}">${rr ? '修正' : '記録'}</button></div></div>`;
+    }
+    const editN = adbEditKey && adbEditKey.startsWith(r.id + '|') ? +adbEditKey.split('|')[1] : 0;
+    const canNext = x.n >= 1 && x.st !== 'off' && !x.cancelled;
+    const open = adbOpen.has(r.id) || editN;
+    return `<div class="adb-item adb-${x.group}${x.used > ADB_CAP ? ' over' : ''}" data-rec="${esc(r.id)}">
+      <details class="adb-row" data-id="${esc(r.id)}"${open ? ' open' : ''}>
+        <summary>
+          <span class="adb-r1"><span class="adb-name">${esc(r.name || '(名前なし)')}</span><span class="adb-money">${right}<span class="adb-chev">›</span></span></span>
+          <span class="adb-r2">${parts.join(' ・ ')}</span>
+          <span class="adb-r3">${stChip}${payTx}${nextPay}${metaTx}</span>
+          ${x.issues.length ? `<span class="adb-issues">${x.issues.map(t => `⚠️ ${esc(t)}`).join('<br>')}</span>` : ''}
+        </summary>
+        <div class="adb-body">
+          <div class="adb-ops">
+            ${x.n >= 1 && x.st === 'on' ? `<button type="button" class="btn-action primary" data-adb-edit="${esc(r.id + '|' + x.n)}">${x.run ? '今月の配信を修正' : '今月の配信を記録'}</button>` : ''}
+            ${canNext && !(adbRunOf(r, x.n + 1) && !adbCheckRunDates(x.start, x.n + 1, adbRunOf(r, x.n + 1))) ? `<button type="button" class="btn-action" data-adb-edit="${esc(r.id + '|' + (x.n + 1))}">来月（${x.n + 1}か月目）を予定</button>` : ''}
+            <button type="button" class="btn-action" data-adb-open="${esc(r.id)}">顧客ページを開く（入金・停止日・解約）</button>
+          </div>
+          ${editN ? adbFormHtml(r, x.start, editN) : ''}
+          ${hist ? `<div class="adb-hist"><div class="adb-mute" style="font-size:12px;">これまでの月</div>${hist}</div>` : ''}
+        </div>
+      </details>
+    </div>`;
+  };
+  el.innerHTML = ADB_GROUPS.map(([g, title, hint]) => {
+    const items = list.filter(y => y.x.group === g);
+    if (!items.length) return '';
+    return `<section class="adb-group adb-g-${g}"><h3 class="adb-gtitle">${title} <span class="adb-mute">${items.length}社</span></h3>${hint ? `<div class="adb-mute" style="font-size:12px;margin-bottom:4px;">${hint}</div>` : ''}${items.map(row).join('')}</section>`;
+  }).join('');
+  el.querySelectorAll('[data-adb-open]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.adbOpen)));
+  el.querySelectorAll('[data-adb-edit]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.adbEdit, [rid, ns] = k.split('|');
+    const rec = state.records.find(x => x.id === rid);
+    adbEditKey = k; adbEditOrig = JSON.stringify((rec && adbRunOf(rec, +ns)) || null);
+    renderAdBoard();
+    document.getElementById('adbForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  const f = document.getElementById('adbForm');
+  if (f && keepFor === adbEditKey) {
+    Object.keys(keep).forEach(id => { const x = document.getElementById(id); if (x) x.value = keep[id]; });
+    // 打っている途中に他の人の保存で描き直されても、入力欄から外れない（iPhone のキーボードを閉じない）
+    const x = focusId && document.getElementById(focusId);
+    if (x) { try { x.focus({ preventScroll: true }); if (selS != null) x.setSelectionRange(selS, selE); } catch {} }
+  }
+  if (f) {
+    f.addEventListener('submit', async e => {
+      e.preventDefault();
+      const [rid, ns] = adbEditKey.split('|'); const n = +ns;
+      const cur = state.records.find(x => x.id === rid);
+      if (!cur) { toast('この顧客は削除されています', true); adbEditKey = null; renderAdBoard(); return; }
+      const bud = String(document.getElementById('adbBudget').value || '').normalize('NFKC').replace(/[,，円¥\s]/g, '');
+      const run = { from: document.getElementById('adbFrom').value, to: document.getElementById('adbTo').value, budget: /^\d{1,7}$/.test(bud) ? +bud : NaN, note: String(document.getElementById('adbNote').value || '').slice(0, 100) };
+      const err = adbCheckRun(cur.ad_start, n, run);
+      if (err) { toast(err, true); return; }
+      if (adbSaving) return;
+      const orig = adbEditOrig, key = adbEditKey;
+      adbSaving = true;
+      try {
+        await withTimeout(adbWriteRun(rid, n, { from: run.from, to: run.to, budget: run.budget, note: run.note }, orig), 15000);
+        if (adbEditKey === key) adbEditKey = null;
+        toast(`✓ ${cur.name || ''} ${n}か月目の配信を保存しました`);
+      } catch (ex) { toast(ex && ex.userMessage ? ex.userMessage : ex && ex.message === 'timeout' ? '通信に時間がかかっています。少し待ってから一覧で確かめてください' : '保存に失敗しました', true); }
+      finally { adbSaving = false; renderAdBoard(); }
+    });
+    document.getElementById('adbCancel').addEventListener('click', () => { adbEditKey = null; renderAdBoard(); });
+    const del = document.getElementById('adbDelete');
+    if (del) del.addEventListener('click', async () => {
+      const [rid, ns] = adbEditKey.split('|'); const n = +ns;
+      const cur = state.records.find(x => x.id === rid); if (!cur) return;
+      if (!confirm(`${n}か月目の配信の記録を消しますか？`)) return;
+      if (adbSaving) return;
+      adbSaving = true;
+      try { await withTimeout(adbWriteRun(rid, n, null, adbEditOrig), 15000); adbEditKey = null; toast('✓ 消しました'); }
+      catch (ex) { toast(ex && ex.userMessage ? ex.userMessage : '消せませんでした', true); }
+      finally { adbSaving = false; renderAdBoard(); }
+    });
+  }
+}
+function adbFormHtml(r, start, n) {
+  const from = adbCycleStart(start, n), to = adbCycleEnd(start, n);
+  if (!from) return '';
+  const rr = adbRunOf(r, n), today = todayStr();
+  const dFrom = rr ? rr.from : (today >= from && today <= to ? today : from);
+  return `<form class="adb-form" id="adbForm" data-key="${esc(r.id + '|' + n)}" novalidate>
+    <div class="adb-fhead">${esc(r.name || '')} ${n}か月目の配信（${fmtDate(from)}〜${fmtDate(to)} の中で）</div>
+    <div><label for="adbFrom">配信開始</label><input type="date" id="adbFrom" min="${from}" max="${to}" value="${esc(dFrom)}" /></div>
+    <div><label for="adbTo">配信終了</label><input type="date" id="adbTo" min="${from}" max="${to}" value="${esc(rr ? rr.to : to)}" /></div>
+    <div><label for="adbBudget">予算（円・上限 ¥${ADB_CAP.toLocaleString()}）</label><input type="text" id="adbBudget" inputmode="numeric" maxlength="9" value="${esc(String(rr ? rr.budget : ADB_CAP))}" /></div>
+    <div><label for="adbNote">メモ</label><input type="text" id="adbNote" maxlength="100" placeholder="(任意)" value="${esc(rr ? rr.note : '')}" /></div>
+    <div class="adb-ops" style="grid-column:1/-1;"><button type="submit" class="btn-action primary">保存</button><button type="button" class="btn-action" id="adbCancel">やめる</button>${rr ? '<button type="button" class="btn-action" id="adbDelete">記録を消す</button>' : ''}</div>
+  </form>`;
+}
+
 function paymentStatusOf(p, today) {
   if (p.isPaid) return 'paid';
   if (!p.due) return 'unpaid';
@@ -4355,6 +4724,7 @@ function auditLabel(k) {
   let m = /^m(\d+)_(paid_date|due)$/.exec(k);
   if (m) return `${m[1]}ヶ月目の${m[2] === 'due' ? '期限' : '入金日'}`;
   if (k === 'auto_cancelled_at') return '自動解約した日時';
+  { const ar = /^ad_run_(\d+)$/.exec(k); if (ar) return `${ar[1]}か月目の配信記録`; }
   if (/^auto_cancel/.test(k)) return '自動解約（' + k.replace(/^auto_cancel(led)?_?/, '') + '）';
   return String(k).slice(0, 40);
 }
@@ -4382,6 +4752,7 @@ function changedKeys(before, after) {
 function auditValue(k, v) {
   if (isEmptyVal(v)) return '（空）';
   if (k === 'phase') return (PHASE_MAP[v] && PHASE_MAP[v].label) || String(v);
+  if (/^ad_run_\d+$/.test(k) && v && typeof v === 'object') return `${v.from || ''}〜${v.to || ''} ¥${Number(v.budget || 0).toLocaleString()}${v.note ? ' ' + String(v.note).slice(0, 40) : ''}`;
   if (k === 'company') return coLabel(v) || String(v);
   if (k === 'dealPhase') return (DEAL_PHASE_MAP[v] && DEAL_PHASE_MAP[v].label) || String(v);
   if (k === 'lostReason' || k === 'lost_reason') return LOST_REASONS[v] || String(v);
@@ -4785,7 +5156,7 @@ async function addActivity(rec, type, text) {
 }
 
 // ============== TAB SWITCH ==============
-const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','cases','dup','reports','settings','record','dealpage'];
+const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','adboard','active','cases','dup','reports','settings','record','dealpage'];
 // タブ切替はURL（#/タブ名）経由で行う。戻るボタン・ブックマークが効くようにするため
 function switchTab(name) { navigate({ type: 'tab', name }); if (name === 'settings' && iAmAdmin()) loadRequests().then(renderAccessPanel); }
 function showTab(name) {
@@ -4804,6 +5175,7 @@ function showTab(name) {
   else if (name === 'all') renderAllTable();
   else if (name === 'deals') renderDealList();
   else if (name === 'payments') renderPayments();
+  else if (name === 'adboard') renderAdBoard();
   else if (name === 'active') renderActive();
   else if (name === 'cases') renderCases();
   else if (name === 'dup') renderDup();
@@ -4854,6 +5226,7 @@ function renderAll() {
   else if (active === 'deals') renderDealList();
   else if (active === 'all') renderAllTable();
   else if (active === 'payments') renderPayments();
+  else if (active === 'adboard') renderAdBoard();
   else if (active === 'active') renderActive();
   else if (active === 'cases') renderCases();
   else if (active === 'dup') renderDup();
@@ -4861,6 +5234,7 @@ function renderAll() {
   else if (active === 'calendar') renderCalendar();
   else if (active === 'reports') renderReports();
   else if (active === 'settings') renderSettings();
+  try { acctInit(); acctScheduleMirror(); } catch (e) { console.warn('acct', e); }
 }
 
 // ---- 上のタブの数字: 「前にそのタブを開いてから増えた件数」（開くと0になる）。入金管理だけは「期限切れ＋7日以内の未入金」 ----
@@ -8462,7 +8836,7 @@ function monthInCallsWindow(y, m) { return new Date(y, m, 1).getTime() >= callsC
 // ==================================================================
 // ============ 会社ごとのURL / 全画面ページ（Salesforce型） ============
 // ==================================================================
-const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','active','cases','dup','reports','settings']);
+const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','adboard','active','cases','dup','reports','settings']);
 let currentRoute = { type: 'tab', name: 'dashboard' };
 function parseHash() {
   const h = String(location.hash || '').replace(/^#\/?/, '');
