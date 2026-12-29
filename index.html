@@ -49,17 +49,7 @@
   input, select, textarea { font-size: 16px; }
 
   /* ============== SETUP SCREEN ============== */
-  .setup-screen { min-height: 100vh; min-height: 100dvh; padding: 24px; display: none; align-items: center; justify-content: center; }
-  .setup-screen.active { display: flex; }
-  .setup-card { background: var(--bg-card); border: 1px solid var(--line); border-radius: 4px; padding: 32px 28px; width: 100%; max-width: 560px; box-shadow: var(--shadow); }
-  .setup-card h1 { font-family: 'Fraunces', serif; font-weight: 400; font-size: 28px; margin-bottom: 8px; }
-  .setup-card h1 em { font-style: italic; color: var(--gold); font-weight: 300; }
-  .setup-card p { font-size: 13px; color: var(--ink-soft); margin-bottom: 20px; line-height: 1.7; }
-  .setup-step { background: var(--bg); border: 1px solid var(--line-soft); border-radius: 4px; padding: 16px; margin-bottom: 14px; font-size: 13px; line-height: 1.7; }
-  .setup-step strong { color: var(--accent); }
-  .setup-step a { color: var(--accent); }
-  .setup-step code { background: rgba(0,0,0,0.05); padding: 2px 6px; border-radius: 2px; font-family: 'JetBrains Mono', monospace; font-size: 12px; word-break: break-all; }
-  .setup-step pre { background: var(--ink); color: #eee; padding: 12px; border-radius: 3px; font-family: 'JetBrains Mono', monospace; font-size: 11px; overflow-x: auto; margin-top: 8px; line-height: 1.5; }
+
 
   /* ============== LOGIN SCREEN ============== */
   .login-screen { min-height: 100vh; min-height: 100dvh; display: none; align-items: center; justify-content: center; padding: 24px; position: relative; }
@@ -85,7 +75,7 @@
   .remember-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: var(--ink-soft); cursor: pointer; min-height: 32px; }
   .remember-row input { width: 18px; height: 18px; accent-color: var(--ink); }
   .login-error { margin-top: 14px; font-size: 12px; color: var(--warn); min-height: 16px; letter-spacing: 0.02em; line-height: 1.5; }
-  .login-btn { width: 100%; margin-top: 24px; background: var(--ink); color: var(--bg); padding: 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; border-radius: 2px; transition: background 0.2s, transform 0.1s; min-height: var(--tap-min); }
+  .login-btn { width: 100%; margin-top: 24px; background: var(--ink); color: var(--bg); padding: 16px; font-size: 13px; font-weight: 500; letter-spacing: 0.1em; border-radius: 2px; transition: background 0.2s, transform 0.1s; min-height: var(--tap-min); }
   .login-btn:hover { background: var(--accent); }
   .login-btn:active { transform: translateY(1px); }
   .login-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -563,8 +553,8 @@
     .page-controls button { padding: 8px 10px; font-size: 11px; min-width: 32px; }
     .toast { left: 14px; right: 14px; transform: translateY(100px); max-width: none; }
     .toast.show { transform: translateY(0); }
-    .login-card, .setup-card { padding: 32px 24px; }
-    .setup-card { padding: 24px 20px; }
+    .login-card { padding: 32px 24px; }
+
   }
 
   @media (max-width: 480px) {
@@ -619,6 +609,20 @@
   .crm-ops .add-btn, .crm-ops .search-clear { min-height: 44px; }
   .crm-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 8px; padding: 10px; border: 1px dashed var(--line); border-radius: 6px; background: var(--bg); align-items: end; }
   .crm-form input, .crm-form select { font-size: 16px; min-height: 44px; }
+  .crm-r1 > b { min-width: 0; overflow-wrap: anywhere; } .crm-r1 > span { flex-shrink: 0; }
+  .crm-r2, .crm-issues, .crm-box, #crmBoard { overflow-wrap: anywhere; }
+  .crm-chip { white-space: normal !important; max-width: 100%; }
+  .crm-ops button { max-width: 100%; white-space: normal; }
+  .crm-txt { background: none; border: 0; color: var(--ink); text-decoration: underline; font-size: 14px; min-height: 44px; padding: 0 10px; cursor: pointer; }
+  .crm-undo { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid rgba(0,0,0,0.07); font-size: 13px; line-height: 1.5; min-height: 44px; }
+  .crm-undo > span:first-child { min-width: 0; overflow-wrap: anywhere; } .crm-undo > :last-child { flex-shrink: 0; }
+  #crmDone > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; text-decoration: underline; }
+  .crm-all { min-height: 44px !important; } .crm-all input { width: 22px; height: 22px; }
+  .crm-warn { font-size: 13px; line-height: 1.6; padding: 8px 0; border-top: 1px solid rgba(0,0,0,0.07); }
+  #crmBoard .crm-head a, .login-foot a { display: inline-block; padding: 12px 4px; }
+  @media (max-width: 640px) { .search-bar input, .search-bar select { font-size: 16px !important; } }
+  @media (max-width: 600px) { .split-table { min-width: 0; display: block; } .split-table tbody, .split-table tfoot { display: block; } }
+  @media (pointer: coarse) { .search-bar input, .search-bar select { font-size: 16px !important; } }
   .crm-foot { margin-top: 6px; font-size: 12px; }
   .crm-arow { padding: 10px 2px; border-bottom: 1px solid var(--line); }
   .crm-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
@@ -745,70 +749,23 @@
 </head>
 <body>
 
-<!-- ============== SETUP SCREEN (Firebase未設定時) ============== -->
-<div class="setup-screen" id="setupScreen">
-  <div class="setup-card">
-    <h1>初期<em>設定</em></h1>
-    <p>このアプリは <strong>Firebase Firestore</strong> でデータを3人で共有します。無料で使えます。下記の手順で5分ほどで設定できます。</p>
-
-    <div class="setup-step">
-      <strong>1.</strong> <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> でGoogleアカウントでログイン
-    </div>
-    <div class="setup-step">
-      <strong>2.</strong> 「プロジェクトを追加」→ 適当な名前(例: accounting-note)で作成。Google Analyticsはオフでも可
-    </div>
-    <div class="setup-step">
-      <strong>3.</strong> 左メニューの「Firestore Database」→ 「データベースの作成」→ ロケーションは <code>asia-northeast1</code>(東京)を選び、<strong>「本番モード」</strong>で開始
-    </div>
-    <div class="setup-step">
-      <strong>4.</strong> Firestore の「ルール」タブを開き、内容を以下に置き換えて「公開」:
-      <pre>rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if true;
-    }
-  }
-}</pre>
-      <p style="font-size:11px; color:var(--ink-soft); margin-top:8px; margin-bottom:0;">※ パスワード認証はクライアント側で行います。URL を知っている人にしか公開しないでください。</p>
-    </div>
-    <div class="setup-step">
-      <strong>5.</strong> プロジェクト概要 → ⚙️設定 → 「全般」の下の方「マイアプリ」セクションで <strong>&lt;/&gt; ウェブ</strong> アイコンをクリック → アプリ名を入力 → 「アプリを登録」 → 表示される <code>firebaseConfig</code> をコピー
-    </div>
-    <div class="setup-step">
-      <strong>6.</strong> 下のテキスト欄にその config を貼り付けて「保存して開始」
-    </div>
-
-    <label class="login-label" style="margin-top:20px;">Firebase Config (JSON または JS オブジェクト)</label>
-    <textarea id="setupConfigInput" placeholder='{
-  "apiKey": "...",
-  "authDomain": "xxx.firebaseapp.com",
-  "projectId": "xxx",
-  ...
-}' style="width:100%; min-height:160px; background: var(--bg); border:1px solid var(--line); border-radius:2px; padding:12px; font-family:'JetBrains Mono', monospace; font-size:12px; line-height:1.6; outline:none; resize:vertical;"></textarea>
-    <div class="login-error" id="setupError"></div>
-    <button class="login-btn" id="setupSaveBtn">保存して開始 / Save & Start</button>
-    <p class="login-foot">Configはこの端末のブラウザにのみ保存されます<br>(他の端末で初めて開いた時はもう一度貼り付けが必要)</p>
-  </div>
-</div>
-
 <!-- ============== LOGIN SCREEN ============== -->
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <div class="login-mark"><div class="login-mark-icon">A</div></div>
     <h1 class="login-title">会計<em>ノート</em></h1>
-    <p class="login-subtitle">3名共有 · クラウド同期 · 10年分の収支管理</p>
+    <p class="login-subtitle">クラウド同期 · 10年分の収支管理</p>
     <div class="login-divider"></div>
-    <label class="login-label" for="passwordInput">パスワード</label>
-    <input type="password" id="passwordInput" class="login-input" placeholder="••••••••" autocomplete="current-password" inputmode="text" />
-    <label class="remember-row"><input type="checkbox" id="rememberLogin" /> この端末ではログインしたままにする</label>
+    <p class="login-label" style="text-align:center;">CRMと同じGoogleアカウントでログインします</p>
     <div class="login-error" id="loginError"></div>
-    <button class="login-btn" id="loginBtn">ログイン / Sign in</button>
+    <button class="login-btn" id="loginBtn">Googleでログイン</button>
+    <button class="login-btn" id="retryBtn" style="display:none;">もう一度</button>
+    <button class="login-btn" id="switchAccountBtn" style="display:none; margin-top:8px; background:transparent; color:var(--ink); border:1px solid var(--line);">別のアカウントでログインし直す</button>
     <div class="connection-status" id="connectionStatus">
       <span class="dot"></span>
       <span id="connectionText">接続確認中...</span>
     </div>
-    <p class="login-foot">3人のメンバー全員が同じ画面を見られます<br><button id="resetSetupBtn" style="color:var(--ink-soft); text-decoration:underline; font-size:11px; margin-top:8px;">Firebase設定をやり直す</button></p>
+    <p class="login-foot">CRMで「会計を許可」された人だけが開けます。<br>許可はCRMの管理者に頼んでください（<a href="crm/" style="color:inherit;">CRMを開く</a>）</p>
   </div>
 </div>
 
@@ -826,6 +783,7 @@ service cloud.firestore {
   </header>
 
   <main class="container">
+    <div id="migrateBanner" class="crm-box" hidden></div>
     <div class="page-head">
       <div>
         <h1 class="page-title">収支<em>レポート</em></h1>
@@ -1118,38 +1076,6 @@ service cloud.firestore {
         <div class="table-head"><div class="table-title">配信<em>管理</em> <span style="font-size:13px;color:var(--ink-soft);">CRMと連動</span></div></div>
         <div class="ad-box-body"><div id="crmBoard"></div></div>
       </div>
-      <div hidden><!-- 旧: 会計ノートだけの配信管理（CRMに移したので使わない） -->
-      <div class="table-wrap" style="margin-bottom:18px;">
-        <div class="table-head dl-head">
-          <div class="table-title">配信<em>管理</em> <span id="dlToday" class="dl-today"></span></div>
-          <button type="button" class="add-btn dl-addbtn" id="ctOpen">＋ 会社を追加</button>
-        </div>
-        <div class="ad-box-body">
-          <div class="dl-formwrap" id="ctFormWrap" hidden>
-            <div class="dl-formtitle" id="ctFormTitle">会社を追加</div>
-            <form class="dl-ctform" id="contractForm" novalidate>
-              <div class="field"><label class="field-label" for="ctClient">会社名</label><input type="text" id="ctClient" list="ctClientList" maxlength="100" autocomplete="off" /><datalist id="ctClientList"></datalist></div>
-              <div class="field"><label class="field-label" for="ctStart">広告開始日（CRMの配信開始日・まだなら空欄）</label><input type="date" id="ctStart" /></div>
-              <div class="field"><label class="field-label" for="ctMonths">契約の月数</label><input type="text" id="ctMonths" inputmode="numeric" maxlength="3" placeholder="空欄＝期限なし" /></div>
-              <details class="dl-more" id="ctMore">
-                <summary>そのほか（毎月の区切りの日・上限・メモ・停止）</summary>
-                <div class="dl-ctform-more">
-                  <div class="field"><label class="field-label" for="ctPayDay">毎月の区切りの日</label><input type="text" id="ctPayDay" inputmode="numeric" maxlength="2" placeholder="広告開始日から自動" /></div>
-                  <div class="field"><label class="field-label" for="ctBudget">1か月の上限（円）</label><input type="text" id="ctBudget" inputmode="numeric" maxlength="12" value="1500" /></div>
-                  <div class="field"><label class="field-label" for="ctAccount">広告アカウントID</label><input type="text" id="ctAccount" maxlength="40" placeholder="(任意)" autocomplete="off" /></div>
-                  <div class="field"><label class="field-label" for="ctNote">メモ</label><input type="text" id="ctNote" maxlength="200" placeholder="(任意)" autocomplete="off" /></div>
-                  <label class="dl-check" id="ctPausedWrap"><input type="checkbox" id="ctPaused" /> 停止中（入金なし など）</label>
-                </div>
-              </details>
-              <div class="dl-ops"><button type="submit" class="add-btn" id="ctSubmit">追加する</button><button type="button" class="search-clear" id="ctCancel">やめる</button></div>
-            </form>
-          </div>
-          <div id="dlTodo"></div>
-          <div id="dlList"></div>
-          <p class="ad-help dl-foot" hidden>会社名を押すと、記録・停止・これまでの月が出ます。</p>
-        </div>
-      </div>
-      </div>
     </section>
 
     <!-- Customers Panel -->
@@ -1187,6 +1113,14 @@ service cloud.firestore {
 
     <!-- Data Management Panel -->
     <section class="tab-panel" id="panel-data" style="display:none;">
+      <div class="table-wrap" style="margin-bottom: 20px;">
+        <div class="table-head"><div class="table-title">前のデータベースから<em>移す</em></div></div>
+        <div style="padding: 20px;">
+          <p style="font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; line-height: 1.7;">会計ノートはCRMと同じデータベースに移りました（CRMで承認されたGoogleアカウントだけが開けます）。前のデータベースの記録をこちらに写します。前のデータは消しません。同じ記録がこちらにある時は上書きしません。前に会計ノートを使っていた端末の、同じブラウザで押してください。移し終わって件数が合っていたら、前のデータベースのルールは閉じます。</p>
+          <button class="add-btn" id="migrateBtn">前のデータベースから移す</button>
+        </div>
+      </div>
+
       <div class="table-wrap" style="margin-bottom: 20px;">
         <div class="table-head">
           <div class="table-title">データ<em>容量</em></div>
@@ -1257,21 +1191,53 @@ window.addEventListener('unhandledrejection', function(e) {
 });
 </script>
 
-<script type="module">
+<script>
+// 計算ファイルやFirebaseが読めない時に、真っ白のままにしない（読み込めたら案内は消える）
+window.__bootFail = function () {
+  if (window.__booted || document.getElementById('bootFail')) return;
+  var d = document.createElement('div'); d.id = 'bootFail'; d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font:16px/1.7 sans-serif';
+  d.innerHTML = '<div><b>画面を読み込めませんでした</b><br>電波の良い所で、もう一度読み込んでください。<br>データは消えていません。</div><button type="button" style="min-height:48px;padding:0 24px;font-size:16px">もう一度読み込む</button>';
+  d.querySelector('button').style.cssText += ';border:1px solid #222;background:#222;color:#fff;border-radius:6px';
+  d.querySelector('button').onclick = function () { location.reload(); };
+  document.body.appendChild(d);
+};
+window.__bootOk = function () { window.__booted = true; var d = document.getElementById('bootFail'); if (d) d.remove(); };
+setTimeout(window.__bootFail, 15000);
+</script>
+<script type="module" onerror="__bootFail()">
 // ============== FIREBASE IMPORTS ==============
 import { initializeApp, getApps, deleteApp } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js';
 import {
-  getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc,
-  query, onSnapshot, serverTimestamp, writeBatch, runTransaction, increment
+  getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged
+} from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js';
+import {
+  getFirestore, collection, doc, setDoc, getDoc, getDocsFromServer, deleteDoc,
+  query, where, onSnapshot, serverTimestamp, writeBatch, runTransaction, increment
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
+import {
+  recKind, paymentsOf, adStateOf, adbInfo, ADB_CAP, CONTRACT_PHASES, makeNameLinker, matchPayments, acctEmailsOf, adbStateChip, adbOverdueText
+} from './shared/adcore.js?v=2';
 
 'use strict';
+window.__bootOk();
 
 // ============== CONSTANTS ==============
-const PASSWORD_HASH = '34b87405a52f95ea5c888d255bb8aad4fc29061ab96734b3c1e2887941574e57';
 const PAGE_SIZE = 50;
 const STORAGE_KEY_CONFIG = 'accounting-firebase-config-v1';
-const COLLECTION = 'accounting_records'; // Firestore collection
+// 2026-12-30: 会計ノートはCRMと同じデータベース（yamato-crm-a3261）に置き、CRMで承認されたGoogleアカウントだけが開ける。
+// 前のデータベース（パスワードだけで開けた方）は LEGACY_COLLECTION。データ管理の「前のデータベースから移す」で写す
+const COLLECTION = 'acct_records'; // Firestore collection（CRMのデータベースの中）
+const LEGACY_COLLECTION = 'accounting_records';
+const CRM_AUTH_HOST = 'yu647324-gif.github.io';
+const CRM_FIREBASE = Object.freeze({
+  apiKey: 'AIzaSyDO9lorCu36DFE1J8Vtlz9PoGbtVvHHs2A',
+  authDomain: (typeof location !== 'undefined' && location.hostname === CRM_AUTH_HOST) ? CRM_AUTH_HOST : 'yamato-crm-a3261.firebaseapp.com',
+  projectId: 'yamato-crm-a3261',
+  storageBucket: 'yamato-crm-a3261.firebasestorage.app',
+  messagingSenderId: '12693476471',
+  appId: '1:12693476471:web:c213799f821b4bfc302272'
+});
 const CATEGORIES = ['家賃','水道光熱費','通信費','交通費','消耗品','人件費','広告宣伝','接待交際費','租税公課','保険料','その他'];
 
 // ============== STATE ==============
@@ -1287,7 +1253,9 @@ const state = {
   adCheck: {},
   adVer: {},       // 広告費の月ごとの版数 { 'YYYY-MM': n }
   members: [],     // 分配のメンバー [{ id, name, removed }]
-  crm: null,       // CRMが写した入金・配信の様子
+  crm: null,       // CRMの入金・配信の様子（crmDocs から計算）
+  crmDocs: null, crmUnsub: null, crmErr: '',
+  migrated: null,  // 前のデータベースから移した印
   crmDismiss: [],  // 記帳しないことにしたCRM入金のキー
   contracts: [],   // 配信管理の契約 [{ id, client, start, payDay, months, budget, paused, runs }]
   synced: false,   // サーバーと同期済みか(オフライン・送信待ちの間は false)
@@ -1515,49 +1483,6 @@ function addDaysStr(s, n) {
 }
 const mdLabel = s => { const p = parseDateStr(s); return p ? `${p.m}/${p.d}` : ''; };
 const ymdLabel = s => { const p = parseDateStr(s); return p ? `${p.y}/${p.m}/${p.d}` : ''; };
-// n か月目(1始まり)の開始日。1か月目は初回入金日そのもの。2か月目以降は入金日(無い月は月末)
-function cycleStart(c, n) {
-  const p = parseDateStr(c.start);
-  if (!p || !(n >= 1)) return '';
-  if (n === 1) return c.start;
-  const mi = (p.m - 1) + (n - 1);
-  const y = p.y + Math.floor(mi / 12), m = (mi % 12) + 1;
-  return dateStr(y, m, Math.min(c.payDay, daysInMonth(y, m)));
-}
-const cycleEnd = (c, n) => addDaysStr(cycleStart(c, n + 1), -1);
-// today が何か月目か。{ phase: 'before'|'active'|'ended', n, from, to, nextStart }
-function contractCycle(c, today) {
-  if (c.start === '' && isRealDate(today)) return { phase: 'notyet', n: 0, from: '', to: '', nextStart: '' }; // 広告開始日が未定
-  const s = parseDateStr(c.start), t = parseDateStr(today);
-  if (!s || !t || s.y > 2090) return null;
-  if (today < c.start) return { phase: 'before', n: 0, from: '', to: '', nextStart: c.start };
-  let n = (t.y - s.y) * 12 + (t.m - s.m) + 1;
-  while (n > 1 && cycleStart(c, n) > today) n--;
-  while (cycleStart(c, n + 1) <= today) n++;
-  if (c.months > 0 && n > c.months) {
-    return { phase: 'ended', n: c.months, from: cycleStart(c, c.months), to: cycleEnd(c, c.months), nextStart: '' };
-  }
-  return { phase: 'active', n, from: cycleStart(c, n), to: cycleEnd(c, n), nextStart: (c.months > 0 && n >= c.months) ? '' : cycleStart(c, n + 1) };
-}
-// その月の配信の状態
-function deliveryStatus(c, today) {
-  const cy = contractCycle(c, today);
-  if (!cy) return { key: 'error', label: '日付が不正', cy: null, run: null, remaining: 0 };
-  // 開始前は1か月目の予定を見る
-  const run = cy.n >= 1 ? (c.runs[cy.n] || null) : cy.phase === 'before' ? (c.runs[1] || null) : null;
-  const used = run ? run.budget : 0;
-  const remaining = c.budget - used;
-  const base = { cy, run, used, remaining };
-  if (cy.phase === 'ended') return { ...base, key: 'ended', label: '契約終了' };
-  if (c.paused) return { ...base, key: 'paused', label: '停止中' };
-  if (cy.phase === 'notyet') return { ...base, key: 'notyet', label: '配信まだ（開始日未定）' };
-  if (remaining < 0) return { ...base, key: 'over', label: `上限超え ¥${fmt(-remaining)}` };
-  if (cy.phase === 'before' && !run) return { ...base, key: 'before', label: `開始前（${mdLabel(c.start)}から）` };
-  if (!run) return { ...base, key: 'none', label: '未配信' };
-  if (today < run.from) return { ...base, key: 'planned', label: `配信予定（${mdLabel(run.from)}〜${mdLabel(run.to)}）` };
-  if (today <= run.to) return { ...base, key: 'running', label: `配信中（${mdLabel(run.to)}まで）` };
-  return { ...base, key: 'done', label: cy.nextStart ? `この1か月分おわり（次は${mdLabel(cy.nextStart)}から）` : 'この1か月分おわり（最後の月）' };
-}
 function normRun(v, c, n) {
   if (!v || !isRealDate(v.from) || !isRealDate(v.to) || v.from > v.to) return null;
   const b = v.budget;
@@ -1590,52 +1515,6 @@ function normContractList(v, limit = MAX_CONTRACTS) {
   v.forEach(x => { const c = normContract(x); if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); } });
   return out.slice(0, limit);
 }
-function newContractId() { return 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
-// 配信の記録を検査。問題があればエラー文、なければ ''
-function checkRun(c, n, run) {
-  if (!Number.isInteger(n) || n < 1 || (c.months > 0 && n > c.months)) return 'この月はもう契約の期間外です（契約の月数が変わった可能性があります）';
-  if (!isRealDate(run.from) || !isRealDate(run.to)) return '配信開始と配信終了の日付を入れてください';
-  if (run.from > run.to) return '配信終了が配信開始より前です';
-  const from = cycleStart(c, n), to = cycleEnd(c, n);
-  if (run.from < from || run.to > to) return `${n}か月目は ${ymdLabel(from)}〜${ymdLabel(to)} です。この中の日付にしてください`;
-  if (!Number.isInteger(run.budget) || run.budget < 0) return '予算は円の整数で入れてください';
-  if (run.budget > c.budget) return `予算が1か月の上限 ¥${fmt(c.budget)} を超えています（¥${fmt(run.budget)}）`;
-  return '';
-}
-// 1〜3桁の数字だけ(全角は半角に。0x18 や 2e1 のような書き方は数字として扱わない)
-function parseSmallInt(v) {
-  const t = String(v == null ? '' : v).normalize('NFKC').trim();
-  return /^\d{1,3}$/.test(t) ? Number(t) : NaN;
-}
-// 契約(新規・修正)の入力を検査して形を整える。{ ok, value, error }
-function buildContract(input, existing) {
-  const client = normClient(input.client || '').slice(0, 100);
-  if (!client) return { error: '会社名を入れてください' };
-  if (badClientName(client)) return { error: '会社名が正しくありません' };
-  const start = String(input.start || '').trim(); // 空欄＝広告開始日がまだ決まっていない
-  if (start && !isRealDate(start)) return { error: '広告開始日が正しくありません' };
-  if (start && parseDateStr(start).y > 2090) return { error: '広告開始日の年が正しくありません' };
-  const payDay = input.payDay === '' || input.payDay == null ? (start ? parseDateStr(start).d : 1) : parseSmallInt(input.payDay);
-  if (!Number.isInteger(payDay) || payDay < 1 || payDay > 31) return { error: '毎月の区切りの日は1〜31で入れてください' };
-  const months = input.months === '' || input.months == null ? 0 : parseSmallInt(input.months);
-  if (!Number.isInteger(months) || months < 0 || months > MAX_CONTRACT_MONTHS) return { error: `契約の月数は0〜${MAX_CONTRACT_MONTHS}で入れてください（0か空欄は期限なし）` };
-  const budget = input.budget === '' || input.budget == null ? CYCLE_BUDGET_DEFAULT : parseYen(String(input.budget));
-  if (!Number.isInteger(budget) || budget < 1 || budget > MAX_CYCLE_BUDGET) return { error: '1か月の上限は円の整数で入れてください' };
-  const acc = String(input.accountId || '').trim();
-  const accountId = acc ? normAccountId(acc) : '';
-  if (acc && (!accountId || normAccountId(accountId) !== accountId)) return { error: '広告アカウントIDの形が正しくありません（10〜20桁の数字）' };
-  if (!start && existing && Object.keys(existing.runs).length) return { error: '配信の記録があるので、広告開始日は空にできません' };
-  const c = { id: existing ? existing.id : newContractId(), client, start, payDay, months, budget, paused: !!input.paused, note: normClient(input.note || '').slice(0, 200), accountId, runs: existing ? { ...existing.runs } : {} };
-  // 既にある配信の記録が、変えた後の期間・上限から外れないか
-  for (const k of Object.keys(c.runs)) {
-    const n = Number(k);
-    if (months > 0 && n > months) return { error: `${n}か月目の配信の記録があるので、契約の月数は${n}以上にしてください` };
-    const e = checkRun(c, n, c.runs[k]);
-    if (e) return { error: `${n}か月目の配信の記録と合いません: ${e}` };
-  }
-  return { value: c };
-}
-
 // ============== 関係者(メンバー)と分配: 計算(画面に依存しない部分) ==============
 // 1件の入金・経費に「誰が絡んでいるか」を付け、絡んでいる人数で等分する。
 // 端数(割り切れない1円)は、メンバーの登録順で前の人から1円ずつ。取り分の合計は必ず元の金額と一致する。
@@ -1719,22 +1598,10 @@ function showLoading(b) {
   document.getElementById('globalLoading').classList.toggle('show', loadingCount > 0);
 }
 
-async function sha256(text) {
-  if (!window.crypto || !window.crypto.subtle) {
-    throw new Error('SubtleCrypto API が利用できません(HTTPSが必要)');
-  }
-  const buf = new TextEncoder().encode(text);
-  const hashBuf = await crypto.subtle.digest('SHA-256', buf);
-  return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-// ============== SETUP / FIREBASE INIT ==============
-const setupScreen = document.getElementById('setupScreen');
 const loginScreen = document.getElementById('loginScreen');
 const app = document.getElementById('app');
 
 function showScreen(name) {
-  setupScreen.classList.toggle('active', name === 'setup');
   loginScreen.classList.toggle('active', name === 'login');
   app.classList.toggle('active', name === 'app');
 }
@@ -1752,46 +1619,6 @@ function loadConfig() {
   }
 }
 
-function saveConfig(cfg) {
-  try {
-    localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(cfg));
-    return true;
-  } catch (e) {
-    console.error('Failed to save config:', e);
-    return false;
-  }
-}
-
-function clearConfig() {
-  try { localStorage.removeItem(STORAGE_KEY_CONFIG); } catch {}
-}
-
-function parseConfigInput(text) {
-  // ユーザーは {} JSON 形式または const firebaseConfig = {} 形式で貼り付ける可能性
-  let trimmed = text.trim();
-  if (!trimmed) throw new Error('Configが空です');
-
-  // const firebaseConfig = {...}; のような形式から {...} を抜き出す
-  const match = trimmed.match(/\{[\s\S]*\}/);
-  if (!match) throw new Error('オブジェクト形式 { ... } が見つかりません');
-  let objText = match[0];
-
-  // JSONとして直接パース試行
-  try {
-    return JSON.parse(objText);
-  } catch {}
-
-  // JSではキーが引用符なしで書かれていることが多いので、関数で評価
-  try {
-    // セキュリティ上、Function コンストラクタで評価
-    const cfg = new Function(`return (${objText});`)();
-    if (!cfg || typeof cfg !== 'object') throw new Error('オブジェクトとして評価できませんでした');
-    return cfg;
-  } catch (e) {
-    throw new Error('Configの解析に失敗: ' + e.message);
-  }
-}
-
 async function initFirebase(cfg) {
   // 既存のappを削除(再初期化に対応)
   try {
@@ -1805,6 +1632,9 @@ async function initFirebase(cfg) {
 
   // シンプルに getFirestore を使う(iOS Safari互換性のため persistentLocalCache は使わない)
   state.db = getFirestore(state.firebaseApp);
+  state.auth = getAuth(state.firebaseApp);
+  onAuthStateChanged(state.auth, user => { onAuthChanged(user).catch(e => { console.error('auth', e); }); });
+  getRedirectResult(state.auth).catch(e => { loginError.textContent = googleErrorText(e); });
 }
 
 async function updateConnectionStatus() {
@@ -1822,115 +1652,113 @@ async function updateConnectionStatus() {
   text.textContent = 'クラウド準備OK';
 }
 
-document.getElementById('setupSaveBtn').addEventListener('click', async () => {
-  const text = document.getElementById('setupConfigInput').value;
-  const errEl = document.getElementById('setupError');
-  errEl.textContent = '';
-
-  let cfg;
-  try {
-    cfg = parseConfigInput(text);
-  } catch (e) {
-    errEl.textContent = '✕ ' + e.message;
-    return;
-  }
-
-  if (!cfg.apiKey || !cfg.projectId) {
-    errEl.textContent = '✕ apiKey または projectId が見つかりません';
-    return;
-  }
-
-  showLoading(true);
-  try {
-    await initFirebase(cfg);
-    // 接続テストは行わず直接保存。実際の接続エラーはログイン後にonSnapshotで判明する
-    saveConfig(cfg);
-    toast('✓ 設定を保存しました');
-    showScreen('login');
-    updateConnectionStatus();
-  } catch (e) {
-    console.error(e);
-    errEl.textContent = '✕ 初期化失敗: ' + (e.message || '');
-  } finally {
-    showLoading(false);
-  }
-});
-
-document.getElementById('resetSetupBtn').addEventListener('click', () => {
-  if (!confirm('Firebase設定をリセットして再設定しますか?\n(データ自体は削除されません)')) return;
-  clearConfig();
-  if (state.unsubscribe) { try { state.unsubscribe(); } catch {} state.unsubscribe = null; }
-  showScreen('setup');
-});
-
-// ============== LOGIN ==============
-const passwordInput = document.getElementById('passwordInput');
+// ============== LOGIN（CRMと同じGoogleアカウント） ==============
 const loginBtn = document.getElementById('loginBtn');
 const loginError = document.getElementById('loginError');
-
-async function tryLogin() {
-  const v = passwordInput.value;
-  if (!v) return;
-  if (!state.db) {
-    loginError.textContent = '✕ Firebaseが初期化されていません';
-    return;
-  }
+const switchAccountBtn = document.getElementById('switchAccountBtn');
+let appEnteredUid = '';
+function isStandaloneApp() {
+  try { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch { return false; }
+}
+function googleErrorText(e) {
+  const code = (e && e.code) || '';
+  if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return '';
+  if (code === 'auth/network-request-failed') return '✕ 通信できませんでした。電波を確認してもう一度押してください';
+  if (code === 'auth/unauthorized-domain') return '✕ このサイトのアドレスがFirebaseに登録されていません（CRMの管理者に連絡してください）';
+  return '✕ ログインできませんでした' + (code ? `（${code}）` : '');
+}
+async function googleLogin() {
+  loginError.textContent = '';
+  if (!state.auth) { loginError.textContent = '✕ ログイン機能を読み込めませんでした。ページを再読み込みしてください'; return; }
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: 'select_account' });
   loginBtn.disabled = true;
-  loginBtn.textContent = '確認中...';
   try {
-    const inputHash = await sha256(v);
-    if (inputHash === PASSWORD_HASH) {
-      loginError.textContent = '';
-      passwordInput.value = '';
-      // 「ログインしたままにする」: この端末にだけ覚える(パスワードが変わると自動で無効)
-      try {
-        if (document.getElementById('rememberLogin').checked) localStorage.setItem(REMEMBER_KEY, inputHash);
-        else localStorage.removeItem(REMEMBER_KEY);
-      } catch {}
-      showScreen('app');
-      await init();
-      restoreLastTab();
-    } else {
-      loginError.textContent = '✕ パスワードが違います';
-      passwordInput.value = '';
-      passwordInput.focus();
-    }
-  } catch (err) {
-    console.error('Login error:', err);
-    loginError.textContent = '✕ ' + (err.message || 'ログインに失敗しました');
-  } finally {
-    loginBtn.disabled = false;
-    loginBtn.textContent = 'ログイン / Sign in';
+    if (isStandaloneApp()) { await signInWithRedirect(state.auth, provider); return; }
+    await signInWithPopup(state.auth, provider);   // 中に入る処理は onAuthStateChanged が行う
+  } catch (e) {
+    const code = (e && e.code) || '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      try { await signInWithRedirect(state.auth, provider); return; } catch (e2) { loginError.textContent = googleErrorText(e2); }
+    } else loginError.textContent = googleErrorText(e);
+  } finally { loginBtn.disabled = false; }
+}
+// 会計を開けるか: 'ok' / 'no'（承認されていない）/ 'noacct'（CRMメンバーだが会計は許可されていない）/ 'error'（通信できない）
+async function checkMember(user) {
+  const me = String(user.email || '').trim().toLowerCase();
+  try {
+    const snap = await getDoc(doc(state.db, 'crm_meta', 'access'));
+    if (!snap.exists()) return 'no';
+    const a = snap.data(), mem = Array.isArray(a.memberEmails) ? a.memberEmails.map(e => String(e).trim().toLowerCase()) : [];
+    if (!mem.includes(me)) return 'no';
+    return acctEmailsOf(a).includes(me) ? 'ok' : 'noacct';
+  } catch (e) {
+    console.warn('member check', e);
+    return e && e.code === 'permission-denied' ? 'no' : 'error';
   }
 }
-
-const REMEMBER_KEY = 'accounting-remember-login-v1';
-function rememberedLogin() {
-  try { return localStorage.getItem(REMEMBER_KEY) === PASSWORD_HASH; } catch { return false; }
+// 画面から前の人のデータを片付けて、読み込みを止める（ログアウト・アカウントの切り替え・許可が外れた時）
+function leaveApp() {
+  appEnteredUid = '';
+  if (state.unsubscribe) { try { state.unsubscribe(); } catch {} state.unsubscribe = null; }
+  if (state.crmUnsub) { try { state.crmUnsub(); } catch {} state.crmUnsub = null; }
+  Object.assign(state, { incomeCache: {}, expenseCache: {}, adCheck: {}, adVer: {}, members: [], contracts: [], crm: null, crmDocs: null, crmErr: '', crmDismiss: [], migrated: null, userEmail: '', synced: false, online: false });
+  crmOpenKey = null; crmDraft = null; crmLimit = 5; crmShowAll = false; adPendingPlan = null; splitDetailKey = null;
+  if (state.isInitialLoad && state.loadingHeld) showLoading(false);
+  state.loadingHeld = false; state.isInitialLoad = true; clearTimeout(state.loadTimer);
+  Object.assign(state.incomeFilter, { search: '', company: '', min: '', max: '', page: 1 }); Object.assign(state.expenseFilter, { search: '', cat: '', min: '', max: '', page: 1 });
+  document.querySelectorAll('.search-bar input, .search-bar select').forEach(x => { x.value = ''; });
+  ['memberModalTitle', 'memberModalSub', 'memberModalPreview'].forEach(id => { const x = document.getElementById(id); if (x) x.textContent = ''; });
+  try { closeMemberModal(); } catch {}
+  document.querySelectorAll('#app form').forEach(f => f.reset());
+  ['adBulkText', 'adMetaTotal'].forEach(id => { const x = document.getElementById(id); if (x) x.value = ''; });
+  ['adBulkPreview', 'crmPayBox', 'crmBoard', 'splitDetail', 'migrateBanner'].forEach(id => { const x = document.getElementById(id); if (x) x.innerHTML = ''; });
+  try { renderAll(); ['history', 'data', 'ads', 'split'].forEach(t => ({ history: renderHistory, data: renderDataPanel, ads: renderAds, split: renderSplit })[t]()); } catch (e) { console.warn('leave', e); }
 }
-loginBtn.addEventListener('click', tryLogin);
-passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') tryLogin(); });
+function showLoginMessage(text, mode) {
+  showScreen('login'); updateConnectionStatus();
+  loginError.textContent = text || '';
+  loginBtn.style.display = mode ? 'none' : '';
+  switchAccountBtn.style.display = mode ? '' : 'none'; loginBtn.disabled = false;
+  retryBtn.style.display = mode === 'retry' ? '' : 'none';
+}
+let authSeq = 0;
+async function onAuthChanged(user) {
+  const seq = ++authSeq;   // 確かめている間に別の人に替わったら、古い結果は使わない
+  if (appEnteredUid && (!user || user.uid !== appEnteredUid)) leaveApp();
+  if (!user) { if (!loginError.textContent) showLoginMessage(''); else { showScreen('login'); loginBtn.style.display = ''; switchAccountBtn.style.display = retryBtn.style.display = 'none'; } return; }
+  if (appEnteredUid === user.uid) return;
+  showLoading(true);
+  try {
+    const r = await checkMember(user);
+    if (seq !== authSeq) return;
+    const who = user.email || 'このアカウント';
+    if (r === 'error') { showLoginMessage('✕ 通信できませんでした。電波の良い所で「もう一度」を押してください', 'retry'); return; }
+    if (r !== 'ok') {
+      showLoginMessage(r === 'noacct' ? `✕ ${who} は会計ノートを開く許可がありません。CRMの管理者に「設定 → ログインできるメンバー → 会計を許可」を頼んでください`
+        : `✕ ${who} はCRMで承認されていません。承認されたGoogleアカウントでログインしてください`, 'switch');
+      return;
+    }
+    showLoginMessage('');
+    appEnteredUid = user.uid;
+    state.userEmail = user.email || '';
+    showScreen('app');
+    await init();
+  } finally { showLoading(false); }
+}
+const retryBtn = document.getElementById('retryBtn');
+loginBtn.addEventListener('click', googleLogin);
+retryBtn.addEventListener('click', () => { if (state.auth && state.auth.currentUser) onAuthChanged(state.auth.currentUser); else googleLogin(); });
+switchAccountBtn.addEventListener('click', async () => { try { await signOut(state.auth); } catch {} loginError.textContent = ''; googleLogin(); });
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
-  try { localStorage.removeItem(REMEMBER_KEY); } catch {}
-  if (state.unsubscribe) { try { state.unsubscribe(); } catch {} state.unsubscribe = null; }
-  state.incomeCache = {};
-  state.expenseCache = {};
-  state.adCheck = {};
-  state.adVer = {};
-  state.members = [];
-  state.contracts = [];
-  runEditKey = null; openDetails.clear(); dlFlashId = null;
-  try { resetContractForm(); } catch {}
-  state.synced = false;
-  state.isInitialLoad = true;
-  showScreen('login');
-  passwordInput.focus();
-  updateConnectionStatus();
+  if (!confirm('ログアウトしますか？\n（同じブラウザのCRMもログアウトします）')) return;
+  leaveApp(); showLoginMessage('');
+  try { if (state.auth) signOut(state.auth).catch(() => {}); } catch {}
 });
 
 // ============== FIRESTORE OPS ==============
-// データ構造: collection 'accounting_records' に各レコードがドキュメント
+// データ構造: collection 'acct_records' に各レコードがドキュメント
 // ドキュメントID = レコードID(uid)
 // フィールド: { type: 'income'|'expense', date, month, amount, ...他 }
 
@@ -1983,7 +1811,7 @@ function subscribeAll() {
     const newAdVer = {};
     let newMembers = [];
     let newContracts = [];
-    let newCrm = null, newCrmDismiss = [];
+    let newMigrated = null, newCrmDismiss = [];
 
     snapshot.forEach(docSnap => {
       const id = docSnap.id;
@@ -1993,7 +1821,7 @@ function subscribeAll() {
         newMembers = normMemberList(data.list);
         return;
       }
-      if (data && data.type === 'config' && docSnap.id === CRM_MIRROR_ID) { newCrm = normCrmMirror(data); return; }
+      if (docSnap.id === MIGRATED_ID) { newMigrated = { status: data.status || '', doneMs: Number(data.doneMs) || 0 }; return; }
       if (data && data.type === 'config' && docSnap.id === CRM_DISMISS_ID) { newCrmDismiss = Array.isArray(data.list) ? data.list.filter(x => typeof x === 'string') : []; return; }
       if (data && data.type === 'config' && docSnap.id === CONTRACT_DOC_ID) {
         newContracts = normContractList(data.list);
@@ -2014,6 +1842,8 @@ function subscribeAll() {
       if (!isValidMonthKey(month)) return;
 
       const rec = { ...data, id };
+      ['company', 'item', 'note', 'category', 'adNote'].forEach(k => { if (rec[k] != null && typeof rec[k] !== 'string') rec[k] = String(rec[k]); });   // 壊れた1件で画面全体を止めない
+      if (rec.adClient != null && (typeof rec.adClient !== 'string' || typeof rec.adMonth !== 'string')) { delete rec.adClient; delete rec.adMonth; }
 
       if (data.type === 'income') {
         if (!newIncome[month]) newIncome[month] = [];
@@ -2030,18 +1860,16 @@ function subscribeAll() {
     state.adVer = newAdVer;
     state.members = newMembers;
     state.contracts = newContracts;
-    state.crm = newCrm; state.crmDismiss = newCrmDismiss;
+    state.crmDismiss = newCrmDismiss; state.migrated = newMigrated;
     const md = snapshot.metadata || {};
     state.synced = !md.fromCache && !md.hasPendingWrites;
+    if (!md.fromCache) renderMigrateBanner();
 
     state.online = !md.fromCache;
     document.getElementById('sharedPill').classList.toggle('offline', !!md.fromCache);
     document.getElementById('sharedPill').textContent = md.fromCache ? 'オフライン' : (md.hasPendingWrites ? '送信待ち' : '共有モード');
 
-    if (state.isInitialLoad) {
-      state.isInitialLoad = false;
-      showLoading(false);
-    }
+    initialLoadDone();
     renderAll();
 
     // 履歴・データ管理パネルが表示中なら再描画
@@ -2052,6 +1880,20 @@ function subscribeAll() {
     if (activeTab === 'income') renderCrmPayBox();
   }, (err) => {
     console.error('onSnapshot error:', err);
+    state.unsubscribe = null;
+    if (err && err.code === 'permission-denied') {   // 許可が外れた・ログインが切れた。データベースのルールは絶対に案内しない
+      if (!appEnteredUid) return;
+      const cur = state.auth && state.auth.currentUser, seq = authSeq;
+      leaveApp();
+      showLoginMessage('✕ 会計ノートのデータを読めませんでした', cur ? 'retry' : '');
+      if (cur) checkMember(cur).then(r => {   // 理由を分けて伝える
+        if (seq !== authSeq || appEnteredUid) return;
+        if (r === 'ok') showLoginMessage('✕ 許可はありますが、データを読めませんでした。CRMの設定にある「データの鍵（ルール）」が古いかもしれません。CRMの管理者に確かめてください', 'retry');
+        else if (r === 'error') showLoginMessage('✕ 通信できませんでした。電波の良い所で「もう一度」を押してください', 'retry');
+        else showLoginMessage('✕ 会計ノートを開く許可が無くなりました。CRMの管理者に「会計を許可」を確かめてください', 'switch');
+      });
+      return;
+    }
     state.online = false;
     state.synced = false;
     document.getElementById('sharedPill').classList.add('offline');
@@ -2059,18 +1901,11 @@ function subscribeAll() {
 
     // 初回のみアラート表示で原因を明示
     if (state.isInitialLoad) {
-      state.isInitialLoad = false;
-      showLoading(false);
+      initialLoadDone();
       let hint = '';
       const msg = String(err.message || '');
       const code = err.code || '';
-      if (code === 'permission-denied' || /permission/i.test(msg)) {
-        hint = '\n\n【対処法】\nFirebase Console → Firestore → ルール を開き、以下を貼り付けて「公開」してください:\n\nrules_version = \'2\';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /{document=**} {\n      allow read, write: if true;\n    }\n  }\n}';
-      } else if (code === 'unavailable' || /offline|network/i.test(msg)) {
-        hint = '\n\n【対処法】\nインターネット接続を確認してください。';
-      } else if (/api key|invalid/i.test(msg)) {
-        hint = '\n\n【対処法】\n再度ログアウトして、Firebase設定をやり直してください。';
-      }
+      if (code === 'unavailable' || /offline|network/i.test(msg)) hint = '\n\nインターネット接続を確認してください。';
       alert('⚠ クラウド同期に失敗しました\n\nエラー: ' + msg + hint);
     } else {
       toast('⚠ クラウド同期エラー: ' + (err.message || ''), true);
@@ -2345,7 +2180,7 @@ function renderExpenseTable() {
 
 function renderCustomers() {
   const inc = getCurrentIncome();
-  const map = {};
+  const map = Object.create(null);
   inc.forEach(r => {
     const company = r.company || '(未設定)';
     if (!map[company]) map[company] = { count: 0, total: 0, last: '' };
@@ -2588,7 +2423,7 @@ async function backupAll() {
   showLoading(true);
   try {
     // Firestoreから直接全データ取得(キャッシュではなく最新を取る)
-    const snapshot = await getDocs(collection(state.db, COLLECTION));
+    const snapshot = await getDocsFromServer(collection(state.db, COLLECTION));
     const allRecords = [];
     snapshot.forEach(docSnap => {
       const id = docSnap.id;
@@ -2621,8 +2456,10 @@ async function backupAll() {
 }
 
 async function restoreFromFile(file) {
+  if (!state.synced) { alert('サーバーと同期できていません。今の記録を古い内容で上書きしないよう、同期してからもう一度押してください。'); return; }
   showLoading(true);
   try {
+    if (!(await rulesAreNew())) throw new Error(RULES_OLD_MSG);
     const text = await file.text();
     const data = JSON.parse(text);
 
@@ -2648,34 +2485,30 @@ async function restoreFromFile(file) {
       throw new Error('このファイル形式は認識できません');
     }
 
-    // 既存データのインデックス(重複検出用)
-    const existingIds = new Set();
-    const existingContentKeys = new Set();
-    Object.values(state.incomeCache).forEach(arr => {
-      if (Array.isArray(arr)) arr.forEach(r => {
-        if (r.id) existingIds.add(r.id);
-        existingContentKeys.add(`income|${r.date}|${r.company}|${r.amount}|${r.note || ''}`);
-      });
-    });
-    Object.values(state.expenseCache).forEach(arr => {
-      if (Array.isArray(arr)) arr.forEach(r => {
-        if (r.id) existingIds.add(r.id);
-        existingContentKeys.add(`expense|${r.date}|${r.item}|${r.amount}|${r.category || ''}`);
-      });
+    // 今サーバーにある記録と比べる（画面に届いた分ではなく、読み直した物で）
+    const nowSnap = await getDocsFromServer(collection(state.db, COLLECTION));
+    const existingIds = new Set(), existingContentKeys = new Set(), existingCrmKeys = new Set();
+    nowSnap.docs.forEach(s => {
+      const r = s.data(); existingIds.add(s.id); if (!r) return;
+      if (r.type === 'income') existingContentKeys.add(`income|${r.date}|${r.company}|${r.amount}|${r.note || ''}`);
+      if (r.type === 'expense') existingContentKeys.add(`expense|${r.date}|${r.item}|${r.amount}|${r.category || ''}`);
+      if (r.crmKey) existingCrmKeys.add(r.crmKey);
     });
 
     const toUpload = [];
     let skipped = 0;
     let restoreMembers = null;
     let restoreContracts = null;
-    let contractsInFile = false;
+    let restoreMig = null, late = 0;
+    const restoreDismiss = [];
 
     for (const r of recordsToRestore) {
       // 分配のメンバー一覧(今メンバーがいない時だけ取り込む)
       if (r && r.type === 'config') {
         if (r.id === 'config_members' && !state.members.length && !restoreMembers && normMemberList(r.list).length) restoreMembers = normMemberList(r.list);
         else if (r.id === CONTRACT_DOC_ID && !state.contracts.length && !restoreContracts && normContractList(r.list).length) restoreContracts = normContractList(r.list);
-        else if (r.id === CONTRACT_DOC_ID) { contractsInFile = true; skipped++; }
+        else if (r.id === MIGRATED_ID) restoreMig = r;
+        else if (r.id === CRM_DISMISS_ID && Array.isArray(r.list)) restoreDismiss.push(...r.list.filter(x => typeof x === 'string'));
         else skipped++;
         continue;
       }
@@ -2714,10 +2547,12 @@ async function restoreFromFile(file) {
       const contentKey = r.type === 'income'
         ? `income|${r.date}|${r.company}|${amount}|${r.note || ''}`
         : `expense|${r.date}|${r.item}|${amount}|${r.category || ''}`;
-      if (existingContentKeys.has(contentKey)) { skipped++; continue; }
+      // 内容で比べるのは、IDの無い古い形式だけ（同じ日・同じ相手・同じ額の別の記録を消さない）
+      if (!(typeof r.id === 'string' && r.id) && existingContentKeys.has(contentKey)) { skipped++; continue; }
+      if (r.type === 'income' && typeof r.crmKey === 'string' && r.crmKey && existingCrmKeys.has(r.crmKey)) { skipped++; continue; }   // 同じCRM入金を2件にしない
 
       // 広告費・照合・版数用のIDは通常の経費/入金に使わせない(細工ファイルで広告費の記録を上書きさせない)
-      const safeId = (typeof r.id === 'string' && r.id && !/^(ad_|adcheck_|adver_)/.test(r.id) && !r.id.includes('/')) ? r.id : uid();
+      const safeId = (typeof r.id === 'string' && r.id && !/^(ad_|adcheck_|adver_|config_|crmlink_|__)/.test(r.id) && !r.id.includes('/')) ? r.id : uid();
       const newRec = {
         id: safeId,
         type: r.type,
@@ -2727,6 +2562,10 @@ async function restoreFromFile(file) {
       if (r.type === 'income') {
         newRec.company = String(r.company || '(未設定)').slice(0, 200);
         newRec.note = String(r.note || '').slice(0, 500);
+        // CRMの入金とのつながりも戻す（落とすと、もう一度「未記帳」に出て二重になる）
+        if (typeof r.crmKey === 'string' && r.crmKey && r.crmKey.length <= 200) { newRec.crmKey = r.crmKey; existingCrmKeys.add(r.crmKey); }
+        if (Number.isSafeInteger(r.crmAmount) && r.crmAmount >= 0) newRec.crmAmount = r.crmAmount;
+        if (typeof r.payMethod === 'string' && r.payMethod) newRec.payMethod = r.payMethod.slice(0, 20);
       } else {
         newRec.item = String(r.item || '(未設定)').slice(0, 200);
         newRec.category = CATEGORIES.includes(r.category) ? r.category : 'その他';
@@ -2738,27 +2577,44 @@ async function restoreFromFile(file) {
       existingContentKeys.add(contentKey);
     }
 
-    if (restoreMembers) await setDoc(doc(state.db, COLLECTION, 'config_members'), { type: 'config', key: 'members', list: restoreMembers, updatedAt: serverTimestamp() });
-    let contractMsg = contractsInFile && !restoreContracts ? '\n配信管理: すでに会社があるので取り込みませんでした' : '';
+    if (restoreMembers) await updateMembers(list => list.length ? null : restoreMembers);
+    // 移した印も戻す（戻さないと「まだ移っていません」になり、もう一度移すと消した記録が戻る）
+    if (restoreMig && Number(restoreMig.doneMs) > 0 && Array.isArray(restoreMig.ids)) await runTransaction(state.db, async tx => {
+      const ref = doc(state.db, COLLECTION, MIGRATED_ID), s = await tx.get(ref), cur = s.exists() ? s.data() : {};
+      const ids = [...new Set([...(Array.isArray(cur.ids) ? cur.ids : []), ...restoreMig.ids.filter(x => typeof x === 'string')])];
+      tx.set(ref, { type: 'config', key: 'migrated', status: 'done', doneMs: Number(restoreMig.doneMs), ...cur, ids });
+    });
+    for (const k of new Set(restoreDismiss)) if (!state.crmDismiss.includes(k)) await crmDismissTx(k, true);
+    let contractMsg = '';
     if (restoreContracts) {
-      if (!state.synced) contractMsg = '\n配信管理: 同期できていないので取り込みませんでした';
+      if (!state.synced) contractMsg = '\n前の配信管理: 同期できていないので取り込みませんでした';
       else {
         let added = 0;
         await updateContracts(list => { added = 0; if (list.length) return null; added = restoreContracts.length; return restoreContracts; });
-        contractMsg = added ? `\n配信管理: ${added}社を取り込みました` : '\n配信管理: すでに契約があるので取り込みませんでした';
+        contractMsg = added ? `\n前の配信管理: ${added}社を取り込みました` : '\n前の配信管理: すでにあるので取り込みませんでした';
       }
     }
     if (toUpload.length > 0) {
-      await batchSaveRecords(toUpload);
+      await batchSaveRecords(toUpload.filter(x => !x.crmKey));
       // 広告費を取り込んだ月は版数を進める(取り込み前に確認した内容で登録されないように)
       const months = [...new Set(toUpload.filter(x => x.adMonth || x.type === 'adcheck').map(x => x.adMonth || x.month))];
       for (const m of months) await setDoc(doc(state.db, COLLECTION, adVerId(m)), { type: 'adver', month: m, v: increment(1) }, { merge: true });
+      // CRMの入金つきの記録は、もう記帳されていないかを確かめながら100件ずつ書く
+      const linked = toUpload.filter(x => x.crmKey);
+      for (let i = 0; i < linked.length; i += 100) {
+        const part = linked.slice(i, i + 100);
+        late += await runTransaction(state.db, async tx => {
+          const taken = await Promise.all(part.map(r => crmTakenTx(tx, r.crmKey, r.id)));
+          part.forEach((r, k) => { if (taken[k]) return; tx.set(doc(state.db, COLLECTION, r.id), { ...r, month: monthOf(r.date), updatedAt: serverTimestamp() }); crmClaimSet(tx, r.crmKey, r.id); });
+          return taken.filter(Boolean).length;
+        });
+      }
     }
 
-    alert(`復元完了\n\n追加: ${toUpload.length}件\nスキップ: ${skipped}件\n(スキップ = 重複・不正データ)${contractMsg}`);
+    alert(`復元完了\n\n追加: ${toUpload.length - late}件\nスキップ: ${skipped + late}件\n(スキップ = 重複・不正データ)${contractMsg}`);
   } catch (err) {
     console.error('Restore error:', err);
-    alert('復元に失敗しました: ' + (err.message || ''));
+    alert(isNetErr(err) ? '通信できませんでした。電波の良い所で、同じファイルをもう一度復元してください（途中まで入った分は二重になりません）。' : '復元に失敗しました: ' + (err.message || ''));
   } finally {
     showLoading(false);
   }
@@ -3472,10 +3328,11 @@ async function updateMembers(mutate) {
     tx.set(ref, { type: 'config', key: 'members', list: normMemberList(next), updatedAt: serverTimestamp() });
   });
 }
+const isNetErr = e => !!e && (e.code === 'unavailable' || /offline|from server|Connection failed|network/i.test(e.message || ''));
 async function runMemberOp(fn, okMsg) {
   showLoading(true);
-  try { await fn(); if (okMsg) toast(okMsg); }
-  catch (err) { if (!err || !err.userMessage) console.error('Member op error:', err); alert(err && err.userMessage ? err.userMessage : '保存に失敗しました: ' + (err.message || '')); }
+  try { await fn(); if (okMsg) toast(okMsg); return true; }
+  catch (err) { if (!err || !err.userMessage) console.error('Member op error:', err); alert(err && err.userMessage ? err.userMessage : isNetErr(err) ? '通信できませんでした。電波の良い所でもう一度押してください。' : '保存に失敗しました: ' + (err.message || '')); return false; }
   finally { showLoading(false); }
 }
 function memberError(msg) { const e = new Error(msg); e.userMessage = msg; return e; }
@@ -3627,7 +3484,7 @@ function adInheritMembers(client, exceptMonth) {
   return best ? normMemberIds(best.members) : [];
 }
 
-// ============== 配信管理 (画面) ==============
+// ============== 前の配信管理（CRMに取り込むまで中身を残す） ==============
 // 契約一覧の保存(読み直してから書く: 2人が同時に保存しても片方が消えない)
 async function updateContracts(mutate) {
   if (!state.db) throw new Error('DB not initialized');
@@ -3642,517 +3499,405 @@ async function updateContracts(mutate) {
     tx.set(ref, { type: 'config', key: 'contracts', list: [...normContractList(next, Infinity), ...unreadable], updatedAt: serverTimestamp() });
   });
 }
-async function runContractOp(fn, okMsg) {
-  if (okMsg && okMsg.length > 40) okMsg = Array.from(okMsg).slice(0, 38).join('') + '…';
-  if (!state.synced) { alert('サーバーと同期できていません（オフライン・送信待ち）。同期してから保存してください。'); return false; }
-  showLoading(true);
-  // 電波はあるのにサーバーに届かない時、ずっと待たせない(20秒で画面を戻す。書き込みは後で届くことがある)
-  let timer;
-  const timeout = new Promise((_, rej) => { timer = setTimeout(() => { const e = new Error('timeout'); e.userMessage = '通信に時間がかかっています。保存されたかどうかは、少し待ってから一覧で確かめてください（同じ内容をもう一度保存しても二重にはなりません）。'; e.isTimeout = true; rej(e); }, 20000); });
-  try { await Promise.race([fn(), timeout]); if (okMsg) toast(okMsg); return true; }
-  catch (err) {
-    if (!err || !err.userMessage) console.error('Contract op error:', err);
-    const tooBig = err && /maximum entity size|exceeds the maximum/i.test(err.message || '');
-    alert(err && err.userMessage ? err.userMessage : tooBig ? '記録がいっぱいで保存できません。終わった会社を削除してください。' : '保存に失敗しました: ' + ((err && err.message) || ''));
-    return false;
-  }
-  finally { clearTimeout(timer); showLoading(false); }
-}
-let contractEditId = null;   // 修正中の契約ID
-let ctOrig = null;           // 修正を開いた時の契約(変えた項目だけを保存し、他の人の変更を戻さない)
-let runEditKey = null;       // 配信を記録中の '契約ID|n'
-let runOrig = 'null';        // フォームを開いた時のその月の記録(他の人が先に変えたら保存を止める)
-let dlFlashId = null;        // 保存した直後に目立たせるカード
-let dlFlashToken = 0;
-let dlScrollOnce = false;    // 保存した会社へのスクロールは保存直後の1回だけ
-const openDetails = new Set(); // 「詳しく」を開いている契約ID(描き直しても閉じない)
-const cf = id => document.getElementById(id);
-function contractFormInput() {
-  return { client: cf('ctClient').value, start: cf('ctStart').value, payDay: cf('ctPayDay').value.trim(), months: cf('ctMonths').value.trim(), budget: cf('ctBudget').value.trim(), accountId: cf('ctAccount').value, note: cf('ctNote').value, paused: cf('ctPaused').checked };
-}
-function resetContractForm() {
-  contractEditId = null;
-  ctOrig = null;
-  ['ctClient', 'ctStart', 'ctPayDay', 'ctMonths', 'ctAccount', 'ctNote'].forEach(id => { cf(id).value = ''; });
-  cf('ctPayDay').dataset.auto = '';
-  cf('ctBudget').value = String(CYCLE_BUDGET_DEFAULT);
-  cf('ctPaused').checked = false;
-  cf('ctMore').open = false;
-  cf('ctSubmit').textContent = '追加する';
-  cf('ctFormTitle').textContent = '会社を追加';
-  cf('ctFormWrap').hidden = true;
-  cf('ctOpen').hidden = false;
-}
-function openContractForm(c) {
-  resetContractForm();
-  cf('ctFormWrap').hidden = false;
-  cf('ctOpen').hidden = true;
-  if (c) {
-    contractEditId = c.id;
-    ctOrig = { ...c };
-    cf('ctClient').value = c.client; cf('ctStart').value = c.start; cf('ctPayDay').value = String(c.payDay);
-    cf('ctMonths').value = c.months ? String(c.months) : ''; cf('ctBudget').value = String(c.budget);
-    cf('ctPayDay').dataset.auto = c.start ? '0' : '1'; // 開始日未定なら、開始日を入れた時に区切りの日も合わせる
-    cf('ctAccount').value = c.accountId; cf('ctNote').value = c.note; cf('ctPaused').checked = c.paused;
-    cf('ctMore').open = true;
-    cf('ctSubmit').textContent = '修正を保存';
-    cf('ctFormTitle').textContent = `会社の情報を修正（${c.client}）`;
-  }
-  cf('ctFormWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  if (!c) cf('ctClient').focus({ preventScroll: true }); // 遅らせて focus すると、打ち始めた文字が会社名に入ることがあるので、すぐに
-}
-cf('ctOpen').addEventListener('click', () => openContractForm(null));
-// 毎月の入金日は、入金開始日から自動で入れる。打っている途中の日付で決まらないよう、手で直すまでは毎回入れ直す
-const syncPayDay = () => {
-  const p = parseDateStr(cf('ctStart').value), pd = cf('ctPayDay');
-  if (p && (pd.dataset.auto === '1' || !pd.value.trim())) { pd.value = String(p.d); pd.dataset.auto = '1'; }
-};
-cf('ctStart').addEventListener('change', syncPayDay);
-cf('ctStart').addEventListener('input', syncPayDay);
-cf('ctStart').addEventListener('blur', syncPayDay);
-cf('ctPayDay').addEventListener('input', () => { cf('ctPayDay').dataset.auto = cf('ctPayDay').value.trim() ? '0' : ''; });
-cf('ctCancel').addEventListener('click', () => {
-  const id = contractEditId;
-  resetContractForm();
-  const card = id && document.querySelector(`[data-card="${CSS.escape(id)}"]`);
-  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
-let ctSaving = false;
-cf('contractForm').addEventListener('submit', e => {
-  e.preventDefault();
-  if (ctSaving) return;
-  const existing = contractEditId ? state.contracts.find(c => c.id === contractEditId) : null;
-  if (contractEditId && !existing) { alert('この会社は他の人に消されました'); resetContractForm(); return; }
-  const input = contractFormInput(); // 押した時の値だけを使う(保存中に打った文字は混ぜない)
-  const r = buildContract(input, existing);
-  if (r.error) { alert(r.error); return; }
-  const c = r.value;
-  const sd = c.start ? parseDateStr(c.start).d : c.payDay;
-  if (c.payDay !== sd && !(existing && existing.payDay === c.payDay && existing.start === c.start)
-    && !confirm(`広告開始日（${ymdLabel(c.start)}）と、毎月の区切りの日（${c.payDay}日）が違います。\n\n2か月目は ${ymdLabel(cycleStart(c, 2))} から始まります。このまま保存しますか？`)) return;
-  const dup = existing && ctOrig && ctOrig.id === c.id && c.client === ctOrig.client ? null : state.contracts.find(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(c.client));
-  if (dup) { alert(`「${dup.client}」はもうあります。直す時はその会社の「詳しく」→「会社の情報を修正」から。`); return; }
-  ctSaving = true;
-  const orig = ctOrig; // 押した時点の「開いた時の値」(遅れたやり直しで、後から開いた別のフォームの値を使わない)
-  runContractOp(() => updateContracts(list => {
-    if (!existing && list.some(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(c.client))) throw memberError(`「${c.client}」はもうあります`);
-    const i = list.findIndex(x => x.id === c.id);
-    if (existing) {
-      if (i < 0) throw memberError('この会社は他の人に消されました');
-      // 配信の記録は保存先の最新を使う(他の人が記録した分を消さない)。
-      // 項目もフォームで変えたものだけを当てる(開いている間に他の人が停止・月数変更しても戻さない)
-      const cur = list[i], base = orig && orig.id === cur.id ? orig : cur;
-      const pick = f => (c[f] !== base[f] ? c[f] : cur[f]);
-      const mInput = { client: pick('client'), start: pick('start'), payDay: String(pick('payDay')), months: String(pick('months')), budget: String(pick('budget')), accountId: pick('accountId'), note: pick('note'), paused: pick('paused') };
-      if (list.some(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(mInput.client))) throw memberError(`「${mInput.client}」はもうあります`);
-      const merged = buildContract(mInput, cur);
-      if (merged.error) throw memberError(merged.error);
-      list[i] = merged.value;
-    } else {
-      if (list.length >= MAX_CONTRACTS) throw memberError(`会社は${MAX_CONTRACTS}件までです`);
-      list.push(c);
-    }
-    return list;
-  }), existing ? '✓ 修正しました' : `✓ ${c.client} を追加しました`).then(ok => { if (ok) { dlFlashId = c.id; dlScrollOnce = true; resetContractForm(); renderDelivery(); } }).finally(() => { ctSaving = false; });
-});
-
-// 配信を記録する時の初期値: 開始＝今日(その1か月の中なら)か初日、終了＝最終日、予算＝上限
-function runDefaults(c, n) {
-  const from = cycleStart(c, n), to = cycleEnd(c, n), today = todayStr();
-  return { from: today >= from && today <= to ? today : from, to, budget: c.budget };
-}
-// 並び順: 次の入金日が近い順(固定)。終わった契約は最後
-function dlSortKey(c, st) {
-  const cy = st.cy;
-  if (!cy || cy.phase === 'ended') return '9' + c.client;
-  if (c.paused) return '5' + c.client;
-  if (cy.phase === 'notyet') return '4' + c.client;
-  return '1' + (cy.nextStart || '9999-99-99') + c.client;
-}
-function daysBetween(a, b) { const p = parseDateStr(a), q = parseDateStr(b); return Math.round((Date.UTC(q.y, q.m - 1, q.d) - Date.UTC(p.y, p.m - 1, p.d)) / 86400000); }
-
-function renderDelivery() {
-  // 入力中の配信フォームは、他の人の保存で描き直しても消えないように値を持ち越す
-  const keep = {};
-  ['runFrom', 'runTo', 'runBudget', 'runNote'].forEach(id => { const x = cf(id); if (x) keep[id] = x.value; });
-  const keepFor = cf('runForm') ? cf('runForm').dataset.key : null;
-  const focused = document.activeElement && document.activeElement.id;
-  document.querySelectorAll('#dlList details.dl-detail').forEach(d => { if (d.open) openDetails.add(d.dataset.id); else openDetails.delete(d.dataset.id); });
-  const today = todayStr();
-  cf('dlToday').textContent = `今日 ${ymdLabel(today)}`;
-  const el = cf('dlList'), todoEl = cf('dlTodo');
-  const names = [...new Set([...state.contracts.map(c => c.client), ...allRecordsFlat('expense').filter(r => r.adClient).map(r => normClient(r.adClient))])].sort((a, b) => a.localeCompare(b, 'ja'));
-  cf('ctClientList').innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
-  if (!state.contracts.length) {
-    todoEl.innerHTML = '';
-    el.innerHTML = '<div class="ad-help" style="padding:16px 4px;">まだ会社がありません。上の「＋ 会社を追加」から入れてください。</div>';
-    return;
-  }
-  const list = state.contracts.map(c => ({ c, st: deliveryStatus(c, today) }))
-    .sort((a, b) => dlSortKey(a.c, a.st).localeCompare(dlSortKey(b.c, b.st), 'ja'));
-  const nw = t => `<span class="nw">${t}</span>`;
-
-  // ---- 一覧(グループごとの表) ----
-  const groupOf = st => ({ none: 'todo', over: 'todo', running: 'on', planned: 'on', done: 'done', notyet: 'wait', before: st.run ? 'on' : 'wait', paused: 'stop', ended: 'stop' }[st.key] || 'stop');
-  const GROUPS = [
-    ['todo', '⚠️ 今月まだ配信していない', 'この会社は今月の配信を記録してください'],
-    ['on', '● 配信中・配信予定', ''],
-    ['done', '✓ 今月の分は配信済み', ''],
-    ['wait', '配信まだ（広告開始日が決まっていない）', ''],
-    ['stop', '停止中・契約終了', ''],
-  ];
-  const counts = {}; list.forEach(x => { const g = groupOf(x.st); counts[g] = (counts[g] || 0) + 1; });
-  todoEl.innerHTML = '';
-  const rowHtml = ({ c, st }) => {
-    const cy = st.cy;
-    const run = st.run;
-    const mainN = !cy ? 0 : cy.phase === 'active' ? cy.n : cy.phase === 'before' ? 1 : 0;
-    const mainRun = mainN >= 1 ? c.runs[mainN] : null;
-    const ended = cy && cy.phase === 'ended';
-    const notyet = cy && cy.phase === 'notyet';
-    // 1行目の右: 今月の予算 / 上限
-    const right = notyet ? '<span class="dl-muted">—</span>'
-      : ended ? '<span class="dl-muted">終了</span>'
-      : st.remaining < 0 ? `<span class="dl-overtx">¥${fmt(st.used)}</span><span class="dl-muted"> / ${fmt(c.budget)}</span>`
-      : `<b>¥${fmt(st.used)}</b><span class="dl-muted"> / ${fmt(c.budget)}</span>`;
-    // 2行目: 何か月目・今月の期間・開始日
-    const parts = [];
-    if (notyet) parts.push('広告開始日 未定');
-    else if (ended) parts.push(`全${c.months}か月 終了（〜${mdLabel(cy.to)}）`);
-    else if (cy && cy.phase === 'before') parts.push(`${mdLabel(c.start)}から開始`);
-    else if (cy) parts.push(`<b>${cy.n}か月目</b>${c.months ? `／全${c.months}` : ''}`, `今月 ${nw(mdLabel(cy.from) + '〜' + mdLabel(cy.to))}`);
-    if (c.start && !notyet && !(cy && cy.phase === 'before')) parts.push(`${ymdLabel(c.start)}開始`);
-    const stateTx = st.key === 'none' ? '' : `<span class="dl-st dl-st-${st.key}">${escapeHtml(st.label)}</span>`;
-    const mainLabel = cy && cy.phase === 'before' ? (mainRun ? '予定を修正' : '1か月目を予定') : (run ? '今月の配信を修正' : '今月の配信を記録');
-    let hist = '';
-    const lastN = cy ? (cy.phase === 'before' ? (c.runs[1] ? 1 : 0) : cy.n) : 0;
-    const nextN = cy && cy.phase === 'active' && (!c.months || cy.n < c.months) ? cy.n + 1 : 0;
-    const nextRun = nextN ? c.runs[nextN] : null;
-    const hrow = (n, label) => {
-      const r = c.runs[n];
-      return `<div class="dl-hrow${n === lastN && cy.phase === 'active' ? ' dl-cur' : ''}">
-        <div><b>${label}</b> <span class="dl-muted">${nw(mdLabel(cycleStart(c, n)) + '〜' + mdLabel(cycleEnd(c, n)))}</span></div>
-        <div class="dl-hsub"><span>${r ? `配信 ${nw(mdLabel(r.from) + '〜' + mdLabel(r.to))} ・ ${r.budget > c.budget ? `<span class="dl-overtx">¥${fmt(r.budget)}</span>` : '¥' + fmt(r.budget)}` : '<span class="dl-muted">配信なし</span>'}</span>
-        <button type="button" class="dl-link" data-run-edit="${escapeHtml(c.id + '|' + n)}">${r ? '修正' : '記録'}</button></div>
-      </div>`;
-    };
-    if (nextRun) hist += hrow(nextN, `${nextN}か月目（予定）`);
-    for (let n = lastN; n >= 1; n--) hist += hrow(n, `${n}か月目`);
-    const runEditN = runEditKey && runEditKey.startsWith(c.id + '|') ? Number(runEditKey.split('|')[1]) : 0;
-    const open = openDetails.has(c.id) || runEditN;
-    return `<div class="dl-card dl-${st.key}${dlFlashId === c.id ? ' dl-flash' : ''}" data-card="${escapeHtml(c.id)}">
-      <details class="dl-detail" data-id="${escapeHtml(c.id)}"${open ? ' open' : ''}>
-        <summary class="dl-row">
-          <span class="dl-r1"><span class="dl-name">${escapeHtml(c.client)}</span><span class="dl-money">${right}<span class="dl-chev">›</span></span></span>
-          <span class="dl-r2">${parts.join(' ・ ')} ${stateTx}</span>
-        </summary>
-        <div class="dl-detail-body">
-          <div class="dl-ops">
-            ${mainN >= 1 && !c.paused ? `<button type="button" class="add-btn" data-run-edit="${escapeHtml(c.id + '|' + mainN)}">${mainLabel}</button>` : ''}
-            ${notyet ? `<button type="button" class="add-btn" data-ct-edit="${escapeHtml(c.id)}">広告開始日を入れる</button>` : ''}
-            ${nextN && !nextRun && !c.paused ? `<button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + nextN)}">来月（${nextN}か月目）を予定</button>` : ''}
-            ${cy && cy.phase !== 'ended' ? `<button type="button" class="search-clear" data-ct-pause="${escapeHtml(c.id)}">${c.paused ? '再開する' : '停止する'}</button>` : ''}
-          </div>
-          ${runEditN ? renderRunForm(c, runEditN) : ''}
-          ${hist ? `<div class="dl-hist"><div class="dl-htitle">これまでの月</div>${hist}</div>` : ''}
-          <div class="dl-meta">広告開始 ${c.start ? ymdLabel(c.start) : '未定'}${c.months ? ` ・ 全${c.months}か月` : ''} ・ 上限 ¥${fmt(c.budget)}/月${c.note ? ' ・ メモ: ' + escapeHtml(c.note) : ''}</div>
-          <div class="dl-ops"><button type="button" class="search-clear" data-ct-edit="${escapeHtml(c.id)}">会社の情報を修正</button><button type="button" class="search-clear" data-ct-del="${escapeHtml(c.id)}">削除</button></div>
-        </div>
-      </details>
-    </div>`;
-  };
-  el.innerHTML = GROUPS.map(([g, title, hint]) => {
-    const items = list.filter(x => groupOf(x.st) === g);
-    if (!items.length) return '';
-    return `<section class="dl-group dl-g-${g}"><h3 class="dl-gtitle">${title} <span class="dl-gcount">${items.length}社</span></h3>${hint ? `<div class="dl-ghint">${hint}</div>` : ''}${items.map(rowHtml).join('')}</section>`;
-  }).join('');
-
-  const root = cf('panel-delivery');
-  root.querySelectorAll('#dlTodo [data-run-edit], #dlList [data-run-edit]').forEach(b => b.addEventListener('click', () => {
-    const k = b.dataset.runEdit, [cid, ns] = k.split('|');
-    if (runEditKey && runEditKey !== k && runFormDirty() && !confirm('入力中の配信の記録があります。保存せずに閉じますか？')) return;
-    const c = state.contracts.find(x => x.id === cid);
-    runEditKey = k; runOrig = JSON.stringify((c && c.runs[Number(ns)]) || null);
-    renderDelivery();
-    const f = cf('runForm'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  }));
-  el.querySelectorAll('details.dl-detail').forEach(d => d.addEventListener('toggle', () => {
-    if (d.open || !runEditKey || !runEditKey.startsWith(d.dataset.id + '|') || !d.querySelector('#runForm')) return;
-    if (runFormDirty() && !confirm('入力中の配信の記録があります。保存せずに閉じますか？')) { d.open = true; return; }
-    runEditKey = null; openDetails.delete(d.dataset.id); renderDelivery();
-  }));
-  el.querySelectorAll('[data-ct-edit]').forEach(b => b.addEventListener('click', () => {
-    const c = state.contracts.find(x => x.id === b.dataset.ctEdit); if (c) openContractForm(c);
-  }));
-  el.querySelectorAll('[data-ct-pause]').forEach(b => b.addEventListener('click', () => {
-    const c = state.contracts.find(x => x.id === b.dataset.ctPause); if (!c) return;
-    const to = !c.paused;
-    if (!confirm(to ? `「${c.client}」を停止中にしますか？\n（入金がない時など。記録は消えません）` : `「${c.client}」を再開しますか？`)) return;
-    runContractOp(() => updateContracts(list => { const t = list.find(x => x.id === c.id); if (!t) throw memberError('この会社は他の人に消されました'); if (t.paused === to) return null; t.paused = to; return list; }),
-      to ? `✓ ${c.client} を停止中にしました` : `✓ ${c.client} を再開しました`).then(ok => { if (ok) { dlFlashId = c.id; dlScrollOnce = true; if (runEditKey && runEditKey.startsWith(c.id + '|')) runEditKey = null; renderDelivery(); } });
-  }));
-  el.querySelectorAll('[data-ct-del]').forEach(b => b.addEventListener('click', () => {
-    const c = state.contracts.find(x => x.id === b.dataset.ctDel); if (!c) return;
-    if (!confirm(`「${c.client}」と配信の記録を削除しますか？\n\n会計ノートの広告費（決済額）は消えません。`)) return;
-    runContractOp(() => updateContracts(list => { const i = list.findIndex(x => x.id === c.id); if (i < 0) return null; list.splice(i, 1); return list; }), '✓ 削除しました')
-      .then(ok => { if (ok && contractEditId === c.id) resetContractForm(); });
-  }));
-  const rf = cf('runForm');
-  if (!rf) runFormInit = null;
-  if (rf && keepFor === runEditKey) {
-    Object.keys(keep).forEach(id => { const x = cf(id); if (x) x.value = keep[id]; });
-    if (focused && keep[focused] != null) { const x = cf(focused); if (x) x.focus(); }
-  }
-  if (rf) {
-    rf.addEventListener('submit', e => {
-      e.preventDefault();
-      const [cid, ns] = runEditKey.split('|'); const n = Number(ns);
-      const c = state.contracts.find(x => x.id === cid); if (!c) { runEditKey = null; renderDelivery(); return; }
-      const budget = parseYen(cf('runBudget').value);
-      const run = { from: cf('runFrom').value, to: cf('runTo').value, budget: budget == null ? NaN : budget, note: cf('runNote').value };
-      const err = checkRun(c, n, run);
-      if (err) { alert(err); return; }
-      const orig = runOrig;
-      runContractOp(() => updateContracts(list => {
-        const t = list.find(x => x.id === cid);
-        if (!t) throw memberError('この会社は他の人に消されました');
-        const nr = { from: run.from, to: run.to, budget: run.budget, note: normClient(run.note).slice(0, 100) };
-        if (JSON.stringify(t.runs[n] || null) === JSON.stringify(nr)) return null; // もう同じ内容(自分の遅れた保存など)なら書かずに成功
-        if (JSON.stringify(t.runs[n] || null) !== orig) throw memberError(`他の人が${n}か月目の記録を先に変えました。画面の内容を確かめてから、もう一度開いて保存してください。`);
-        const e2 = checkRun(t, n, run); if (e2) throw memberError(e2);
-        t.runs[n] = { from: run.from, to: run.to, budget: run.budget, note: normClient(run.note).slice(0, 100) };
-        return list;
-      }), `✓ ${c.client} ${n}か月目を保存しました`).then(ok => { if (ok) { runEditKey = null; dlFlashId = cid; dlScrollOnce = true; renderDelivery(); } });
-    });
-    runFormInit = runFormInit && runFormInit.key === runEditKey ? runFormInit : { key: runEditKey, v: runFormValues() };
-    cf('runCancel').addEventListener('click', () => { if (runFormDirty() && !confirm('入力した内容を保存せずに閉じますか？')) return; runEditKey = null; renderDelivery(); });
-    const del = cf('runDelete');
-    if (del) del.addEventListener('click', () => {
-      const [cid, ns] = runEditKey.split('|'); const n = Number(ns);
-      if (!confirm(`${n}か月目の配信の記録を消しますか？`)) return;
-      const orig = runOrig;
-      runContractOp(() => updateContracts(list => {
-        const t = list.find(x => x.id === cid); if (!t || !t.runs[n]) return null;
-        if (JSON.stringify(t.runs[n]) !== orig) throw memberError(`他の人が${n}か月目の記録を先に変えました。画面の内容を確かめてください。`);
-        delete t.runs[n]; return list;
-      }), '✓ 消しました')
-        .then(ok => { if (ok) { runEditKey = null; renderDelivery(); } });
-    });
-  }
-  // 保存した会社を見失わないように、そのカードを見える所へ出して少し光らせる
-  if (dlFlashId) {
-    const card = el.querySelector(`[data-card="${CSS.escape(dlFlashId)}"]`);
-    if (card) {
-      const r = card.getBoundingClientRect();
-      if (!dlScrollOnce) return; // スクロールと消す予約は保存直後の1回だけ(他の人の保存で延長しない)
-      if (r.top < 0 || r.bottom > window.innerHeight) card.scrollIntoView({ behavior: 'smooth', block: r.height > window.innerHeight * 0.8 ? 'start' : 'center' });
-      dlScrollOnce = false;
-      const id = dlFlashId, token = ++dlFlashToken; // 前の光らせ予約が、新しい方を消さないように番号で見分ける
-      setTimeout(() => { if (dlFlashToken === token) { dlFlashId = null; const c2 = el.querySelector(`[data-card="${CSS.escape(id)}"]`); if (c2) c2.classList.remove('dl-flash'); } }, 2500);
-    }
-  }
-}
-// 日付が変わったら描き直す(開きっぱなしでも「何か月目」がずれない)
-let dlLastDay = todayStr();
-const dlRefreshIfNewDay = () => {
-  const t = todayStr();
-  if (t === dlLastDay) return;
-  dlLastDay = t;
-  if (document.querySelector('.tab.active')?.dataset.tab === 'delivery') renderDelivery();
-};
-setInterval(dlRefreshIfNewDay, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) dlRefreshIfNewDay(); });
-let runFormInit = null; // 開いた時の値(変えたかどうかの判定用)
-const runFormValues = () => ['runFrom', 'runTo', 'runBudget', 'runNote'].map(id => (cf(id) || {}).value || '').join('|');
-const runFormDirty = () => !!(cf('runForm') && runFormInit && runFormInit.key === runEditKey && runFormValues() !== runFormInit.v);
-function renderRunForm(c, n) {
-  const from = cycleStart(c, n), to = cycleEnd(c, n);
-  if (!from) return '';
-  const r = c.runs[n];
-  const d = runDefaults(c, n); // 新しく記録する時は、開始・終了・予算を入れておく(そのまま保存でよい)
-  return `<form class="dl-runform" id="runForm" data-key="${escapeHtml(c.id + '|' + n)}" novalidate>
-    <div class="dl-runhead">${escapeHtml(c.client)} ${n}か月目の配信（${ymdLabel(from)}〜${ymdLabel(to)} の中で）</div>
-    <div class="field"><label class="field-label" for="runFrom">配信開始</label><input type="date" id="runFrom" min="${from}" max="${to}" value="${escapeHtml(r ? r.from : d.from)}" /></div>
-    <div class="field"><label class="field-label" for="runTo">配信終了</label><input type="date" id="runTo" min="${from}" max="${to}" value="${escapeHtml(r ? r.to : d.to)}" /></div>
-    <div class="field"><label class="field-label" for="runBudget">予算（円・上限 ¥${fmt(c.budget)}）</label><input type="text" id="runBudget" inputmode="numeric" maxlength="12" value="${escapeHtml(String(r ? r.budget : d.budget))}" /></div>
-    <div class="field"><label class="field-label" for="runNote">メモ</label><input type="text" id="runNote" maxlength="100" placeholder="(任意)" value="${r ? escapeHtml(r.note) : ''}" /></div>
-    <div class="dl-ops" style="margin-top:0;"><button type="submit" class="add-btn">保存</button><button type="button" class="search-clear" id="runCancel">やめる</button>${r ? '<button type="button" class="search-clear" id="runDelete">記録を消す</button>' : ''}</div>
-  </form>`;
-}
-
-// ============== CRMとつなぐ（CRMが写した入金・配信の様子を使う） ==============
-// CRMで「入金済み」にした入金を、会計ノートの入金に記帳するための一覧と、配信管理の一覧（見るだけ）。
-// 写しはCRMを開いた人の端末が config_crm_mirror に書く。会計ノートからCRMは読めない（CRMはGoogleログインが要る）。
-const CRM_MIRROR_ID = 'config_crm_mirror';
+// ============== CRMとつなぐ（同じデータベースの crm_customers を直接読む。書かない） ==============
+// 入金・配信の計算は shared/adcore.js（CRMの画面と同じもの）を使う
 const CRM_DISMISS_ID = 'config_crm_dismiss';
 const CRM_URL = 'crm/';
 const STRIPE_FEE = 0.0396;  // Stripe の手数料（これまでの入金の実績 27,500→26,411 から。実際の入金額に直せる）
 const crmStr = (v, n) => String(v == null ? '' : v).slice(0, n);
-function normCrmMirror(d) {
-  if (!d || typeof d !== 'object') return null;
-  const payments = (Array.isArray(d.payments) ? d.payments : []).filter(p => p && typeof p.key === 'string' && isValidDateStr(p.paid) && Number.isFinite(Number(p.amount)))
-    .map(p => ({ key: crmStr(p.key, 120), client: normClient(crmStr(p.client, 100)) || '(名前なし)', kind: crmStr(p.kind, 60), amount: Math.max(0, Math.round(Number(p.amount))), paid: p.paid }));
-  const ads = (Array.isArray(d.ads) ? d.ads : []).filter(a => a && typeof a.rid === 'string').map(a => ({
-    rid: crmStr(a.rid, 80), client: normClient(crmStr(a.client, 100)) || '(名前なし)', start: isValidDateStr(a.start) ? a.start : '', stop: isValidDateStr(a.stop) ? a.stop : '',
-    st: crmStr(a.st, 10), group: ['todo', 'on', 'wait', 'stop'].includes(a.group) ? a.group : 'stop', n: Number.isInteger(a.n) ? a.n : 0,
-    from: isValidDateStr(a.from) ? a.from : '', to: isValidDateStr(a.to) ? a.to : '', used: Math.round(Number(a.used) || 0), cap: Math.round(Number(a.cap) || 1500),
-    cancelled: !!a.cancelled, issues: (Array.isArray(a.issues) ? a.issues : []).slice(0, 6).map(t => crmStr(t, 120)),
-    payLast: a.payLast && isValidDateStr(a.payLast.paid) ? { paid: a.payLast.paid, kind: crmStr(a.payLast.kind, 60) } : null,
-    overdue: Math.max(0, Number(a.overdue) || 0), nextPay: isValidDateStr(a.nextPay) ? a.nextPay : '',
-    run: a.run && isValidDateStr(a.run.from) && isValidDateStr(a.run.to) ? { from: a.run.from, to: a.run.to, budget: Math.round(Number(a.run.budget) || 0) } : null,
-  }));
-  return { updatedAt: crmStr(d.updatedAt, 40), by: crmStr(d.by, 40), payments, ads };
+function subscribeCrm() {
+  if (state.crmUnsub) { try { state.crmUnsub(); } catch {} }
+  state.crmUnsub = onSnapshot(query(collection(state.db, 'crm_customers'), where('phase', 'in', CONTRACT_PHASES)), snap => {
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) return;   // まだサーバーから届いていない
+    state.crmDocs = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+    state.crmErr = '';
+    rebuildCrm();
+  }, e => { console.warn('crm', e); state.crmErr = '読めませんでした（' + ((e && e.code) || '') + '）。ページを再読み込みしてください'; state.crmUnsub = null; renderCrmParts(); });
 }
-function crmNameKey(s) {
-  return String(s || '').normalize('NFKC').replace(/[(（][^)）]*[)）]/g, '').replace(/株式会社|有限会社|合同会社|一般社団法人/g, '')
-    .replace(/[\s・･\-‐ー_.,、。'’"]/g, '').toLowerCase();
-}
-function crmSameName(a, b) {
-  const x = crmNameKey(a), y = crmNameKey(b);
-  if (!x || !y) return false;
-  if (x === y) return true;
-  const [sh, lo] = x.length <= y.length ? [x, y] : [y, x];
-  return sh.length >= 3 && lo.includes(sh);
-}
-const crmDays = (a, b) => { const p = parseDateStr(a), q = parseDateStr(b); return p && q ? Math.round((Date.UTC(q.y, q.m - 1, q.d) - Date.UTC(p.y, p.m - 1, p.d)) / 86400000) : 9999; };
-function crmPayId(key) { let h = 2166136261; for (const ch of key) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'crmpay_' + h.toString(36) + '_' + key.length.toString(36); }
-// 1件のCRM入金が会計ノートでどうなっているか: done（記帳済み）/ maybe（たぶん同じ入金がある）/ none
-function crmPayStatus(p, incomes, taken) {
-  const done = incomes.find(r => r.crmKey === p.key || r.id === crmPayId(p.key));
-  if (done) return { st: 'done', rec: done };
-  // 同じ手入力の入金を2件のCRM入金に当てない（taken）。日付と金額が近い順に選ぶ
-  const cands = incomes.filter(r => !r.crmKey && !(taken && taken.has(r.id)) && crmSameName(r.company, p.client) && Math.abs(Number(r.amount) - p.amount) <= Math.max(p.amount * 0.1, 1000) && Math.abs(crmDays(r.date, p.paid)) <= 21)
-    .sort((a, b) => (Math.abs(crmDays(a.date, p.paid)) - Math.abs(crmDays(b.date, p.paid))) || (Math.abs(a.amount - p.amount) - Math.abs(b.amount - p.amount)));
-  const maybe = cands[0];
-  if (maybe && taken) taken.add(maybe.id);
-  return maybe ? { st: 'maybe', rec: maybe } : { st: 'none', rec: null };
-}
-let crmShowAll = false, crmOpenKey = null;
-function renderCrmPayBox() {
-  const el = document.getElementById('crmPayBox'); if (!el) return;
-  const m = state.crm;
-  if (!m) { el.innerHTML = `<div class="crm-box crm-muted">CRMの入金はまだ届いていません。<a href="${CRM_URL}" target="_blank" rel="noopener">CRM</a>を開くと、入金済みの入金がここに出ます。</div>`; return; }
-  const incomes = allRecordsFlat('income');
-  const dismissed = new Set(state.crmDismiss);
-  const cutoff = addDaysStr(todayStr(), -90);
-  const taken = new Set();
-  const rows = m.payments.filter(p => !dismissed.has(p.key) && (crmShowAll || p.paid >= cutoff)).map(p => ({ p, s: crmPayStatus(p, incomes, taken) })).filter(x => x.s.st !== 'done');
-  const maybes = rows.filter(x => x.s.st === 'maybe');
-  const keep = {}; ['crmDate', 'crmMethod', 'crmAmount'].forEach(id => { const x = document.getElementById(id); if (x) keep[id] = x.value; });
-  const keepFor = document.getElementById('crmForm')?.dataset.key;
-  const item = ({ p, s }) => `<div class="crm-row${s.st === 'maybe' ? ' maybe' : ''}">
-      <div class="crm-r1"><b>${escapeHtml(p.client)}</b><span class="crm-amt">¥${fmt(p.amount)}</span></div>
-      <div class="crm-r2">${escapeHtml(p.kind)} ・ CRMの入金日 ${ymdLabel(p.paid)}${s.st === 'maybe' ? `<br><span class="crm-hint">たぶん記帳済み：${ymdLabel(s.rec.date)} ${escapeHtml(s.rec.company)} ¥${fmt(s.rec.amount)}</span>` : ''}</div>
-      <div class="crm-ops">
-        ${s.st === 'maybe' ? `<button type="button" class="add-btn" data-crm-link="${escapeHtml(p.key)}" data-rid="${escapeHtml(s.rec.id)}">この入金と同じ</button>` : ''}
-        <button type="button" class="${s.st === 'maybe' ? 'search-clear' : 'add-btn'}" data-crm-open="${escapeHtml(p.key)}">${s.st === 'maybe' ? '別の入金として記帳' : '記帳する'}</button>
-        <button type="button" class="search-clear" data-crm-dismiss="${escapeHtml(p.key)}">記帳しない</button>
-      </div>
-      ${crmOpenKey === p.key ? `<form class="crm-form" id="crmForm" data-key="${escapeHtml(p.key)}" novalidate>
-        <div class="field"><label class="field-label" for="crmDate">入金日</label><input type="date" id="crmDate" value="${escapeHtml(p.paid)}" /></div>
-        <div class="field"><label class="field-label" for="crmMethod">入金の方法</label><select id="crmMethod"><option value="振込">振込</option><option value="Stripe">Stripe（手数料が引かれる）</option><option value="現金">現金</option><option value="その他">その他</option></select></div>
-        <div class="field"><label class="field-label" for="crmAmount">実際に入った金額（円）</label><input type="text" id="crmAmount" inputmode="numeric" maxlength="12" value="${p.amount}" /></div>
-        <div class="crm-ops" style="grid-column:1/-1;"><button type="submit" class="add-btn">入金に記帳</button><button type="button" class="search-clear" id="crmCancel">やめる</button></div>
-      </form>` : ''}
-    </div>`;
-  el.innerHTML = `<div class="crm-box">
-    <div class="crm-head"><b>CRMの入金（まだ会計ノートに記帳していない分）</b> <span class="crm-muted">${rows.length}件</span>
-      <label class="crm-all"><input type="checkbox" id="crmShowAll"${crmShowAll ? ' checked' : ''}/> 90日より前も出す</label></div>
-    ${maybes.length ? `<div class="crm-ops" style="margin-bottom:6px;"><button type="button" class="add-btn" id="crmLinkAll">「たぶん記帳済み」${maybes.length}件をまとめてつなぐ</button></div>` : ''}
-    ${rows.length ? rows.map(item).join('') : '<div class="crm-muted" style="padding:6px 0;">✓ CRMの入金はすべて記帳済みです</div>'}
-    <div class="crm-muted crm-foot">CRMで「入金済み」にした入金です（最終更新 ${escapeHtml(m.updatedAt ? m.updatedAt.slice(0, 16).replace('T', ' ') : '—')}${m.by ? ' ・ ' + escapeHtml(m.by) : ''}）。Stripe・振込の手数料で金額が変わる時は、実際に入った金額に直して記帳してください。</div>
-  </div>`;
-  const f = document.getElementById('crmForm');
-  if (f && keepFor === crmOpenKey) Object.keys(keep).forEach(id => { const x = document.getElementById(id); if (x) x.value = keep[id]; });
-  document.getElementById('crmShowAll').addEventListener('change', e => { crmShowAll = e.target.checked; renderCrmPayBox(); });
-  const la = document.getElementById('crmLinkAll');
-  if (la) la.addEventListener('click', () => {
-    const list = maybes.map(x => ({ key: x.p.key, rid: x.s.rec.id }));
-    if (!confirm(`「たぶん記帳済み」の${list.length}件を、横に出ている手入力の入金とつなぎます。\n（会計ノートの金額は変わりません。CRMの入金の印が付くだけです）`)) return;
-    runMemberOp(async () => {
-      const b = writeBatch(state.db);
-      list.forEach(x => b.set(doc(state.db, COLLECTION, x.rid), { crmKey: x.key, updatedAt: serverTimestamp() }, { merge: true }));
-      await b.commit();
-    }, `✓ ${list.length}件をつなぎました`);
+function buildCrm(docs, today) {
+  const payments = [], ads = [], clients = [], rids = new Set(), names = new Map(); let bad = 0;
+  docs.forEach(r => {
+    try {
+      if (recKind(r) === 'lead') return;
+      const client = normClient(crmStr(r.name, 100)) || '(名前なし)';
+      clients.push({ id: r.id, name: r.name }); rids.add(r.id); names.set(client, (names.get(client) || 0) + 1);
+      (paymentsOf(r) || []).forEach(p => {
+        const amount = Math.round(Number(p.amount));
+        if (!p.isPaid) return;
+        if (!isRealDate(String(p.paid).slice(0, 10)) || !Number.isSafeInteger(amount) || amount < 0) { bad++; return; }
+        payments.push({ key: `${r.id}|${p.key}`, rid: r.id, client, contract: ymdLabel(r.contract_start), kind: crmStr(p.kind, 60), amount, paid: String(p.paid).slice(0, 10) });
+      });
+      if (adStateOf(r)) ads.push({ rid: r.id, client, stop: isRealDate(r.ad_stop) ? r.ad_stop : '', x: adbInfo(r, today) });
+    } catch (e) { bad++; console.warn('crm record', r && r.id, e); }   // 1社が壊れていても、ほかの会社は出す
   });
-  el.querySelectorAll('[data-crm-open]').forEach(b => b.addEventListener('click', () => { crmOpenKey = b.dataset.crmOpen; renderCrmPayBox(); document.getElementById('crmAmount')?.focus(); }));
-  el.querySelectorAll('[data-crm-dismiss]').forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.crmDismiss;
-    if (!confirm('この入金は会計ノートに記帳しない（一覧から外す）ことにしますか？')) return;
-    runMemberOp(() => runTransaction(state.db, async tx => {
-      const ref = doc(state.db, COLLECTION, CRM_DISMISS_ID);
-      const snap = await tx.get(ref);
-      const list = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list.filter(x => typeof x === 'string') : [];
-      if (list.includes(key)) return;
-      tx.set(ref, { type: 'config', key: 'crm_dismiss', list: [...list, key].slice(-3000), updatedAt: serverTimestamp() });
-    }), '✓ 一覧から外しました');
-  }));
-  el.querySelectorAll('[data-crm-link]').forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.crmLink, rid = b.dataset.rid;
-    runMemberOp(() => setDoc(doc(state.db, COLLECTION, rid), { crmKey: key, updatedAt: serverTimestamp() }, { merge: true }), '✓ 記帳済みとしてつなぎました');
-  }));
-  if (f) {
-    const p = m.payments.find(x => x.key === crmOpenKey);
-    const amt = document.getElementById('crmAmount');
-    let edited = false; amt.addEventListener('input', () => { edited = true; });
-    document.getElementById('crmMethod').addEventListener('change', e => {
-      if (edited || !p) return;
-      amt.value = String(e.target.value === 'Stripe' ? Math.round(p.amount * (1 - STRIPE_FEE)) : p.amount);
-    });
-    document.getElementById('crmCancel').addEventListener('click', () => { crmOpenKey = null; renderCrmPayBox(); });
-    f.addEventListener('submit', e => {
-      e.preventDefault();
-      if (!p) { crmOpenKey = null; renderCrmPayBox(); return; }
-      const date = document.getElementById('crmDate').value, method = document.getElementById('crmMethod').value;
-      const amount = parseYen(amt.value);
-      if (!isValidDateStr(date)) { alert('入金日を入れてください'); return; }
-      if (amount == null || amount <= 0) { alert('実際に入った金額を円の整数で入れてください'); return; }
-      const id = crmPayId(p.key);
-      if (findRecord('income', id)) { alert('この入金はもう記帳されています'); crmOpenKey = null; renderCrmPayBox(); return; }
-      const rec = { id, date, company: p.client.slice(0, 200), amount, note: `CRM ${p.kind}（${method}${amount !== p.amount ? `・請求 ¥${fmt(p.amount)}` : ''}）`.slice(0, 500), members: [], crmKey: p.key, crmAmount: p.amount, payMethod: method };
-      runMemberOp(() => addIncome(rec), `✓ ${p.client} ¥${fmt(amount)} を入金に記帳しました`).then(ok => { if (ok) { crmOpenKey = null; renderCrmPayBox(); } });
+  payments.sort((a, b) => b.paid.localeCompare(a.paid));
+  payments.forEach(p => { p.dupName = names.get(p.client) > 1; });
+  return { payments, ads, today, rids, bad, link: makeNameLinker(clients) };
+}
+function renderCrmParts() {
+  const t = document.querySelector('.tab.active')?.dataset.tab;
+  if (t === 'income') renderCrmPayBox();
+  if (t === 'delivery') renderCrmBoard();
+}
+function rebuildCrm() { state.crm = state.crmDocs ? buildCrm(state.crmDocs, todayStr()) : null; renderCrmParts(); }
+// 日付が変わったら「何か月目」「未入金」を数え直す
+let lastDay = todayStr();
+const crmNewDay = () => {
+  const t = todayStr(); if (t === lastDay) return;
+  // 入力欄の「今日」も進める（開きっぱなしで年をまたいでも、前の日付で記帳しない）。手で変えた日付は触らない
+  ['incomeDate', 'expenseDate'].forEach(id => { const x = document.getElementById(id); if (x && x.value === lastDay) x.value = t; });
+  lastDay = t;
+  if (appEnteredUid) { buildPeriodPicker(); buildAdMonthPicker(); }
+  rebuildCrm();
+};
+setInterval(crmNewDay, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) crmNewDay(); });
+
+// 1つのCRM入金に1つの「使用中」の印（2人が同時に押しても二重に記帳しない）
+const crmClaimId = key => 'crmlink_' + hash16(key) + '_' + key.length.toString(36);
+const crmPayId = key => 'crmpay_' + hash16(key) + '_' + key.length.toString(36);
+let crmShowAll = false, crmOpenKey = null, crmLimit = 5, crmDoneLimit = 10, crmDraft = null;
+const crmBusyGuard = { on: false };
+async function crmOp(fn, okMsg) {   // 連打しても1回だけ。オフラインの時は書かない
+  if (crmBusyGuard.on) return false;
+  if (!state.synced) { alert('サーバーと同期できていません（オフライン・送信待ち）。同期してからもう一度押してください。'); return false; }
+  crmBusyGuard.on = true;
+  try { return await runMemberOp(fn, okMsg); } finally { crmBusyGuard.on = false; }
+}
+// その入金がもう記帳されているか（トランザクションの中で確かめる）
+async function crmTakenTx(tx, key, exceptRid) {
+  const s = await tx.get(doc(state.db, COLLECTION, crmClaimId(key)));
+  const rid = s.exists() ? s.data().rid : null;
+  if (rid && rid !== exceptRid) { const r = await tx.get(doc(state.db, COLLECTION, rid)); if (r.exists() && r.data().type === 'income' && r.data().crmKey === key) return true; }
+  return allRecordsFlat('income').some(r => r.crmKey === key && r.id !== exceptRid);
+}
+const crmClaimSet = (tx, key, rid) => tx.set(doc(state.db, COLLECTION, crmClaimId(key)), { type: 'crmlink', key, rid });
+// 手入力の入金に「CRMのこの入金と同じ」の印を付ける（消えた記録・ほかの入金につないだ記録には付けない）
+async function crmLinkTx(pairs) {
+  let ok = 0;
+  for (const x of pairs) {
+    ok += await runTransaction(state.db, async tx => {
+      const ref = doc(state.db, COLLECTION, x.rid), s = await tx.get(ref), d = s.exists() ? s.data() : null;
+      if (!d || d.type !== 'income' || (d.crmKey || '') !== (x.from || '') || await crmTakenTx(tx, x.key, x.rid)) return 0;
+      tx.set(ref, { ...d, crmKey: x.key, crmAmount: x.amount, updatedAt: serverTimestamp() }); crmClaimSet(tx, x.key, x.rid); return 1;
     });
   }
+  if (ok < pairs.length) throw memberError(`${pairs.length}件のうち${ok}件をつなぎました。残りは、ほかの人が先に記帳・変更・削除した入金です。一覧を確かめてください。`);
+}
+const crmSeen = k => 'seen:' + k;   // 「確かめた」と押した知らせ
+async function crmDismissTx(key, add) {
+  await runTransaction(state.db, async tx => {
+    const ref = doc(state.db, COLLECTION, CRM_DISMISS_ID), snap = await tx.get(ref);
+    const list = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list.filter(x => typeof x === 'string') : [];
+    const next = add ? (list.includes(key) ? list : [...list, key]) : list.filter(x => x !== key);
+    tx.set(ref, { type: 'config', key: 'crm_dismiss', list: next.slice(-5000), updatedAt: serverTimestamp() });
+  });
+}
+function crmPayRows(m, incomes) {
+  const dismissed = new Set(state.crmDismiss), cutoff = addDaysStr(todayStr(), -90);
+  const live = new Map(m.payments.map(p => [p.key, p])), byKey = new Map(), orphans = [];
+  incomes.forEach(r => { if (!r.crmKey) return; if (!live.has(r.crmKey)) { orphans.push(r); return; } if (!byKey.has(r.crmKey)) byKey.set(r.crmKey, []); byKey.get(r.crmKey).push(r); });
+  const open = m.payments.filter(p => !byKey.has(p.key) && !dismissed.has(p.key));
+  // 組み合わせは全部の入金で決める（出す範囲を変えても、つなぐ相手が変わらないように）。
+  // CRMで契約の並びが変わってつなぎが切れた記録も候補に入れる（同じ入金をもう一度記帳させない）
+  const free = [...incomes.filter(r => !r.crmKey), ...orphans], maybe = matchPayments(open, free, m.link);
+  const used = new Set([...maybe.values()].map(r => r.id)), rows = open.map(p => ({ p, rec: maybe.get(p.key) || null }));
+  const warn = [], add = (id, t, extra) => { if (!dismissed.has(crmSeen(id))) warn.push({ id, t, ...extra }); };
+  const say = r => `${ymdLabel(r.date)} ${r.company} ¥${fmt(r.amount)}`;
+  byKey.forEach((rs, k) => {
+    const p = live.get(k), r = rs[0];
+    if (rs.length > 1) add('dup|' + k + '|' + rs.length, `同じCRMの入金が${rs.length}件記帳されています: ${rs.map(say).join(' と ')}`);
+    if (Number.isFinite(r.crmAmount) && r.crmAmount !== p.amount) add(`amt|${k}|${p.amount}`, `記帳した後にCRMの金額が変わりました（¥${fmt(r.crmAmount)} → ¥${fmt(p.amount)}）: ${say(r)}`);
+  });
+  if (m.rids.size) orphans.filter(r => !used.has(r.id)).forEach(r => {
+    const gone = !m.rids.has(String(r.crmKey).split('|')[0]);
+    add('gone|' + r.id + '|' + r.crmKey, gone ? `CRMにこの会社が見当たりません（削除か、リードに戻した）: ${say(r)}` : `CRMでは入金が取り消されています: ${say(r)}`, { unlink: r.id });
+  });
+  // 記帳済みの入金に、手入力をもう1件重ねていないか
+  const donePays = [...byKey.keys()].map(k => live.get(k));
+  matchPayments(donePays, incomes.filter(r => !r.crmKey && !used.has(r.id)), m.link, 5).forEach((r, k) => add('twice|' + r.id + '|' + k, `同じ入金を2回入れているかもしれません: ${say(byKey.get(k)[0])} と ${say(r)}`));
+  return { rows: rows.filter(x => crmShowAll || x.p.paid >= cutoff), old: rows.filter(x => x.p.paid < cutoff).length, warn, byKey, live };
+}
+function renderCrmPayBox() {
+  const el = document.getElementById('crmPayBox'); if (!el) return;
+  if (!appEnteredUid) { el.innerHTML = ''; return; }
+  if (state.crmErr) { el.innerHTML = `<div class="crm-box crm-muted">CRMの入金を${escapeHtml(state.crmErr)}</div>`; return; }
+  const m = state.crm;
+  if (!m || state.isInitialLoad) { el.innerHTML = '<div class="crm-box crm-muted">CRMの入金を読み込んでいます…</div>'; return; }
+  // 前のデータを移す前に記帳すると、移した後に同じ入金が2件になる
+  if (!migrationDone()) { el.innerHTML = '<div class="crm-box crm-muted">CRMの入金は、前のデータを移した後にここへ出ます（先に記帳すると二重になるため）。</div>'; return; }
+  const incomes = allRecordsFlat('income'), { rows, old, warn, byKey, live } = crmPayRows(m, incomes);
+  const maybes = rows.filter(x => x.rec);
+  const f0 = document.getElementById('crmForm');
+  let sel = null; if (f0 && document.activeElement && document.activeElement.id === 'crmAmount') sel = [document.activeElement.selectionStart, document.activeElement.selectionEnd];
+  if (f0 && crmDraft && f0.dataset.key === crmDraft.key) ['Date', 'Method', 'Amount'].forEach(k => { crmDraft[k] = document.getElementById('crm' + k).value; });
+  const fe = document.activeElement, focusId = fe && /^crm(Date|Method|Amount)$/.test(fe.id) ? fe.id : '';
+  const doneOpen = !!document.getElementById('crmDone')?.open;
+  const shown = rows.slice(0, crmLimit), oi = rows.findIndex(x => x.p.key === crmOpenKey);
+  if (oi >= crmLimit) shown.push(rows[oi]);
+  const item = ({ p, rec }) => { const k = escapeHtml(p.key); return `<div class="crm-row${rec ? ' maybe' : ''}">
+      <div class="crm-r1"><b>${escapeHtml(p.client)}</b><span class="crm-amt">¥${fmt(p.amount)}</span></div>
+      <div class="crm-r2">${p.dupName ? `<span class="crm-hint">同じ名前の会社が2つ以上あります（契約 ${escapeHtml(p.contract || '日付なし')}）</span><br>` : ''}${escapeHtml(p.kind)} ・ CRMの入金日 ${ymdLabel(p.paid)}${rec ? `<br><span class="crm-hint">たぶん記帳済み：${ymdLabel(rec.date)} ${escapeHtml(rec.company)} ¥${fmt(rec.amount)}</span>` : ''}</div>
+      <div class="crm-ops">
+        ${rec ? `<button type="button" class="add-btn" data-crm-link="${k}" data-rid="${escapeHtml(rec.id)}" data-from="${escapeHtml(rec.crmKey || '')}">この入金と同じ</button>` : ''}
+        <button type="button" class="${rec ? 'search-clear' : 'add-btn'}" data-crm-open="${k}">${rec ? '別の入金として記帳' : '記帳する'}</button>
+        <button type="button" class="crm-txt" data-crm-dismiss="${k}">記帳しない</button>
+      </div>
+      ${crmOpenKey === p.key ? crmFormHtml(p) : ''}
+    </div>`; };
+  const linked = [...byKey].filter(([k]) => live.has(k)).map(([k, rs]) => ({ k, r: rs[0], p: live.get(k) })).sort((a, b) => b.p.paid.localeCompare(a.p.paid));
+  const gone = state.crmDismiss.map(k => live.get(k)).filter(Boolean).slice(-30).reverse();
+  el.innerHTML = `<div class="crm-box">
+    <div class="crm-head"><b>CRMの入金で、まだ記帳していない分</b> <span class="crm-muted">${rows.length}件${maybes.length ? `（うち、たぶん記帳済み ${maybes.length}件）` : ''}</span></div>
+    ${m.bad ? `<div class="crm-issues">⚠️ 読めない入金・会社が${m.bad}件あります。CRMで入金日と金額を確かめてください</div>` : ''}
+    ${warn.length ? `${warn.slice(0, 5).map(w => `<div class="crm-warn">⚠️ ${escapeHtml(w.t)}<div class="crm-ops">${w.unlink ? `<button type="button" class="crm-txt" data-crm-unlink="${escapeHtml(w.unlink)}">つなぎを外す</button>` : ''}<button type="button" class="crm-txt" data-crm-seen="${escapeHtml(w.id)}">確かめた（消す）</button></div></div>`).join('')}${warn.length > 5 ? `<div class="crm-muted">ほか${warn.length - 5}件の知らせがあります</div>` : ''}` : ''}
+    ${maybes.length > 1 ? `<div class="crm-ops" style="margin-bottom:6px;"><button type="button" class="add-btn" id="crmLinkAll">「たぶん記帳済み」${maybes.length}件を確かめてまとめてつなぐ</button></div>` : ''}
+    ${rows.length ? shown.map(item).join('') : `<div class="crm-muted" style="padding:6px 0;">✓ ${crmShowAll || !old ? 'CRMの入金はすべて記帳済みです' : '90日以内のCRMの入金はすべて記帳済みです'}</div>`}
+    <div class="crm-ops">${rows.length > shown.length ? `<button type="button" class="search-clear" id="crmMore">もっと見る（残り${rows.length - shown.length}件）</button>` : ''}
+      ${old ? `<label class="crm-all"><input type="checkbox" id="crmShowAll"${crmShowAll ? ' checked' : ''}/> 90日より前も出す（${old}件）</label>` : ''}</div>
+    ${linked.length || gone.length ? `<details id="crmDone"${doneOpen ? ' open' : ''}><summary>つないだ入金・記帳しない入金を見直す</summary>
+      ${linked.slice(0, crmDoneLimit).map(x => `<div class="crm-undo"><span>${escapeHtml(x.p.client)} ${escapeHtml(x.p.kind)} ¥${fmt(x.p.amount)} → ${ymdLabel(x.r.date)} ¥${fmt(x.r.amount)}</span>${x.r.payMethod ? '<span class="crm-muted">CRMから記帳</span>' : `<button type="button" class="crm-txt" data-crm-unlink="${escapeHtml(x.r.id)}">つなぎを外す</button>`}</div>`).join('')}
+      ${linked.length > crmDoneLimit ? `<button type="button" class="crm-txt" id="crmDoneMore">もっと見る（残り${linked.length - crmDoneLimit}件）</button>` : ''}
+      ${gone.map(p => `<div class="crm-undo"><span>記帳しない: ${escapeHtml(p.client)} ${escapeHtml(p.kind)} ¥${fmt(p.amount)}</span><button type="button" class="crm-txt" data-crm-back="${escapeHtml(p.key)}">一覧に戻す</button></div>`).join('')}</details>` : ''}
+    <div class="crm-muted crm-foot">CRMで「入金済み」にした入金です。Stripe・振込の手数料で金額が変わる時は、実際に入った金額に直して記帳してください。</div>
+  </div>`;
+  if (focusId) { const x = document.getElementById(focusId); if (x) { x.focus({ preventScroll: true }); if (sel) { try { x.setSelectionRange(sel[0], sel[1]); } catch {} } } }
+  const on = (sel, ev, fn) => el.querySelectorAll(sel).forEach(b => b.addEventListener(ev, () => fn(b)));
+  on('#crmShowAll', 'change', b => { crmShowAll = b.checked; renderCrmPayBox(); });
+  on('#crmMore', 'click', () => { crmLimit += 20; renderCrmPayBox(); });
+  on('#crmDoneMore', 'click', () => { crmDoneLimit += 30; renderCrmPayBox(); });
+  on('[data-crm-seen]', 'click', b => crmOp(() => crmDismissTx(crmSeen(b.dataset.crmSeen), true), '✓ 消しました'));
+  on('#crmLinkAll', 'click', () => {
+    const list = maybes.slice(0, 15);
+    if (!confirm(`次の${list.length}件は同じ入金ですか？（左がCRM、右が会計ノート）\n\n${list.map(x => `${x.p.client} ${mdLabel(x.p.paid)} ¥${fmt(x.p.amount)} ＝ ${x.rec.company} ${mdLabel(x.rec.date)} ¥${fmt(x.rec.amount)}`).join('\n')}\n${maybes.length > 15 ? `\n（残り${maybes.length - 15}件は次に確かめます）\n` : ''}\n金額は変わりません。後で「つなぎを外す」こともできます。`)) return;
+    crmOp(() => crmLinkTx(list.map(x => ({ key: x.p.key, rid: x.rec.id, from: x.rec.crmKey || '', amount: x.p.amount }))), `✓ ${list.length}件をつなぎました`);
+  });
+  on('[data-crm-open]', 'click', b => {
+    const p = m.payments.find(x => x.key === b.dataset.crmOpen); if (!p) return;
+    if (crmDraft && crmDraft.key !== p.key && crmDraft.touched && !confirm('入力中の記帳があります。保存せずに閉じますか？')) return;
+    crmOpenKey = p.key; crmDraft = crmNewDraft(p);
+    renderCrmPayBox(); document.getElementById('crmAmount')?.focus();
+  });
+  on('[data-crm-dismiss]', 'click', b => {
+    const p = m.payments.find(x => x.key === b.dataset.crmDismiss); if (!p) return;
+    if (!confirm(`${p.client} ${p.kind} ¥${fmt(p.amount)}\n\nこの入金は会計ノートに記帳しないことにしますか？（後で戻せます）`)) return;
+    crmOp(() => crmDismissTx(p.key, true), '✓ 一覧から外しました');
+  });
+  on('[data-crm-back]', 'click', b => crmOp(() => crmDismissTx(b.dataset.crmBack, false), '✓ 一覧に戻しました'));
+  on('[data-crm-link]', 'click', b => { const p = m.payments.find(x => x.key === b.dataset.crmLink); if (p) crmOp(() => crmLinkTx([{ key: p.key, rid: b.dataset.rid, from: b.dataset.from || '', amount: p.amount }]), '✓ 記帳済みとしてつなぎました'); });
+  on('[data-crm-unlink]', 'click', b => crmOp(() => runTransaction(state.db, async tx => {
+    const ref = doc(state.db, COLLECTION, b.dataset.crmUnlink), d = await tx.get(ref); if (!d.exists()) return;
+    const { crmKey, crmAmount, ...rest } = d.data(); tx.set(ref, { ...rest, updatedAt: serverTimestamp() });
+  }), '✓ つなぎを外しました'));
+  crmBindForm(m);
+}
+const crmNewDraft = p => ({ key: p.key, Date: p.paid, Method: '振込', Amount: String(p.amount), touched: false, edited: false, dated: false, base: { amount: p.amount, paid: p.paid }, note: '' });
+const crmNet = (p, method) => String(method === 'Stripe' ? Math.round(p.amount * (1 - STRIPE_FEE)) : p.amount);
+function crmFormHtml(p) {
+  const d = crmDraft && crmDraft.key === p.key ? crmDraft : (crmDraft = crmNewDraft(p));
+  if (d.base.amount !== p.amount || d.base.paid !== p.paid) {   // 開いている間にCRMが変わった
+    d.note = `CRMの入金が変わりました: ¥${fmt(p.amount)}・${ymdLabel(p.paid)}`;
+    if (!d.edited) d.Amount = crmNet(p, d.Method);
+    if (!d.dated) d.Date = p.paid;
+    d.base = { amount: p.amount, paid: p.paid };
+  }
+  return `<form class="crm-form" id="crmForm" data-key="${escapeHtml(p.key)}" novalidate>
+    ${d.note ? `<div class="crm-issues" style="grid-column:1/-1;">⚠️ ${escapeHtml(d.note)}。金額と日付を確かめてください</div>` : ''}
+    <div class="field"><label class="field-label" for="crmDate">入金日</label><input type="date" id="crmDate" value="${escapeHtml(d.Date)}" /></div>
+    <div class="field"><label class="field-label" for="crmMethod">入金の方法</label><select id="crmMethod">${[['振込', '振込'], ['Stripe', 'Stripe（手数料が引かれる）'], ['現金', '現金'], ['その他', 'その他']].map(([v, t]) => `<option value="${v}"${v === d.Method ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+    <div class="field"><label class="field-label" for="crmAmount">実際に入った金額（円）</label><input type="text" id="crmAmount" inputmode="numeric" maxlength="15" value="${escapeHtml(d.Amount)}" /></div>
+    <div class="crm-ops" style="grid-column:1/-1;"><button type="submit" class="add-btn">入金に記帳</button><button type="button" class="search-clear" id="crmCancel">やめる</button></div>
+  </form>`;
+}
+function crmBindForm(m) {
+  const f = document.getElementById('crmForm'); if (!f) { if (crmOpenKey) { crmOpenKey = null; crmDraft = null; } return; }
+  const p = m.payments.find(x => x.key === crmOpenKey), amt = document.getElementById('crmAmount'), d = crmDraft;
+  const close = () => { crmOpenKey = null; crmDraft = null; renderCrmPayBox(); };
+  amt.addEventListener('input', () => { d.edited = d.touched = true; });
+  document.getElementById('crmDate').addEventListener('input', () => { d.touched = d.dated = true; });
+  document.getElementById('crmMethod').addEventListener('change', e => {
+    d.touched = true;
+    if (!d.edited) amt.value = crmNet(p, e.target.value);
+  });
+  document.getElementById('crmCancel').addEventListener('click', close);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const date = document.getElementById('crmDate').value, method = document.getElementById('crmMethod').value, amount = parseYen(amt.value, true);
+    if (!isRealDate(date)) { alert('入金日を入れてください'); return; }
+    if (amount == null || amount <= 0) { alert('実際に入った金額を円の整数で入れてください'); return; }
+    if ((amount > p.amount || amount < p.amount * 0.8) && !confirm(`CRMの金額 ¥${fmt(p.amount)} と、入れた金額 ¥${fmt(amount)} がだいぶ違います。このまま記帳しますか？`)) return;
+    const rec = { type: 'income', date, month: monthOf(date), company: p.client.slice(0, 200), amount, note: `CRM ${p.kind}（${method}${amount !== p.amount ? `・請求 ¥${fmt(p.amount)}` : ''}）`.slice(0, 500), members: [], crmKey: p.key, crmAmount: p.amount, payMethod: method };
+    const ok = await crmOp(() => runTransaction(state.db, async tx => {
+      if (await crmTakenTx(tx, p.key)) throw memberError('この入金はもう記帳されています');
+      const cur = await tx.get(doc(state.db, COLLECTION, crmPayId(p.key))), dref = doc(state.db, COLLECTION, CRM_DISMISS_ID), ds = await tx.get(dref);
+      if (cur.exists() && cur.data().type === 'income' && cur.data().crmKey === p.key) throw memberError('この入金はもう記帳されています');
+      const id = cur.exists() && cur.data().type === 'income' ? uid() : crmPayId(p.key);
+      tx.set(doc(state.db, COLLECTION, id), { ...rec, id, updatedAt: serverTimestamp() }); crmClaimSet(tx, p.key, id);
+      if (ds.exists() && Array.isArray(ds.data().list) && ds.data().list.includes(p.key)) tx.set(dref, { ...ds.data(), list: ds.data().list.filter(x => x !== p.key) });
+    }), `✓ ${p.client} ¥${fmt(amount)} を入金に記帳しました`);
+    if (ok) close();
+  });
 }
 // 配信管理（見るだけ）。打ち込みはCRMで
 function renderCrmBoard() {
   const el = document.getElementById('crmBoard'); if (!el) return;
+  if (!appEnteredUid) { el.innerHTML = ''; return; }
+  if (state.crmErr) { el.innerHTML = `<div class="crm-muted">CRMの配信を${escapeHtml(state.crmErr)}</div>`; return; }
   const m = state.crm;
-  if (!m) { el.innerHTML = `<div class="crm-muted" style="padding:12px 0;">CRMの配信の様子はまだ届いていません。<a href="${CRM_URL}#/adboard" target="_blank" rel="noopener">CRMの「📢 配信」</a>を開くと、ここにも出ます。</div>`; return; }
+  if (!m) { el.innerHTML = '<div class="crm-muted" style="padding:12px 0;">CRMの配信を読み込んでいます…</div>'; return; }
+  const link = makeNameLinker(m.ads.map(a => ({ id: a.rid, name: a.client }))), meta = new Map(), loose = [];
+  allRecordsFlat('expense').filter(r => r.adClient && isValidMonthKey(r.adMonth)).forEach(r => {
+    const l = link(r.adClient); if (l.ids.length !== 1) { loose.push(r); return; }
+    if (!meta.has(l.ids[0])) meta.set(l.ids[0], []); meta.get(l.ids[0]).push({ r, exact: l.exact });
+  });
   const G = [['todo', '⚠️ 対応が必要'], ['on', '● 配信中'], ['wait', '配信まだ'], ['stop', '停止・解約']];
   const row = a => {
-    const parts = [];
-    if (!a.start) parts.push('配信開始日 未入力');
-    else if (a.st === 'off') parts.push(`${ymdLabel(a.start)}開始`);
-    else if (a.n === 0) parts.push(`${ymdLabel(a.start)}から配信予定`);
-    else parts.push(`<b>${a.n}か月目</b>`, `今月 ${mdLabel(a.from)}〜${mdLabel(a.to)}`, `${ymdLabel(a.start)}開始`);
+    const x = a.x, parts = [], st = adbStateChip(x, m.today), od = adbOverdueText(x);
+    if (!x.start) parts.push('配信開始日 未入力');
+    else if (x.st === 'off') parts.push(`${ymdLabel(x.start)}開始`);
+    else if (x.n === 0) parts.push(`${ymdLabel(x.start)}から配信予定`);
+    else parts.push(`<b>${x.n}か月目</b>`, `今月 ${mdLabel(x.cy.from)}〜${mdLabel(x.cy.to)}`, `${ymdLabel(x.start)}開始`);
     if (a.stop) parts.push(`停止 ${ymdLabel(a.stop)}`);
-    const pay = a.overdue ? `<span class="crm-chip bad">未入金 ${a.overdue}件</span>` : a.payLast ? `<span class="crm-chip ok">入金 ✓${mdLabel(a.payLast.paid)}（${escapeHtml(a.payLast.kind)}）</span>` : '<span class="crm-chip">入金の記録なし</span>';
-    const meta = allRecordsFlat('expense').filter(r => r.adClient && crmSameName(r.adClient, a.client)).sort((x, y) => String(y.adMonth).localeCompare(String(x.adMonth))).slice(0, 2)
-      .map(r => `${+String(r.adMonth).slice(5)}月 ¥${fmt(r.amount)}`).join(' ・ ');
-    const right = !a.start || a.n === 0 || a.st === 'off' ? '<span class="crm-muted">—</span>' : `<b>¥${fmt(a.used)}</b><span class="crm-muted"> / ${fmt(a.cap)}</span>`;
+    const pay = od ? `<span class="crm-chip bad">${escapeHtml(od)}</span>` : x.pay.last ? `<span class="crm-chip ok">入金 ✓${mdLabel(String(x.pay.last.paid))}（${escapeHtml(x.pay.last.kind)}）</span>` : '<span class="crm-chip">入金の記録なし</span>';
+    const mt = (meta.get(a.rid) || []).sort((p, q) => q.r.adMonth.localeCompare(p.r.adMonth)).slice(0, 2).map(y => `${+y.r.adMonth.slice(5)}月 ¥${fmt(y.r.amount)}${y.exact ? '' : `（${y.r.adClient}）`}`).join(' ・ ');
+    const right = !x.start || x.n === 0 || x.st === 'off' ? '' : `<span class="crm-muted">予算 </span><b>¥${fmt(x.used)}</b><span class="crm-muted"> / ${fmt(ADB_CAP)}</span>`;
     return `<div class="crm-arow">
       <div class="crm-r1"><b>${escapeHtml(a.client)}</b><span>${right}</span></div>
       <div class="crm-r2">${parts.join(' ・ ')}</div>
-      <div class="crm-chips">${a.cancelled ? '<span class="crm-chip bad">解約</span>' : ''}${pay}${a.nextPay && !a.overdue ? `<span class="crm-chip">次の入金 ${mdLabel(a.nextPay)}</span>` : ''}${meta ? `<span class="crm-chip">Meta決済 ${escapeHtml(meta)}</span>` : ''}</div>
-      ${a.issues.length ? `<div class="crm-issues">${a.issues.map(t => '⚠️ ' + escapeHtml(t)).join('<br>')}</div>` : ''}
+      <div class="crm-chips">${st ? `<span class="crm-chip ${st.cls === 'on' ? 'ok' : st.cls}">${escapeHtml(st.t)}</span>` : ''}${pay}${x.pay.next && !x.pay.overdue.length ? `<span class="crm-chip">次の入金 ${mdLabel(String(x.pay.next.due))}</span>` : ''}${mt ? `<span class="crm-chip">Meta決済 ${escapeHtml(mt)}</span>` : ''}</div>
+      ${x.issues.length ? `<div class="crm-issues">${x.issues.map(t => '⚠️ ' + escapeHtml(t)).join('<br>')}</div>` : ''}
     </div>`;
   };
-  el.innerHTML = `<div class="crm-head"><span class="crm-muted">CRMの「📢 配信」と同じ内容です（見るだけ）。記録・修正は <a href="${CRM_URL}#/adboard" target="_blank" rel="noopener">CRMで ↗</a>。最終更新 ${escapeHtml(m.updatedAt ? m.updatedAt.slice(0, 16).replace('T', ' ') : '—')}</span></div>` +
-    (m.ads.length ? G.map(([g, t]) => { const xs = m.ads.filter(a => a.group === g); return xs.length ? `<section class="crm-group"><h3 class="dl-gtitle">${t} <span class="dl-gcount">${xs.length}社</span></h3>${xs.map(row).join('')}</section>` : ''; }).join('') : '<div class="crm-muted">SNS広告の契約がある会社がありません</div>');
+  const ads = [...m.ads].sort((a, b) => ((a.x.cy && a.x.cy.next) || '9999').localeCompare((b.x.cy && b.x.cy.next) || '9999') || a.client.localeCompare(b.client, 'ja'));
+  el.innerHTML = `<div class="crm-head"><span class="crm-muted">CRMの「📢 配信」と同じ内容です（見るだけ）。記録・修正は <a href="${CRM_URL}#/adboard">CRMで</a>。</span></div>` +
+    (ads.length ? G.map(([g, t]) => { const xs = ads.filter(a => a.x.group === g); return xs.length ? `<section class="crm-group"><h3 class="dl-gtitle">${t} <span class="dl-gcount">${xs.length}社</span></h3>${xs.map(row).join('')}</section>` : ''; }).join('') : '<div class="crm-muted">SNS広告の契約がある会社がありません</div>') +
+    (loose.length ? `<div class="crm-muted" style="margin-top:12px;">CRMの会社と決められなかった広告費: ${escapeHtml(loose.slice(0, 20).map(r => `${r.adClient} ${+r.adMonth.slice(5)}月 ¥${fmt(r.amount)}`).join('、'))}${loose.length > 20 ? ` ほか${loose.length - 20}件` : ''}</div>` : '');
 }
 
-// ============== TAB SWITCHING ==============
-const LAST_TAB_KEY = 'accounting-last-tab-v1';
-const TAB_NAMES = ['income','expense','ads','split','delivery','customers','categories','history','data'];
-// 前回開いていたタブで開く(配信管理をよく見る人がタブを探さなくていいように)
-function restoreLastTab() {
-  let t = null;
-  try { t = localStorage.getItem(LAST_TAB_KEY); } catch (_) {}
-  // 配信管理はCRMに移したので、前回のタブは復元しない（2026-12-29）
+// ============== 前のデータベース（パスワードだけで開けた方）から移す ==============
+// 前の設定はこの端末の localStorage に残っている。前の方は消さずに写すだけ。
+// 写したIDを config_migrated に残し、2回目からはそこに無いIDだけ写す（新しい方で消した記録を生き返らせない）
+const MIGRATED_ID = 'config_migrated';
+const MIGRATE_LOCK_MS = 10 * 60000;
+function legacyConfig() { const c = loadConfig(); return c && c.projectId && c.projectId !== CRM_FIREBASE.projectId ? c : null; }
+const migrationDone = () => !!(state.migrated && state.migrated.doneMs);   // 一度終わったら、2回目の途中で止まっても「済み」のまま
+function renderMigrateBanner() {
+  const el = document.getElementById('migrateBanner'); if (!el) return;
+  el.hidden = migrationDone() || !state.synced;
+  if (el.hidden) { el.innerHTML = ''; return; }
+  el.innerHTML = legacyConfig() ? '<b>前のデータがまだ移っていません。</b>移すまでは、新しく打ち込まないでください。<br><button type="button" class="add-btn" id="migrateBannerBtn" style="margin-top:8px;min-height:44px;">いま移す</button>'
+    : '<b>前のデータがまだ移っていません。</b>移すまでは、新しく打ち込まないでください。前から会計ノートを使っていた端末の、同じブラウザで開くと「いま移す」が出ます。<br><button type="button" class="crm-txt" id="migrateSkipBtn">その端末が無い・バックアップから復元した時はこちら</button>';
+  document.getElementById('migrateBannerBtn')?.addEventListener('click', migrateLegacy);
+  document.getElementById('migrateSkipBtn')?.addEventListener('click', async () => {
+    const n = allRecordsFlat('income').length + allRecordsFlat('expense').length;
+    if (!confirm(`前のデータを移さずに使い始めます。今こちらにある記録は ${n}件です。\n\nバックアップからの復元が済んでいるか、前のデータが要らない時だけ押してください。よろしいですか？`)) return;
+    runMemberOp(async () => { if (!(await rulesAreNew())) throw memberError(RULES_OLD_MSG); await setDoc(doc(state.db, COLLECTION, MIGRATED_ID), { type: 'config', key: 'migrated', status: 'done', doneMs: Date.now(), skipped: true, by: state.userEmail || '' }, { merge: true }); }, '✓ 使い始められます');
+  });
 }
+let migrating = false;
+// 新しいルール（会計は許可した人だけ）になっているか。古いルールだけが読ませる場所を読んでみる
+const RULES_OLD_MSG = 'まだ入れられません。データの鍵（ルール）が古いので、今入れるとCRMのメンバー全員に会計が見えてしまいます。\n\nCRMの「設定 → ログインできるメンバー」の一番下にある新しいルールを、管理者がFirebaseに貼り直してから、もう一度押してください。';
+async function rulesAreNew() {
+  try { await getDocsFromServer(query(collection(state.db, 'acct_rulecheck'))); return false; }
+  catch (e) { if (e && e.code === 'permission-denied') return true; throw e; }
+}
+async function migrateLegacy() {
+  if (migrating) return;
+  const cfg = legacyConfig();
+  if (!cfg) { alert('この端末には前のデータベースの設定が残っていません。前に会計ノートを使っていた端末（パソコンなど）で押してください。'); return; }
+  if (!state.synced) { alert('サーバーと同期できていません。電波の良い所でもう一度押してください。'); return; }
+  if (!confirm(migrationDone() ? '前のデータはもう移してあります。\n\nその後に前の会計ノートへ足された記録だけを写します（こちらで直した・消した記録には触りません）。続けますか？'
+    : '前の会計ノートの記録を、こちらに写します。\n\n・前のデータは消しません\n・こちらに同じ記録がある時は上書きしません\n\n始めますか？')) return;
+  migrating = true; showLoading(true);
+  const mref = doc(state.db, COLLECTION, MIGRATED_ID), token = uid();
+  let claimed = false;
+  try {
+    if (!(await rulesAreNew())) throw memberError(RULES_OLD_MSG);
+    const legacyApp = getApps().find(a => a.name === 'legacy') || initializeApp(cfg, 'legacy');
+    const oldSnap = await getDocsFromServer(collection(getFirestore(legacyApp), LEGACY_COLLECTION));
+    if (!oldSnap.size) throw memberError('前のデータベースに記録がありませんでした（読めない設定になっているかもしれません）。何も変えていません。');
+    // 2台で同時に移さない
+    const prev = await runTransaction(state.db, async tx => {
+      const s = await tx.get(mref), d = s.exists() ? s.data() : {};
+      if (d.status === 'running' && d.token !== token && Math.abs(Date.now() - Number(d.startedMs || 0)) < MIGRATE_LOCK_MS) throw memberError('ほかの端末で移している途中です（この端末で途中で閉じた時も出ます）。10分ほど待ってから、もう一度押してください。');
+      tx.set(mref, { ids: [], ...d, type: 'config', key: 'migrated', status: 'running', token, startedMs: Date.now(), by: state.userEmail || '' });
+      return d;
+    });
+    claimed = true;
+    const movedIds = new Set(Array.isArray(prev.ids) ? prev.ids : []);
+    const newSnap = await getDocsFromServer(collection(state.db, COLLECTION));
+    const have = new Map(newSnap.docs.map(d => [d.id, d.data()]));
+    const adKey = d => `${d.adMonth}|${looseClientKey(d.adClient)}`;
+    const adHave = new Set([...have.values()].filter(d => d && typeof d.adClient === 'string').map(adKey));
+    const twinKey = d => `${d.type}|${d.date}|${normClient(d.type === 'income' ? d.company : d.item)}|${Number(d.amount)}`;
+    const twins = new Map(); have.forEach((d, id) => { if (d && !movedIds.has(id) && !oldSnap.docs.some(o => o.id === id) && (d.type === 'income' || d.type === 'expense')) twins.set(twinKey(d), id); });
+    const crmHave = new Set([...have.values()].map(d => d && d.crmKey).filter(Boolean));
+    const todo = [], other = [], late = []; let same = 0; const seenIds = [], dup = [];
+    const cfgOld = {};
+    oldSnap.docs.forEach(d => {
+      const x = d.data(), id = d.id;
+      if (id === '__connection_test__' || id === 'config_crm_mirror') return;
+      if (x && x.type === 'config') { cfgOld[id] = x; return; }
+      if (x && x.type === 'adver') return;   // 版数は下で進める
+      if (!x || !/^[^/]{1,700}$/.test(id) || !(x.type === 'income' || x.type === 'expense' || x.type === 'adcheck') || (x.type !== 'adcheck' && (!isValidDateStr(x.date) || !Number.isFinite(Number(x.amount))))) { other.push(id); return; }
+      if (movedIds.has(id) || have.has(id)) {
+        same++; seenIds.push(id);
+        const t = x.updatedAt && typeof x.updatedAt.toMillis === 'function' ? x.updatedAt.toMillis() : 0, n = have.get(id);
+        const differ = !!n && x.type !== 'adcheck' && twinKey(n) !== twinKey(x);
+        if (prev.doneMs ? t > prev.doneMs : differ) late.push(`${x.date} ${x.company || x.item || ''} ¥${fmt(x.amount)}${n ? (differ ? `（こちらは ${n.date} ${n.company || n.item || ''} ¥${fmt(n.amount)}）` : '') : '（こちらでは消してある）'}`);
+        return;
+      }
+      if (x.adClient != null && adHave.has(adKey(x))) { late.push(`${x.adMonth} ${x.adClient} ¥${fmt(x.amount)}（同じ会社・同じ月の広告費がこちらにもある）`); seenIds.push(id); return; }
+      if (x.crmKey && crmHave.has(x.crmKey)) { late.push(`${x.date} ${x.company || ''} ¥${fmt(x.amount)}（同じCRMの入金がこちらで記帳済み）`); seenIds.push(id); return; }
+      if (twins.has(twinKey(x))) dup.push(`${x.date} ${x.company || x.item || ''} ¥${fmt(x.amount)}`);
+      todo.push({ id, x });
+    });
+    let sumIn = 0, sumOut = 0;
+    // 1かたまりずつトランザクションで写す。印が自分の物か・新しい方にまだ無いかを確かめてから書く
+    // （電波が切れた端末の書き込みが後から届いて、直した記録を元に戻さないように）
+    for (let i = 0; i < todo.length; i += 150) {
+      const part = todo.slice(i, i + 150), nextIds = new Set([...movedIds, ...part.map(t => t.id)]);
+      const months = [...new Set(part.map(t => t.x.adMonth || (t.x.type === 'adcheck' ? t.x.month : '')).filter(isValidMonthKey))];
+      await runTransaction(state.db, async tx => {
+        const lock = await tx.get(mref);
+        if (!lock.exists() || lock.data().token !== token) throw memberError('ほかの端末が移し始めたので、この端末では止めました。');
+        const cur = await Promise.all(part.map(t => tx.get(doc(state.db, COLLECTION, t.id)))), vers = await Promise.all(months.map(m => tx.get(doc(state.db, COLLECTION, adVerId(m)))));
+        part.forEach((t, k) => { if (!cur[k].exists()) tx.set(doc(state.db, COLLECTION, t.id), t.x); });
+        months.forEach((m, k) => tx.set(doc(state.db, COLLECTION, adVerId(m)), { type: 'adver', month: m, v: (vers[k].exists() ? Number(vers[k].data().v) || 0 : 0) + 1 }));
+        tx.set(mref, { ...lock.data(), ids: [...nextIds], startedMs: Date.now() });   // 記録と印を同時に書く
+      });
+      part.forEach(t => { movedIds.add(t.id); if (t.x.type === 'income') sumIn += Number(t.x.amount) || 0; if (t.x.type === 'expense') sumOut += Number(t.x.amount) || 0; });
+    }
+    seenIds.forEach(id => movedIds.add(id));   // もうあった記録も「見た」印を付ける（後で消しても戻さない）
+    // 設定は捨てずに合わせる（こちらにある物が優先）。1回目だけ
+    if (!prev.doneMs) {
+      const join = async (id, keyOf) => {
+        const o = cfgOld[id]; if (!o || !Array.isArray(o.list)) return;
+        await runTransaction(state.db, async tx => {
+          const r = doc(state.db, COLLECTION, id), s = await tx.get(r), cur = s.exists() && Array.isArray(s.data().list) ? s.data().list : [];
+          const seen = new Set(cur.map(keyOf)), add = o.list.filter(v => v != null && keyOf(v) != null && !seen.has(keyOf(v)));
+          tx.set(r, { ...o, ...(s.exists() ? s.data() : {}), list: [...cur, ...add] });
+        });
+      };
+      await join(MEMBERS_DOC_ID, v => v && v.id); await join(CONTRACT_DOC_ID, v => v && v.id); await join(CRM_DISMISS_ID, v => typeof v === 'string' ? v : null);
+    }
+    await setDoc(mref, { status: 'done', doneMs: Date.now(), total: oldSnap.size, ids: [...movedIds], history: [...(Array.isArray(prev.history) ? prev.history : []), { at: new Date().toISOString(), count: todo.length, by: state.userEmail || '' }].slice(-20) }, { merge: true });
+    alert(`移しました。\n\n写した記録: ${todo.length}件（入金 ¥${fmt(sumIn)} ・ 経費 ¥${fmt(sumOut)}）\nもうあった記録: ${same}件` +
+      (other.length ? `\n形が読めず写さなかった記録: ${other.length}件` : '') +
+      (late.length ? `\n\n⚠ こちらと違うかもしれない記録（写していません。手で確かめてください）:\n${late.slice(0, 15).join('\n')}${late.length > 15 ? `\nほか${late.length - 15}件` : ''}` : '') +
+      (dup.length ? `\n\n⚠ 移す前にこちらで打ち込んだ記録と同じかもしれません（両方あります。二重なら片方を消してください）:\n${dup.slice(0, 10).join('\n')}${dup.length > 10 ? `\nほか${dup.length - 10}件` : ''}` : '') +
+      '\n\n前の会計ノートの件数・金額と見比べてください。合っていたら、前のデータベースのルールを閉じます（誰でも読める状態のままにしない）。');
+  } catch (e) {
+    console.error('migrate', e);
+    if (claimed) { try { await setDoc(mref, { status: 'stopped', startedMs: 0 }, { merge: true }); } catch {} }
+    alert(e && e.userMessage ? e.userMessage : '移せませんでした: ' + ((e && e.message) || '') + (claimed ? '\n途中まで写した分は残っています。もう一度押すと、残りだけ写します。' : '\n何も変えていません。'));
+  } finally { migrating = false; showLoading(false); }
+}
+
+document.getElementById('migrateBtn').addEventListener('click', migrateLegacy);
+
+// ============== TAB SWITCHING ==============
 function switchTab(tabName, scrollToTabs) {
-  try { localStorage.setItem(LAST_TAB_KEY, tabName); } catch (_) {}
   document.body.classList.toggle('tab-delivery', tabName === 'delivery');
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === tabName));
   ['income','expense','ads','split','delivery','customers','categories','history','data'].forEach(name => {
@@ -4391,50 +4136,33 @@ async function init() {
   buildPeriodPicker();
   buildAdMonthPicker();
 
-  state.isInitialLoad = true;
+  if (state.loadingHeld) showLoading(false);
+  state.isInitialLoad = true; state.loadingHeld = true;
   showLoading(true);
 
   // Firestoreリアルタイム購読開始
   subscribeAll();
+  subscribeCrm();
 
   // 安全装置: 8秒後にローディング解除
-  setTimeout(() => {
-    if (state.isInitialLoad) {
-      state.isInitialLoad = false;
-      showLoading(false);
-    }
-  }, 8000);
+  clearTimeout(state.loadTimer); state.loadTimer = setTimeout(initialLoadDone, 8000);
+}
+// 最初の読み込みの幕を外す（何回呼ばれても1回だけ）
+function initialLoadDone() {
+  if (!state.isInitialLoad || !state.loadingHeld) return;
+  state.isInitialLoad = false; state.loadingHeld = false; showLoading(false);
 }
 
 // ============== STARTUP ==============
 async function startup() {
-  // SubtleCrypto check
-  if (!window.crypto || !window.crypto.subtle) {
-    alert('⚠ このアプリはHTTPS環境でのみ動作します。\n\nGitHub Pagesは自動的にHTTPSなので問題ありません。');
-  }
-
-  const cfg = loadConfig();
-  if (!cfg) {
-    showScreen('setup');
-    return;
-  }
-
   showLoading(true);
   try {
-    await initFirebase(cfg);
-    if (rememberedLogin()) {
-      showScreen('app');
-      await init();
-      restoreLastTab();
-    } else {
-      showScreen('login');
-      updateConnectionStatus();
-      passwordInput.focus();
-    }
+    await initFirebase(CRM_FIREBASE);   // ログイン画面かアプリかは onAuthChanged が決める
+    showScreen('login');
+    updateConnectionStatus();
   } catch (e) {
     console.error('Firebase init failed:', e);
-    alert('Firebase初期化に失敗しました。設定を確認してください。\n\n' + (e.message || ''));
-    showScreen('setup');
+    alert('読み込みに失敗しました。ページを再読み込みしてください。\n\n' + (e.message || ''));
   } finally {
     showLoading(false);
   }

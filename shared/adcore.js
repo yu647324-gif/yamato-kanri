@@ -1,0 +1,408 @@
+// CRM（crm/index.html）と会計ノート（index.html）が両方で使う計算。
+// 入金の一覧・広告配信の状態・配信の1か月の数え方は、必ずここの1か所だけに書く（画面ごとに書くと数字が食い違う）。
+// 画面やデータベースには触らない。直したら、両方の index.html の import の ?v= を上げる。
+// 商材の名前を分ける（SNS広告が入っているかの判定にだけ使う）
+const splitNames = v => String(v || '').split('、').map(x => x.trim()).filter(Boolean);
+
+export const PHASES = [
+  { key: 'lead',         label: '未対応',           cls: 'prospect',     group: 'lead' },
+  { key: 'appo',         label: 'アポ取得',         cls: 'appo',         group: 'lead' },
+  { key: 'hold',         label: '保留',             cls: 'prospect',     group: 'lead' },
+  { key: 'order',        label: '受注',             cls: 'init_unpaid',  group: 'active' },
+  { key: 'init_unpaid',  label: '初期費用入金待ち',  cls: 'init_unpaid',  group: 'active' },
+  { key: 'init_paid',    label: '初期費用入金済',   cls: 'init_paid',    group: 'active' },
+  { key: 'm1_unpaid',    label: '1ヶ月目入金待ち',  cls: 'm1_unpaid',    group: 'active' },
+  { key: 'm1_paid',      label: '1ヶ月目入金済',    cls: 'm1_paid',      group: 'active' },
+  { key: 'm2_unpaid',    label: '2ヶ月目入金待ち',  cls: 'm2_unpaid',    group: 'active' },
+  { key: 'm2_paid',      label: '2ヶ月目入金済',    cls: 'm2_paid',      group: 'active' },
+  { key: 'm3_unpaid',    label: '3ヶ月目入金待ち',  cls: 'm3_unpaid',    group: 'active' },
+  { key: 'm3_paid',      label: '3ヶ月目入金済',    cls: 'm3_paid',      group: 'active' },
+  { key: 'continuing',   label: '4ヶ月目以降継続',   cls: 'continuing',   group: 'active' },
+  { key: 'cancelled',    label: '解約',             cls: 'cancelled',    group: 'closed' },
+  { key: 'lost',         label: '失注/断り',         cls: 'closed_lost',  group: 'closed' }
+];
+export const PHASE_MAP = Object.fromEntries(PHASES.map(p => [p.key, p]));
+// 過去バージョンが書いた 'appo' / 'deal' も取引先として扱う
+export function recKind(r) { return normalizeKind(r.kind, r.phase); }
+export function inferKind(phase) {
+  return phase === 'lead' ? 'lead' : 'account';
+}
+export function normalizeKind(k, phase) {
+  if (k === 'lead') return 'lead';
+  if (k) return 'account';
+  return inferKind(phase);
+}
+export const todayStr = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+};
+export function addMonths(dateStr, months) {
+  if (!dateStr) return '';
+  const d = new Date(dateStr); if (isNaN(d)) return '';
+  d.setMonth(d.getMonth() + months);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+export function fmtDate(s) {
+  if (!s) return '—';
+  const d = new Date(s); if (isNaN(d)) return '—';
+  return `${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+export const PROD_STAGES = [
+  { key: 'order',      label: '受注',           icon: '📝' },
+  { key: 'init_paid',  label: '初期費用入金',   icon: '💴' },
+  { key: 'hearing',    label: '制作ヒアリング', icon: '🗣' },
+  { key: 'production', label: '制作',           icon: '🛠' },
+  { key: 'delivered',  label: '納品',           icon: '📦' },
+  { key: 'started',    label: '契約スタート',   icon: '🚀' }
+];
+export const PROD_STAGE_KEYS = PROD_STAGES.map(x => x.key);
+export const PROD_MANUAL = ['hearing', 'production', 'delivered', 'started'];
+export const PLAN_TYPES = {
+  'none':         { label: 'なし(リードのみ)',     hasInit: false, hasMonthly: false },
+  'full':         { label: '初期費用+月費×3',       hasInit: true,  hasMonthly: true  },
+  'init_only':    { label: '初期費用のみ',           hasInit: true,  hasMonthly: false },
+  'monthly_only': { label: '月費のみ(3ヶ月)',      hasInit: false, hasMonthly: true  },
+  'full_support': { label: 'フルサポート',           hasInit: true,  hasMonthly: true  }
+};
+// 契約スタート待ち（段階を記録している契約で、まだスタートしていない）。この間は月額の期限を出さない
+export function waitingStart(rec) {
+  return !!rec && typeof rec.prodStage === 'string' && PROD_STAGE_KEYS.includes(rec.prodStage) && rec.prodStage !== 'started'
+    && !!PHASE_MAP[rec.phase] && PHASE_MAP[rec.phase].group === 'active';
+}
+export function addOrdersOf(rec) { return Array.isArray(rec && rec.addOrders) ? rec.addOrders.filter(o => o && o.dealId) : []; }
+export function paidMonthsFrom(obj, from) {
+  return Object.keys(obj || {}).map(k => /^m(\d+)_paid_date$/.exec(k)).filter(m => m && Number(m[1]) >= from && obj[m[0]]).map(m => Number(m[1])).sort((a, b) => a - b);
+}
+export function monthsSince(start) {
+  const s0 = new Date(start); const t = new Date();
+  if (isNaN(s0)) return 0;
+  return (t.getFullYear() - s0.getFullYear()) * 12 + (t.getMonth() - s0.getMonth());
+}
+export function addOrderLabel(o) { const t = String(o.dealName || o.product || '追加'); return t.length > 16 ? t.slice(0, 16) + '…' : t; }
+export function addOrderPayments(rec) {
+  const list = [];
+  addOrdersOf(rec).forEach(o => {
+    const label = addOrderLabel(o);
+    const start = o.contract_start || o.orderDate || todayStr();
+    if (Number(o.init_amount) > 0) list.push({
+      kind: `初期費用（${label}）`, amount: Number(o.init_amount) || 0, due: o.init_due || '',
+      paid: o.init_paid_date || '', isPaid: !!o.init_paid_date, key: `x:${o.dealId}:init`, monthIndex: 0, addOrder: true, dealId: o.dealId
+    });
+    if (Number(o.monthly_amount) > 0) {
+      const amt = Number(o.monthly_amount) || 0;
+      const item = (m, paid) => ({
+        kind: `${m}ヶ月目（${label}）`, amount: amt, due: !paid && aoWaitingStart(rec, o) ? '' : (o[`m${m}_due`] || addMonths(start, m)), waitStart: !paid && aoWaitingStart(rec, o),
+        paid: paid || '', isPaid: !!paid, key: `x:${o.dealId}:m${m}`, monthIndex: m, addOrder: true, dealId: o.dealId
+      });
+      // 最低契約の3ヶ月（解約していても請求は残す）。ただし契約スタート前に解約した受注は月額が始まっていないので、未入金の月は出さない
+      const neverStarted = !!o.prodStage && o.prodStage !== 'started' && (!!o.cancelled_date || rec.phase === 'cancelled' || rec.phase === 'lost');
+      [1, 2, 3].forEach(m => { if (neverStarted && !o[`m${m}_paid_date`]) return; list.push(item(m, o[`m${m}_paid_date`])); });
+      // 4ヶ月目以降: 入金済みの月は履歴として出す
+      paidMonthsFrom(o, 4).forEach(m => list.push(item(m, o[`m${m}_paid_date`])));
+      // 解約していなければ、3ヶ月目の入金後は毎月の次回請求を出す（1件目の「継続中」と同じ考え方）
+      if (!o.cancelled_date && o.m3_paid_date) {
+        let nextM = Math.max(4, monthsSince(start) + 1);
+        while (o[`m${nextM}_paid_date`] && nextM < 600) nextM++;
+        list.push(item(nextM, ''));
+      }
+    }
+  });
+  return list;
+}
+// 追加受注の進み具合（1件目と同じ6段階。v37より前の追加受注は段階の記録が無いので、入金の様子から決める）
+export function aoStageOf(rec, o) {
+  if (!rec || !o || rec.phase === 'cancelled' || rec.phase === 'lost' || o.cancelled_date) return '';
+  if (PROD_MANUAL.includes(o.prodStage)) return o.prodStage;
+  const init = Number(o.init_amount) > 0, monthly = Number(o.monthly_amount) > 0;
+  if (!o.prodStage) {
+    if (paidMonthsFrom(o, 1).length || (monthly && !init) || (!monthly && init && o.init_paid_date) || (monthly && o.m1_due && o.m1_due <= todayStr())) return 'started';
+  }
+  return init && !o.init_paid_date ? 'order' : 'init_paid';
+}
+export function aoWaitingStart(rec, o) { return !!o && o.prodStage && o.prodStage !== 'started' && !!aoStageOf(rec, o) && aoStageOf(rec, o) !== 'started'; }
+export function paymentsOf(rec) {
+  const list = [];
+  const plan = PLAN_TYPES[rec.planType] || PLAN_TYPES['none'];
+  const start = rec.contract_start || rec.createdAt?.slice(0,10) || todayStr();
+
+  if (plan.hasInit && rec.init_amount > 0) {
+    list.push({
+      kind: '初期費用',
+      amount: Number(rec.init_amount) || 0,
+      due: rec.init_due || '',
+      paid: rec.init_paid_date || '',
+      isPaid: !!rec.init_paid_date,
+      key: 'init',
+      monthIndex: 0
+    });
+  }
+  if (plan.hasMonthly && rec.monthly_amount > 0) {
+    [1, 2, 3].forEach(m => {
+      const dueField = `m${m}_due`;
+      const paidField = `m${m}_paid_date`;
+      const waiting = waitingStart(rec) && !rec[paidField];
+      const due = waiting ? '' : (rec[dueField] || addMonths(start, m));
+      list.push({
+        kind: `${m}ヶ月目`,
+        amount: Number(rec.monthly_amount) || 0,
+        due,
+        waitStart: waiting,
+        paid: rec[paidField] || '',
+        isPaid: !!rec[paidField],
+        key: `m${m}`,
+        monthIndex: m
+      });
+    });
+    // 4ヶ月目以降: 入金済みの月は履歴として出す（売上に入る・取消できる）
+    const extraPaid = Object.keys(rec).map(k => /^m(\d+)_paid_date$/.exec(k)).filter(m => m && Number(m[1]) >= 4 && rec[m[0]])
+      .map(m => Number(m[1])).sort((a, b) => a - b);
+    extraPaid.forEach(n => list.push({
+      kind: `${n}ヶ月目`, amount: Number(rec.monthly_amount) || 0, due: rec[`m${n}_due`] || addMonths(start, n),
+      paid: rec[`m${n}_paid_date`], isPaid: true, key: `m${n}`, monthIndex: n
+    }));
+    // 3ヶ月目の入金が済んだら、解約を押すまで毎月の次回請求を出す（継続意思確認は不要）
+    if (rec.phase === 'continuing' || (rec.m3_paid_date && rec.phase !== 'cancelled' && rec.phase !== 'lost')) {
+      const startMonth = new Date(start);
+      const today = new Date();
+      const monthsElapsed = (today.getFullYear() - startMonth.getFullYear()) * 12 + (today.getMonth() - startMonth.getMonth());
+      let nextM = Math.max(4, monthsElapsed + 1);
+      while (rec[`m${nextM}_paid_date`] && nextM < 600) nextM++;
+      list.push({
+        kind: `${nextM}ヶ月目`,
+        amount: Number(rec.monthly_amount) || 0,
+        due: addMonths(start, nextM),
+        paid: '',
+        isPaid: false,
+        key: `m${nextM}`,
+        monthIndex: nextM
+      });
+    }
+  }
+  // 解約・失注の案件は「これから払われる予定」ではないので未入金から外す（入金済みの履歴は残す）
+  const primary = (rec.phase === 'cancelled' || rec.phase === 'lost') ? list.filter(p => p.isPaid) : list;
+  // 追加受注は商談ごとに独立（取引先のフェーズに引きずられない）
+  return primary.concat(addOrderPayments(rec));
+}
+// SNS広告を契約しているか（最初の受注・追加受注のどちらでも）
+export function hasSnsAd(r) {
+  if (!r || recKind(r) === 'lead') return false;
+  const g = PHASE_MAP[r.phase] && PHASE_MAP[r.phase].group;
+  if (g !== 'active' && r.phase !== 'cancelled') return false;
+  // 解約済みの追加受注は数えない（配信日を入れてあれば欄は残す）
+  const names = [...splitNames(r.product), ...addOrdersOf(r).filter(o => !o.cancelled_date || r.ad_start).flatMap(o => splitNames(o.product))];
+  return names.some(n => /SNS/i.test(String(n).normalize('NFKC')));
+}
+// 広告配信の状態: 'before'（まだ）/ 'on'（配信中）/ 'off'（停止）/ ''（SNS広告なし）
+export function adStateOf(r) {
+  if (!hasSnsAd(r)) return '';
+  // 解約して配信日も無い（配信せずに終わった）取引先に「配信まだ」を出し続けない
+  if (r.phase === 'cancelled' && !r.ad_start) return '';
+  const t = todayStr();
+  // 解約済みで停止日が入っていない時は「配信中」と出さない（止めた日を入れてもらう）
+  if (!r.ad_stop && r.ad_start && (r.phase === 'cancelled' || (!splitNames(r.product).some(n => /SNS/i.test(String(n).normalize('NFKC'))) && !addOrdersOf(r).some(o => !o.cancelled_date && splitNames(o.product).some(n => /SNS/i.test(String(n).normalize('NFKC'))))))) return 'nostop';
+  if (r.ad_stop && r.ad_stop <= t) return 'off';
+  if (r.ad_start && r.ad_start <= t) return 'on';
+  return 'before';
+}
+// ============== 配信管理（SNS広告の1か月ごとの配信・入金・解約・停止をまとめて見る） ==============
+// 1か月 = 広告配信開始日(ad_start)から、翌月の同じ日の前日まで。月ごとの配信の記録は ad_run_<n> に置く
+// （項目を月ごとに分けて、2人が別の月を同時に記録しても消し合わないようにする）。
+export const ADB_CAP = 1500;   // 1か月に使う配信予算の上限（全社共通）
+export const adbDim = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+export function adbParse(s) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return null;
+  const y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 2000 || y > 2090 || mo < 1 || mo > 12 || d < 1 || d > adbDim(y, mo)) return null;
+  return { y, m: mo, d };
+}
+export const adbStr = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+export function adbAddDays(s, n) { const p = adbParse(s); if (!p) return ''; const t = new Date(Date.UTC(p.y, p.m - 1, p.d + n)); return adbStr(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()); }
+export const adbMd = s => { const p = adbParse(s); return p ? `${p.m}/${p.d}` : ''; };
+// n か月目の開始日（1か月目は開始日そのもの。その日が無い月は月末）
+export function adbCycleStart(start, n) {
+  const p = adbParse(start); if (!p || !(n >= 1)) return '';
+  if (n === 1) return start;
+  const mi = (p.m - 1) + (n - 1), y = p.y + Math.floor(mi / 12), m = (mi % 12) + 1;
+  return adbStr(y, m, Math.min(p.d, adbDim(y, m)));
+}
+export const adbCycleEnd = (start, n) => adbAddDays(adbCycleStart(start, n + 1), -1);
+// 今日が何か月目か。開始前は n=0
+export function adbCycle(start, today) {
+  const s = adbParse(start), t = adbParse(today);
+  if (!s || !t) return null;
+  if (today < start) return { n: 0, from: '', to: '', next: start };
+  let n = (t.y - s.y) * 12 + (t.m - s.m) + 1;
+  while (n > 1 && adbCycleStart(start, n) > today) n--;
+  while (adbCycleStart(start, n + 1) <= today) n++;
+  return { n, from: adbCycleStart(start, n), to: adbCycleEnd(start, n), next: adbCycleStart(start, n + 1) };
+}
+export function adbRunOf(r, n) {
+  const v = r && r['ad_run_' + n];
+  if (!v || typeof v !== 'object' || !adbParse(v.from) || !adbParse(v.to) || v.from > v.to || typeof v.budget !== 'number' || !Number.isInteger(v.budget) || v.budget < 0) return null;
+  return { from: v.from, to: v.to, budget: v.budget, note: String(v.note || '').slice(0, 100) };
+}
+export function adbRunMonths(r) { return Object.keys(r || {}).map(k => /^ad_run_([1-9]\d{0,3})$/.exec(k)).filter(Boolean).map(m => +m[1]).filter(n => adbRunOf(r, n)).sort((a, b) => a - b); }
+export function adbCheckRunDates(start, n, run) { const from = adbCycleStart(start, n), to = adbCycleEnd(start, n); return !from || run.from < from || run.to > to; }
+export function adbCheckRun(start, n, run) {
+  if (!Number.isInteger(n) || n < 1) return '月が正しくありません';
+  if (!adbParse(run.from) || !adbParse(run.to)) return '配信開始と配信終了の日付を入れてください';
+  if (run.from > run.to) return '配信終了が配信開始より前です';
+  const from = adbCycleStart(start, n), to = adbCycleEnd(start, n);
+  if (run.from < from || run.to > to) return `${n}か月目は ${fmtDate(from)}〜${fmtDate(to)} です。この中の日付にしてください`;
+  if (!Number.isInteger(run.budget) || run.budget < 0) return '予算は円の整数で入れてください';
+  if (run.budget > ADB_CAP) return `予算が1か月の上限 ¥${ADB_CAP.toLocaleString()} を超えています（¥${run.budget.toLocaleString()}）`;
+  return '';
+}
+// 入金の様子（月費・初期費用）。期限を過ぎた未入金があれば先に出す
+export function adbPayInfo(r, today) {
+  let pays = [];
+  try { pays = paymentsOf(r) || []; } catch { pays = []; }
+  const S = v => String(v || '');
+  // 期限当日はまだ「期限切れ」ではない（入金管理と同じ）
+  const overdue = pays.filter(p => !p.isPaid && p.due && S(p.due) < today).sort((a, b) => S(a.due).localeCompare(S(b.due)));
+  const paid = pays.filter(p => p.isPaid && p.paid).sort((a, b) => S(b.paid).localeCompare(S(a.paid)));
+  const upcoming = pays.filter(p => !p.isPaid && p.due && S(p.due) >= today).sort((a, b) => S(a.due).localeCompare(S(b.due)));
+  const plan = PLAN_TYPES[r.planType] || PLAN_TYPES.none;
+  return { overdue, last: paid[0] || null, next: upcoming[0] || null, monthly: !!plan.hasMonthly && Number(r.monthly_amount) > 0 };
+}
+// 1社の今の状態をまとめる
+export function adbInfo(r, today) {
+  const st = adStateOf(r);                 // before / on / off / nostop
+  const start = adbParse(r.ad_start) ? r.ad_start : '';
+  const cy = start ? adbCycle(start, today) : null;
+  const n = cy ? cy.n : 0;
+  const run0 = n >= 1 ? adbRunOf(r, n) : null;
+  const run = run0 && !adbCheckRunDates(start, n, run0) ? run0 : null;   // 期間から外れた記録は今月の分に数えない
+  const cancelled = r.phase === 'cancelled';
+  const pay = adbPayInfo(r, today);
+  const issues = [];
+  if (r.ad_start && !start) issues.push('配信開始日の形が正しくない（顧客ページで直してください）');
+  if (start && r.ad_stop && String(r.ad_stop) < start) issues.push('配信停止日が配信開始日より前になっている');
+  if (st === 'nostop') issues.push(cancelled ? '解約したのに配信停止日が入っていない' : 'SNS広告の受注が無くなったのに配信停止日が入っていない');
+  if (pay.overdue.length) issues.push(`未入金 ${pay.overdue.length}件（期限 ${adbMd(pay.overdue[0].due)}）`);
+  // 継続中は次の1件しか請求に出ないので、最後の月費の入金から日が空いていたら知らせる
+  if (pay.monthly && !cancelled && st === 'on' && pay.last && String(pay.last.paid) < adbAddDays(today, -40) && !pay.overdue.length) issues.push(`最後の入金（${adbMd(pay.last.paid)}）から1か月以上たっている`);
+  if (st === 'on' && n >= 1 && !run && !run0) issues.push(`${n}か月目の配信がまだ記録されていない`);
+  if (run && run.budget > ADB_CAP) issues.push('上限超え');
+  // 開始日を直した後などで、記録がその月の期間から外れていたら知らせる
+  const outside = start ? adbRunMonths(r).filter(k => { const v = adbRunOf(r, k); return v.from < adbCycleStart(start, k) || v.to > adbCycleEnd(start, k); }) : [];
+  if (outside.length) issues.push(`${outside.join('・')}か月目の記録が期間から外れている（配信開始日が変わった？）`);
+  let group = 'on';
+  if (issues.length) group = 'todo';
+  else if (st === 'before') group = 'wait';
+  else if (st === 'off') group = 'stop';
+  return { st, start, cy, n, run, cancelled, pay, issues, group, used: run ? run.budget : 0 };
+}
+export const ADB_GROUPS = [
+  ['todo', '⚠️ 対応が必要', '入金・配信の記録・停止日を確かめてください'],
+  ['on', '● 配信中', ''],
+  ['wait', '配信まだ', ''],
+  ['stop', '停止・解約', ''],
+];
+
+// ============== 会社名のつき合わせ（会計ノートの手入力の名前 ⇔ CRMの取引先） ==============
+const NAME_CORP = /株式会社|有限会社|合同会社|一般社団法人|\(株\)|\(有\)|\(同\)/g;
+// 数字に挟まれた - と . は残す（Hair 1-2 と Hair 12 は別）
+const nameSquash = s => s.replace(/(\d)[-.‐‑–—](?=\d)/g, '$1~').replace(/[\s・･‐‑–—_.,、。'’"“”&＆-]/g, '').toLowerCase();
+export function nameParts(raw) {
+  const t = String(raw == null ? '' : raw).normalize('NFKC').replace(NAME_CORP, '');
+  const paren = []; const base = t.replace(/\(([^()]*)\)/g, (_, x) => { paren.push(nameSquash(x)); return ''; });
+  return { full: nameSquash(t.replace(/[()]/g, '')), base: nameSquash(base), paren: paren.filter(Boolean).join('|') };
+}
+// かっこの中（店名など）が両方にあって違う時は別の会社
+const parenClash = (a, b) => !!(a.paren && b.paren && a.paren !== b.paren);
+// 一部だけ同じ（A店 と Bar A店）。数字の途中で切れる時（Hair 1 と Hair 12）は別の会社
+function partInside(a, b) {
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  if (s.length < 3 || s === l) return false;
+  for (let i = l.indexOf(s); i >= 0; i = l.indexOf(s, i + 1)) {
+    const cut = (x, y) => /\d/.test(x || '') && /\d/.test(y || '');
+    if (!cut(l[i - 1], s[0]) && !cut(s[s.length - 1], l[i + s.length])) return true;
+  }
+  return false;
+}
+// clients: [{id, name}] → 名前を渡すと { ids, exact }。一部だけの一致は、相手が1社に決まる時だけ返す
+export function makeNameLinker(clients) {
+  const cs = (clients || []).map(c => ({ id: c.id, k: nameParts(c.name) })).filter(c => c.k.full);
+  const memo = new Map();
+  return raw => {
+    const key = String(raw == null ? '' : raw);
+    if (memo.has(key)) return memo.get(key);
+    const q = nameParts(key); let out = { ids: [], exact: false };
+    if (q.full) {
+      let hit = cs.filter(c => c.k.full === q.full);
+      if (!hit.length && q.base) hit = cs.filter(c => c.k.base === q.base && !parenClash(c.k, q));
+      // かっこ無しで店名を書いた時（◯◯整骨院 博多店）: CRMに別の店（天神店）しか無ければ当てない
+      const otherShop = c => { const b = c.k.base; if (!c.k.paren || !b || !q.full.startsWith(b)) return false; const rest = q.full.slice(b.length); return /(店|院|支社|支店|営業所|校)$/.test(rest) && rest !== c.k.paren; };
+      if (hit.length) out = { ids: hit.map(c => c.id), exact: true };
+      else {
+        const part = cs.filter(c => !otherShop(c) && !parenClash(c.k, q) && partInside(c.k.base || c.k.full, q.base || q.full));
+        if (part.length === 1) out = { ids: [part[0].id], exact: false };
+      }
+    }
+    memo.set(key, out); return out;
+  };
+}
+const dayNo = s => { const p = adbParse(s); return p ? Date.UTC(p.y, p.m - 1, p.d) / 86400000 : NaN; };
+// CRMの入金と、会計ノートに手で入れた入金の「たぶん同じ」を決める。
+// 金額±10%（最低1000円）・日付±days日・同じ会社。1つの手入力は1つのCRM入金にだけ当てる。
+// 当てられる組が一番多くなる組み合わせのうち、日付のずれ（次に金額の差）の合計が一番小さいものを選ぶ
+export function matchPayments(pays, incomes, linkOf, days = 21) {
+  const byRid = new Map();
+  incomes.forEach((r, i) => {
+    const d = dayNo(r.date), a = Number(r.amount); if (!Number.isFinite(d) || !Number.isFinite(a)) return;
+    linkOf(r.company).ids.forEach(id => { if (!byRid.has(id)) byRid.set(id, []); byRid.get(id).push({ i, d, a }); });
+  });
+  const cand = pays.map(p => {
+    const d = dayNo(p.paid), tol = Math.max(p.amount * 0.1, 1000);
+    return (byRid.get(p.rid) || []).filter(x => Math.abs(x.a - p.amount) <= tol && Math.abs(x.d - d) <= days).map(x => ({ i: x.i, w: Math.abs(x.d - d) * 1e9 + Math.abs(x.a - p.amount) }));
+  });
+  // つながりのある固まりごとに、一番安い増加路を1本ずつ足す
+  const par = pays.map((_, i) => i), find = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; }, first = new Map(), groups = new Map();
+  cand.forEach((xs, p) => xs.forEach(x => { if (first.has(x.i)) par[find(p)] = find(first.get(x.i)); else first.set(x.i, p); }));
+  cand.forEach((xs, p) => { if (!xs.length) return; const g = find(p); if (!groups.has(g)) groups.set(g, []); groups.get(g).push(p); });
+  const own = new Map(), mine = new Map(), wOf = (p, i) => cand[p].find(x => x.i === i).w;
+  for (const g of groups.values()) for (;;) {
+    const dp = new Map(), di = new Map(), prev = new Map();
+    g.forEach(p => { if (!mine.has(p)) dp.set(p, 0); });
+    for (let ch = true; ch;) {
+      ch = false;
+      for (const p of g) {
+        if (!dp.has(p)) continue;
+        for (const x of cand[p]) {
+          if (mine.get(p) === x.i) continue;
+          const v = dp.get(p) + x.w; if (di.has(x.i) && v >= di.get(x.i)) continue;
+          di.set(x.i, v); prev.set(x.i, p); ch = true;
+          const q = own.get(x.i); if (q === undefined) continue;
+          const v2 = v - wOf(q, x.i); if (!dp.has(q) || v2 < dp.get(q)) dp.set(q, v2);
+        }
+      }
+    }
+    let end = null; di.forEach((v, i) => { if (!own.has(i) && (end === null || v < di.get(end))) end = i; });
+    if (end === null) break;
+    for (let i = end; i !== undefined;) { const p = prev.get(i), old = mine.get(p); own.set(i, p); mine.set(p, i); i = old; }
+  }
+  const out = new Map(); mine.forEach((i, p) => out.set(pays[p].key, incomes[i])); return out;
+}
+// 会計ノートが読むCRMの取引先（契約中・解約・失注）。リードは読まない
+export const CONTRACT_PHASES = PHASES.filter(p => p.group !== 'lead').map(p => p.key);
+// 会計を開ける人（選んでいない間は管理者だけ）
+export function acctEmailsOf(access) {
+  const low = v => (Array.isArray(v) ? v : []).map(e => String(e || '').trim().toLowerCase()).filter(Boolean);
+  if (!access) return [];
+  const mem = low(access.memberEmails);
+  return low('acctEmails' in access ? access.acctEmails : access.admins).filter(e => mem.includes(e));
+}
+// 会計ノートの広告費の記録として正しい形か
+export const isAdRecord = x => !!x && x.type === 'expense' && typeof x.adClient === 'string' && !!x.adClient && typeof x.adMonth === 'string'
+  && /^\d{4}-(0[1-9]|1[0-2])$/.test(x.adMonth) && typeof x.amount === 'number' && Number.isFinite(x.amount);
+// 今の配信の様子（両方の画面で同じ言葉にする）: { t, cls } または null
+export function adbStateChip(x, today) {
+  if (x.cancelled) return { t: '解約', cls: 'bad' };
+  if (x.st === 'off') return { t: '配信停止', cls: '' };
+  if (!x.run) return null;
+  if (today > x.run.to) return { t: '今月分は配信済み', cls: '' };
+  return today >= x.run.from ? { t: `配信中（${adbMd(x.run.to)}まで）`, cls: 'on' } : { t: `${adbMd(x.run.from)}から配信`, cls: '' };
+}
+export const adbOverdueText = x => x.pay.overdue.length ? `未入金 ¥${x.pay.overdue.reduce((s, p) => s + (Number(p.amount) || 0), 0).toLocaleString('ja-JP')}（期限 ${adbMd(x.pay.overdue[0].due)}）` : '';
