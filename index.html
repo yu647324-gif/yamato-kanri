@@ -601,6 +601,51 @@
     .ad-grid .ad-mobile-only { display: block; font-size: 10px; white-space: nowrap; }
   }
 
+  /* 配信管理 */
+  .dl-card { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 4px; padding: 14px 16px; margin-bottom: 12px; background: var(--bg); }
+  .dl-card.dl-running { border-left-color: var(--accent); }
+  .dl-card.dl-planned { border-left-color: var(--balance, #3b6ea5); }
+  .dl-card.dl-none { border-left-color: #c9a227; }
+  .dl-card.dl-paused, .dl-card.dl-ended { opacity: 0.75; }
+  .dl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+  .dl-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
+  .dl-badge { font-size: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 3px 10px; white-space: normal; max-width: 100%; background: var(--line-soft); }
+  .dl-running .dl-badge { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .dl-none .dl-badge { background: #fff4d6; border-color: #c9a227; }
+  .dl-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px; }
+  .dl-card .nw { white-space: nowrap; }
+  .dl-k { font-size: 11px; color: var(--ink-soft); }
+  .dl-v { font-size: 14px; font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+  .dl-bar-row { margin-top: 12px; }
+  .dl-bar { height: 8px; background: var(--line-soft); border-radius: 100px; overflow: hidden; }
+  .dl-bar span { display: block; height: 100%; background: var(--accent); }
+  .dl-bar.over span { background: #b3261e; }
+  .dl-bar-txt { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+  .dl-ops { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .dl-ops .add-btn, .dl-ops .search-clear { min-height: 44px; }
+  .dl-runform { display: grid; grid-template-columns: 1fr 1fr 1fr 1.4fr; gap: 10px; margin-top: 12px; padding: 12px; border: 1px dashed var(--line); border-radius: 4px; align-items: end; }
+  .dl-runform .dl-runhead, .dl-runform .dl-ops { grid-column: 1 / -1; }
+  .dl-runhead { font-size: 13px; font-weight: 700; }
+  .dl-runform input, .dl-ctform input[type="text"], .dl-ctform input[type="date"] { font-size: 16px; }
+  .dl-hist { margin-top: 10px; font-size: 13px; }
+  .dl-hist summary { cursor: pointer; color: var(--ink-soft); min-height: 44px; display: flex; align-items: center; }
+  .dl-hrow { padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+  .dl-hrow.dl-cur { font-weight: 700; }
+  .dl-hsub { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+  .dl-hsub .search-clear { min-height: 44px; min-width: 64px; margin-left: auto; }
+  .dl-muted { color: var(--ink-soft); }
+  .dl-check { display: flex; align-items: center; gap: 6px; font-size: 14px; min-height: 44px; }
+  .dl-ctform { grid-template-columns: 1.6fr 1.2fr 0.8fr 0.9fr 0.9fr 1.2fr 1.2fr auto; }
+  @media (max-width: 900px) {
+    .dl-grid { grid-template-columns: 1fr 1fr; }
+    .dl-grid > div:last-child { grid-column: 1 / -1; }
+    .dl-runform { grid-template-columns: 1fr 1fr; }
+    .dl-ctform { grid-template-columns: 1fr 1fr; }
+    .dl-ctform .field:first-child, .dl-ctform .add-btn, .dl-ctform .dl-check { grid-column: 1 / -1; }
+  }
+  @media (max-width: 480px) {
+    .dl-runform { grid-template-columns: 1fr; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
@@ -731,6 +776,7 @@ service cloud.firestore {
       <button class="tab" data-tab="expense">経費</button>
       <button class="tab" data-tab="ads">広告費</button>
       <button class="tab" data-tab="split">分配</button>
+      <button class="tab" data-tab="delivery">配信管理</button>
       <button class="tab" data-tab="customers">顧客別</button>
       <button class="tab" data-tab="categories">カテゴリ別</button>
       <button class="tab" data-tab="history">履歴</button>
@@ -973,6 +1019,37 @@ service cloud.firestore {
       </div>
     </section>
 
+    <!-- Delivery Panel (配信管理) -->
+    <section class="tab-panel" id="panel-delivery" style="display:none;">
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <div class="table-head">
+          <div class="table-title">配信<em>管理</em> <span id="dlToday" style="font-size:14px; color:var(--ink-soft);"></span></div>
+        </div>
+        <div class="ad-box-body">
+          <p class="ad-help" style="margin-bottom:12px;">1か月は<strong>その会社の入金日から、次の入金日の前日まで</strong>です（会社ごとに日付が違います）。1か月に使う配信予算は上限（1,500円）までしか記録できません。カードの決済額は「広告費」タブです。</p>
+          <div id="dlList"></div>
+        </div>
+      </div>
+
+      <div class="ad-box">
+        <div class="table-head"><div class="table-title" id="ctFormTitle">契約を<em>追加</em></div></div>
+        <div class="ad-box-body">
+          <form class="ad-form dl-ctform" id="contractForm" novalidate>
+            <div class="field"><label class="field-label" for="ctClient">企業名</label><input type="text" id="ctClient" list="ctClientList" maxlength="100" autocomplete="off" /><datalist id="ctClientList"></datalist></div>
+            <div class="field"><label class="field-label" for="ctStart">初回の入金日</label><input type="date" id="ctStart" /></div>
+            <div class="field"><label class="field-label" for="ctPayDay">毎月の入金日</label><input type="text" id="ctPayDay" inputmode="numeric" maxlength="2" placeholder="例: 24" /></div>
+            <div class="field"><label class="field-label" for="ctMonths">契約の月数</label><input type="text" id="ctMonths" inputmode="numeric" maxlength="3" placeholder="空欄=期限なし" /></div>
+            <div class="field"><label class="field-label" for="ctBudget">1か月の上限(円)</label><input type="text" id="ctBudget" inputmode="numeric" maxlength="12" value="1500" /></div>
+            <div class="field"><label class="field-label" for="ctAccount">広告アカウントID</label><input type="text" id="ctAccount" maxlength="40" placeholder="(任意)" autocomplete="off" /></div>
+            <div class="field"><label class="field-label" for="ctNote">メモ</label><input type="text" id="ctNote" maxlength="200" placeholder="(任意)" autocomplete="off" /></div>
+            <label class="dl-check" id="ctPausedWrap" style="display:none;"><input type="checkbox" id="ctPaused" /> 停止中（入金なし など）</label>
+            <button type="submit" class="add-btn" id="ctSubmit">契約を追加</button>
+          </form>
+          <button type="button" class="search-clear" id="ctCancel" style="display:none; margin-top:8px;">修正をやめる</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Customers Panel -->
     <section class="tab-panel" id="panel-customers" style="display:none;">
       <div class="table-wrap">
@@ -1108,6 +1185,7 @@ const state = {
   adCheck: {},
   adVer: {},       // 広告費の月ごとの版数 { 'YYYY-MM': n }
   members: [],     // 分配のメンバー [{ id, name, removed }]
+  contracts: [],   // 配信管理の契約 [{ id, client, start, payDay, months, budget, paused, runs }]
   synced: false,   // サーバーと同期済みか(オフライン・送信待ちの間は false)
   adMonth: '',
   // ビュー状態
@@ -1306,6 +1384,146 @@ function planAdMonth(existing, rows, pastNames) {
   const keep = existing.filter(r => !touched.has(normClient(r.adClient)));
   const finalTotal = keep.reduce((s, r) => s + (Number(r.amount) || 0), 0) + items.filter(x => !x.skip).reduce((s, x) => s + x.amount, 0);
   return { items, keep, finalTotal, errors, warnings };
+}
+
+// ============== 配信管理(入金日ごとの1か月サイクル): 計算(画面に依存しない部分) ==============
+// 1社 = 1契約。初回入金日から「入金日〜次の入金日の前日」を1か月と数える(会社ごとに日付が違う)。
+// 1か月の上限(既定 1,500円)を超える配信予算は登録させない。
+const CONTRACT_DOC_ID = 'config_contracts';
+const CONTRACT_ID_RE = /^c_[a-z0-9]{4,24}$/;
+const CYCLE_BUDGET_DEFAULT = 1500;
+const MAX_CONTRACTS = 100;
+const MAX_CONTRACT_MONTHS = 120;
+const MAX_CYCLE_BUDGET = 1000000;
+const daysInMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate(); // m は 1〜12
+function parseDateStr(s) {
+  if (typeof s !== 'string' || !isValidDateStr(s)) return null;
+  const y = +s.slice(0, 4), m = +s.slice(5, 7), d = +s.slice(8, 10);
+  if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return null;
+  return { y, m, d };
+}
+const isRealDate = s => !!parseDateStr(s);
+const dateStr = (y, m, d) => `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+function addDaysStr(s, n) {
+  const p = parseDateStr(s); if (!p) return '';
+  const t = new Date(Date.UTC(p.y, p.m - 1, p.d + n));
+  return dateStr(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+}
+const mdLabel = s => { const p = parseDateStr(s); return p ? `${p.m}/${p.d}` : ''; };
+const ymdLabel = s => { const p = parseDateStr(s); return p ? `${p.y}/${p.m}/${p.d}` : ''; };
+// n か月目(1始まり)の開始日。1か月目は初回入金日そのもの。2か月目以降は入金日(無い月は月末)
+function cycleStart(c, n) {
+  const p = parseDateStr(c.start);
+  if (!p || !(n >= 1)) return '';
+  if (n === 1) return c.start;
+  const mi = (p.m - 1) + (n - 1);
+  const y = p.y + Math.floor(mi / 12), m = (mi % 12) + 1;
+  return dateStr(y, m, Math.min(c.payDay, daysInMonth(y, m)));
+}
+const cycleEnd = (c, n) => addDaysStr(cycleStart(c, n + 1), -1);
+// today が何か月目か。{ phase: 'before'|'active'|'ended', n, from, to, nextStart }
+function contractCycle(c, today) {
+  const s = parseDateStr(c.start), t = parseDateStr(today);
+  if (!s || !t || s.y > 2090) return null;
+  if (today < c.start) return { phase: 'before', n: 0, from: '', to: '', nextStart: c.start };
+  let n = (t.y - s.y) * 12 + (t.m - s.m) + 1;
+  while (n > 1 && cycleStart(c, n) > today) n--;
+  while (cycleStart(c, n + 1) <= today) n++;
+  if (c.months > 0 && n > c.months) {
+    return { phase: 'ended', n: c.months, from: cycleStart(c, c.months), to: cycleEnd(c, c.months), nextStart: '' };
+  }
+  return { phase: 'active', n, from: cycleStart(c, n), to: cycleEnd(c, n), nextStart: (c.months > 0 && n >= c.months) ? '' : cycleStart(c, n + 1) };
+}
+// その月の配信の状態
+function deliveryStatus(c, today) {
+  const cy = contractCycle(c, today);
+  if (!cy) return { key: 'error', label: '日付が不正', cy: null, run: null, remaining: 0 };
+  const run = cy.n >= 1 ? (c.runs[cy.n] || null) : null;
+  const used = run ? run.budget : 0;
+  const remaining = c.budget - used;
+  const base = { cy, run, used, remaining };
+  if (cy.phase === 'ended') return { ...base, key: 'ended', label: `契約終了（${ymdLabel(cy.to)}まで）` };
+  if (c.paused) return { ...base, key: 'paused', label: '停止中' };
+  if (cy.phase === 'before') return { ...base, key: 'before', label: `開始前（${ymdLabel(c.start)}から）` };
+  if (!run) return { ...base, key: 'none', label: 'この月はまだ配信していない' };
+  if (today < run.from) return { ...base, key: 'planned', label: `配信予定（${mdLabel(run.from)}〜${mdLabel(run.to)}）` };
+  if (today <= run.to) return { ...base, key: 'running', label: `配信中（${mdLabel(run.to)}まで）` };
+  return { ...base, key: 'done', label: cy.nextStart ? `この月の配信は終了（次は${mdLabel(cy.nextStart)}から）` : 'この月の配信は終了（最後の月）' };
+}
+function normRun(v, c, n) {
+  if (!v || !isRealDate(v.from) || !isRealDate(v.to) || v.from > v.to) return null;
+  const b = v.budget;
+  if (typeof b !== 'number' || !Number.isInteger(b) || b < 0 || b > MAX_CYCLE_BUDGET) return null;
+  return { from: v.from, to: v.to, budget: b, note: normClient(v.note || '').slice(0, 100) };
+}
+function normContract(v) {
+  if (!v || typeof v.id !== 'string' || !CONTRACT_ID_RE.test(v.id) || typeof v.client !== 'string') return null;
+  const client = normClient(v.client).slice(0, 100);
+  if (!client || !isRealDate(v.start)) return null;
+  const payDay = Number(v.payDay), months = Number(v.months || 0);
+  let budget = Number(v.budget);
+  if (!Number.isInteger(budget) || budget < 1 || budget > MAX_CYCLE_BUDGET) budget = CYCLE_BUDGET_DEFAULT; // 壊れた上限で契約ごと消さない
+  if (!Number.isInteger(payDay) || payDay < 1 || payDay > 31) return null;
+  if (!Number.isInteger(months) || months < 0 || months > MAX_CONTRACT_MONTHS) return null;
+  const c = { id: v.id, client, start: v.start, payDay, months, budget, paused: !!v.paused, note: normClient(v.note || '').slice(0, 200), accountId: normAccountId(v.accountId || '') || '', runs: {} };
+  const runs = (v.runs && typeof v.runs === 'object' && !Array.isArray(v.runs)) ? v.runs : {};
+  Object.keys(runs).forEach(k => {
+    if (!/^[1-9]\d{0,3}$/.test(k)) return;
+    const n = Number(k);
+    if (!Number.isInteger(n) || n < 1 || n > (months || MAX_CONTRACT_MONTHS * 10)) return;
+    const r = normRun(runs[k], c, n);
+    if (r) c.runs[n] = r;
+  });
+  return c;
+}
+function normContractList(v, limit = MAX_CONTRACTS) {
+  if (!Array.isArray(v)) return [];
+  const out = [], seen = new Set();
+  v.forEach(x => { const c = normContract(x); if (c && !seen.has(c.id)) { seen.add(c.id); out.push(c); } });
+  return out.slice(0, limit);
+}
+function newContractId() { return 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+// 配信の記録を検査。問題があればエラー文、なければ ''
+function checkRun(c, n, run) {
+  if (!Number.isInteger(n) || n < 1 || (c.months > 0 && n > c.months)) return 'この月はもう契約の期間外です（契約の月数が変わった可能性があります）';
+  if (!isRealDate(run.from) || !isRealDate(run.to)) return '開始日と終了日を入れてください';
+  if (run.from > run.to) return '終了日が開始日より前です';
+  const from = cycleStart(c, n), to = cycleEnd(c, n);
+  if (run.from < from || run.to > to) return `${n}か月目は ${ymdLabel(from)}〜${ymdLabel(to)} です。この中の日付にしてください`;
+  if (!Number.isInteger(run.budget) || run.budget < 0) return '予算は円の整数で入れてください';
+  if (run.budget > c.budget) return `予算が1か月の上限 ¥${fmt(c.budget)} を超えています（¥${fmt(run.budget)}）`;
+  return '';
+}
+// 1〜3桁の数字だけ(全角は半角に。0x18 や 2e1 のような書き方は数字として扱わない)
+function parseSmallInt(v) {
+  const t = String(v == null ? '' : v).normalize('NFKC').trim();
+  return /^\d{1,3}$/.test(t) ? Number(t) : NaN;
+}
+// 契約(新規・修正)の入力を検査して形を整える。{ ok, value, error }
+function buildContract(input, existing) {
+  const client = normClient(input.client || '').slice(0, 100);
+  if (!client) return { error: '企業名を入れてください' };
+  if (badClientName(client)) return { error: '企業名が正しくありません' };
+  if (!isRealDate(input.start)) return { error: '初回の入金日を入れてください' };
+  if (parseDateStr(input.start).y > 2090) return { error: '初回の入金日の年が正しくありません' };
+  const payDay = input.payDay === '' || input.payDay == null ? parseDateStr(input.start).d : parseSmallInt(input.payDay);
+  if (!Number.isInteger(payDay) || payDay < 1 || payDay > 31) return { error: '毎月の入金日は1〜31で入れてください' };
+  const months = input.months === '' || input.months == null ? 0 : parseSmallInt(input.months);
+  if (!Number.isInteger(months) || months < 0 || months > MAX_CONTRACT_MONTHS) return { error: `契約の月数は0〜${MAX_CONTRACT_MONTHS}で入れてください（0か空欄は期限なし）` };
+  const budget = input.budget === '' || input.budget == null ? CYCLE_BUDGET_DEFAULT : parseYen(String(input.budget));
+  if (!Number.isInteger(budget) || budget < 1 || budget > MAX_CYCLE_BUDGET) return { error: '1か月の上限は円の整数で入れてください' };
+  const acc = String(input.accountId || '').trim();
+  const accountId = acc ? normAccountId(acc) : '';
+  if (acc && !accountId) return { error: '広告アカウントIDの形が正しくありません' };
+  const c = { id: existing ? existing.id : newContractId(), client, start: input.start, payDay, months, budget, paused: !!input.paused, note: normClient(input.note || '').slice(0, 200), accountId, runs: existing ? { ...existing.runs } : {} };
+  // 既にある配信の記録が、変えた後の期間・上限から外れないか
+  for (const k of Object.keys(c.runs)) {
+    const n = Number(k);
+    if (months > 0 && n > months) return { error: `${n}か月目の配信の記録があるので、契約の月数は${n}以上にしてください` };
+    const e = checkRun(c, n, c.runs[k]);
+    if (e) return { error: `${n}か月目の配信の記録と合いません: ${e}` };
+  }
+  return { value: c };
 }
 
 // ============== 関係者(メンバー)と分配: 計算(画面に依存しない部分) ==============
@@ -1650,6 +1868,7 @@ function subscribeAll() {
     const newAdCheck = {};
     const newAdVer = {};
     let newMembers = [];
+    let newContracts = [];
 
     snapshot.forEach(docSnap => {
       const id = docSnap.id;
@@ -1657,6 +1876,10 @@ function subscribeAll() {
       const data = docSnap.data();
       if (data && data.type === 'config' && docSnap.id === 'config_members') {
         newMembers = normMemberList(data.list);
+        return;
+      }
+      if (data && data.type === 'config' && docSnap.id === CONTRACT_DOC_ID) {
+        newContracts = normContractList(data.list);
         return;
       }
       if (data && data.type === 'adver') {
@@ -1689,6 +1912,7 @@ function subscribeAll() {
     state.adCheck = newAdCheck;
     state.adVer = newAdVer;
     state.members = newMembers;
+    state.contracts = newContracts;
     const md = snapshot.metadata || {};
     state.synced = !md.fromCache && !md.hasPendingWrites;
 
@@ -1706,6 +1930,7 @@ function subscribeAll() {
     const activeTab = document.querySelector('.tab.active')?.dataset.tab;
     if (activeTab === 'history') renderHistory();
     if (activeTab === 'data') renderDataPanel();
+    if (activeTab === 'delivery') renderDelivery();
   }, (err) => {
     console.error('onSnapshot error:', err);
     state.online = false;
@@ -2323,11 +2548,13 @@ async function restoreFromFile(file) {
     const toUpload = [];
     let skipped = 0;
     let restoreMembers = null;
+    let restoreContracts = null;
 
     for (const r of recordsToRestore) {
       // 分配のメンバー一覧(今メンバーがいない時だけ取り込む)
       if (r && r.type === 'config') {
         if (r.id === 'config_members' && !state.members.length && !restoreMembers && normMemberList(r.list).length) restoreMembers = normMemberList(r.list);
+        else if (r.id === CONTRACT_DOC_ID && !state.contracts.length && !restoreContracts && normContractList(r.list).length) restoreContracts = normContractList(r.list);
         else skipped++;
         continue;
       }
@@ -2391,6 +2618,15 @@ async function restoreFromFile(file) {
     }
 
     if (restoreMembers) await setDoc(doc(state.db, COLLECTION, 'config_members'), { type: 'config', key: 'members', list: restoreMembers, updatedAt: serverTimestamp() });
+    let contractMsg = '';
+    if (restoreContracts) {
+      if (!state.synced) contractMsg = '\n配信管理: 同期できていないので取り込みませんでした';
+      else {
+        let added = 0;
+        await updateContracts(list => { added = 0; if (list.length) return null; added = restoreContracts.length; return restoreContracts; });
+        contractMsg = added ? `\n配信管理: ${added}社を取り込みました` : '\n配信管理: すでに契約があるので取り込みませんでした';
+      }
+    }
     if (toUpload.length > 0) {
       await batchSaveRecords(toUpload);
       // 広告費を取り込んだ月は版数を進める(取り込み前に確認した内容で登録されないように)
@@ -2398,7 +2634,7 @@ async function restoreFromFile(file) {
       for (const m of months) await setDoc(doc(state.db, COLLECTION, adVerId(m)), { type: 'adver', month: m, v: increment(1) }, { merge: true });
     }
 
-    alert(`復元完了\n\n追加: ${toUpload.length}件\nスキップ: ${skipped}件\n(スキップ = 重複・不正データ)`);
+    alert(`復元完了\n\n追加: ${toUpload.length}件\nスキップ: ${skipped}件\n(スキップ = 重複・不正データ)${contractMsg}`);
   } catch (err) {
     console.error('Restore error:', err);
     alert('復元に失敗しました: ' + (err.message || ''));
@@ -3270,10 +3506,251 @@ function adInheritMembers(client, exceptMonth) {
   return best ? normMemberIds(best.members) : [];
 }
 
+// ============== 配信管理 (画面) ==============
+// 契約一覧の保存(読み直してから書く: 2人が同時に保存しても片方が消えない)
+async function updateContracts(mutate) {
+  if (!state.db) throw new Error('DB not initialized');
+  const ref = doc(state.db, COLLECTION, CONTRACT_DOC_ID);
+  await runTransaction(state.db, async tx => {
+    const snap = await tx.get(ref);
+    const raw = snap.exists() && Array.isArray(snap.data().list) ? snap.data().list : [];
+    const cur = normContractList(raw, Infinity);
+    const unreadable = raw.filter(x => !normContract(x)); // 読めない分も消さずに残す(手で直せるように)
+    const next = mutate(cur.map(c => ({ ...c, runs: { ...c.runs } })));
+    if (!next) return;
+    tx.set(ref, { type: 'config', key: 'contracts', list: [...normContractList(next, Infinity), ...unreadable], updatedAt: serverTimestamp() });
+  });
+}
+async function runContractOp(fn, okMsg) {
+  if (!state.synced) { alert('サーバーと同期できていません（オフライン・送信待ち）。同期してから保存してください。'); return false; }
+  showLoading(true);
+  try { await fn(); if (okMsg) toast(okMsg); return true; }
+  catch (err) { if (!err || !err.userMessage) console.error('Contract op error:', err); alert(err && err.userMessage ? err.userMessage : '保存に失敗しました: ' + (err.message || '')); return false; }
+  finally { showLoading(false); }
+}
+let contractEditId = null;   // 修正中の契約ID
+let runEditKey = null;       // 配信を記録中の '契約ID|n'
+let runOrig = 'null';        // フォームを開いた時のその月の記録(他の人が先に変えたら保存を止める)
+const cf = id => document.getElementById(id);
+function contractFormInput() {
+  return { client: cf('ctClient').value, start: cf('ctStart').value, payDay: cf('ctPayDay').value.trim(), months: cf('ctMonths').value.trim(), budget: cf('ctBudget').value.trim(), accountId: cf('ctAccount').value, note: cf('ctNote').value, paused: cf('ctPaused').checked };
+}
+function resetContractForm() {
+  contractEditId = null;
+  ['ctClient', 'ctStart', 'ctPayDay', 'ctMonths', 'ctAccount', 'ctNote'].forEach(id => { cf(id).value = ''; });
+  cf('ctPayDay').dataset.auto = '';
+  cf('ctBudget').value = String(CYCLE_BUDGET_DEFAULT);
+  cf('ctPaused').checked = false;
+  cf('ctPausedWrap').style.display = 'none';
+  cf('ctSubmit').textContent = '契約を追加';
+  cf('ctFormTitle').innerHTML = '契約を<em>追加</em>';
+  cf('ctCancel').style.display = 'none';
+}
+// 毎月の入金日は、初回日から自動で入れる。打っている途中の日付で決まらないよう、手で直すまでは毎回入れ直す
+const syncPayDay = () => {
+  const p = parseDateStr(cf('ctStart').value), pd = cf('ctPayDay');
+  if (p && (pd.dataset.auto === '1' || !pd.value.trim())) { pd.value = String(p.d); pd.dataset.auto = '1'; }
+};
+cf('ctStart').addEventListener('change', syncPayDay);
+cf('ctStart').addEventListener('input', syncPayDay);
+cf('ctStart').addEventListener('blur', syncPayDay);
+cf('ctPayDay').addEventListener('input', () => { cf('ctPayDay').dataset.auto = cf('ctPayDay').value.trim() ? '0' : ''; });
+cf('ctCancel').addEventListener('click', resetContractForm);
+let ctSaving = false;
+cf('contractForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (ctSaving) return;
+  const existing = contractEditId ? state.contracts.find(c => c.id === contractEditId) : null;
+  if (contractEditId && !existing) { alert('この契約は他の人に消されました'); resetContractForm(); return; }
+  const input = contractFormInput(); // 押した時の値だけを使う(保存中に打った文字は混ぜない)
+  const r = buildContract(input, existing);
+  if (r.error) { alert(r.error); return; }
+  const c = r.value;
+  const sd = parseDateStr(c.start).d;
+  if (c.payDay !== sd && !(existing && existing.payDay === c.payDay && existing.start === c.start)
+    && !confirm(`初回の入金日（${ymdLabel(c.start)}）と、毎月の入金日（${c.payDay}日）が違います。\n\n2か月目は ${ymdLabel(cycleStart(c, 2))} から始まります。このまま保存しますか？`)) return;
+  const dup = state.contracts.find(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(c.client));
+  if (dup) { alert(`「${dup.client}」の契約がもうあります。修正はその契約の「修正」からしてください。`); return; }
+  ctSaving = true;
+  runContractOp(() => updateContracts(list => {
+    if (list.some(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(c.client))) throw memberError(`「${c.client}」の契約がもうあります`);
+    const i = list.findIndex(x => x.id === c.id);
+    if (existing) {
+      if (i < 0) throw memberError('この契約は他の人に消されました');
+      // 配信の記録は保存先の最新を使う(他の人が記録した分を消さない)
+      const merged = buildContract(input, list[i]);
+      if (merged.error) throw memberError(merged.error);
+      list[i] = merged.value;
+    } else {
+      if (list.length >= MAX_CONTRACTS) throw memberError(`契約は${MAX_CONTRACTS}件までです`);
+      list.push(c);
+    }
+    return list;
+  }), existing ? '✓ 契約を修正しました' : `✓ ${c.client} の契約を追加`).then(ok => { if (ok) resetContractForm(); }).finally(() => { ctSaving = false; });
+});
+
+function renderDelivery() {
+  // 入力中の配信フォームは、他の人の保存で描き直しても消えないように値を持ち越す
+  const keep = {};
+  ['runFrom', 'runTo', 'runBudget', 'runNote'].forEach(id => { const x = cf(id); if (x) keep[id] = x.value; });
+  const keepFor = cf('runForm') ? cf('runForm').dataset.key : null;
+  const focused = document.activeElement && document.activeElement.id;
+  const today = todayStr();
+  cf('dlToday').textContent = `今日 ${ymdLabel(today)}`;
+  const el = cf('dlList');
+  const dl = cf('ctClientList');
+  const names = [...new Set([...state.contracts.map(c => c.client), ...allRecordsFlat('expense').filter(r => r.adClient).map(r => normClient(r.adClient))])].sort((a, b) => a.localeCompare(b, 'ja'));
+  dl.innerHTML = names.map(n => `<option value="${escapeHtml(n)}"></option>`).join('');
+  if (!state.contracts.length) { el.innerHTML = '<div class="ad-help" style="padding:16px 4px;">まだ契約がありません。下の「契約を追加」から入れてください。</div>'; return; }
+  const order = { running: 0, planned: 1, none: 2, done: 3, before: 4, paused: 5, ended: 6, error: 7 };
+  const list = state.contracts.map(c => ({ c, st: deliveryStatus(c, today) }))
+    .sort((a, b) => (order[a.st.key] - order[b.st.key]) || a.c.client.localeCompare(b.c.client, 'ja'));
+  el.innerHTML = list.map(({ c, st }) => {
+    const cy = st.cy;
+    const nw = t => `<span class="nw">${t}</span>`;
+    const range = (a, b) => `${nw(ymdLabel(a))} 〜 ${nw(ymdLabel(b))}`;
+    const monthTxt = !cy ? '—' : cy.phase === 'before' ? '開始前' : `<span class="nw">${cy.n}か月目</span> <span class="nw">${c.months ? `／ 全${c.months}か月` : '（期限なし）'}</span>`;
+    const periodTxt = cy && cy.n >= 1 ? `${nw(ymdLabel(cy.from))} 〜 ${nw(ymdLabel(cy.to))}` : '—';
+    const run = st.run;
+    const usedPct = Math.min(100, Math.round((st.used / c.budget) * 100));
+    // 主ボタン: 今の月(開始前なら1か月目の予定)
+    const mainN = !cy ? 0 : cy.phase === 'active' ? cy.n : cy.phase === 'before' ? 1 : 0;
+    const key = `${c.id}|${mainN}`;
+    const canRecord = mainN >= 1;
+    const mainRun = mainN >= 1 ? c.runs[mainN] : null;
+    const firstN = Object.keys(c.runs).map(Number).sort((a, b) => a - b)[0];
+    const firstFrom = firstN ? c.runs[firstN].from : '';
+    // これまでの月の一覧(いつから・何か月目かを追えるように)
+    let hist = '';
+    if (cy && cy.n >= 1) {
+      const rows = [];
+      for (let n = cy.n; n >= 1; n--) {
+        const r = c.runs[n];
+        rows.push(`<div class="dl-hrow${n === cy.n ? ' dl-cur' : ''}">
+          <div class="dl-hmain"><strong>${n}か月目</strong> <span class="dl-muted">${nw(ymdLabel(cycleStart(c, n)))}〜${nw(ymdLabel(cycleEnd(c, n)))}</span></div>
+          <div class="dl-hsub">${r ? `配信 ${nw(mdLabel(r.from) + '〜' + mdLabel(r.to))} ・ ${nw('¥' + fmt(r.budget))}${r.budget > c.budget ? ' <strong style="color:#b3261e;">上限超え</strong>' : ''}` : '<span class="dl-muted">配信なし</span>'}
+            <button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + n)}">${r ? '直す' : '記録'}</button></div>
+        </div>`);
+      }
+      hist = `<details class="dl-hist"${runEditKey && runEditKey.startsWith(c.id + '|') && Number(runEditKey.split('|')[1]) !== mainN ? ' open' : ''}><summary>これまでの月（${cy.n}か月分）</summary>${rows.join('')}</details>`;
+    }
+    const runForm = runEditKey && runEditKey.startsWith(c.id + '|') ? renderRunForm(c, Number(runEditKey.split('|')[1])) : '';
+    return `<div class="dl-card dl-${st.key}">
+      <div class="dl-top">
+        <div><div class="dl-name">${escapeHtml(c.client)}</div><div class="ad-sub">毎月${c.payDay}日入金 ・ 初回入金 ${ymdLabel(c.start)}${c.accountId ? ' ・ ID ' + escapeHtml(c.accountId) : ''}</div></div>
+        <span class="dl-badge">${escapeHtml(st.label)}</span>
+      </div>
+      <div class="dl-grid">
+        <div><div class="dl-k">今</div><div class="dl-v">${monthTxt}</div></div>
+        <div><div class="dl-k">この月（入金サイクル）</div><div class="dl-v">${periodTxt}</div></div>
+        <div><div class="dl-k">この月の配信期間</div><div class="dl-v">${run ? range(run.from, run.to) : '—'}</div></div>
+        <div><div class="dl-k">次の入金日</div><div class="dl-v">${cy && cy.nextStart ? nw(ymdLabel(cy.nextStart)) : '—'}</div></div>
+        <div><div class="dl-k">初めて配信した日</div><div class="dl-v">${firstFrom ? `${nw(ymdLabel(firstFrom))} <span class="dl-muted nw">（${firstN}か月目）</span>` : '—'}</div></div>
+      </div>
+      <div class="dl-bar-row"><div class="dl-bar${st.remaining < 0 ? ' over' : ''}"><span style="width:${usedPct}%"></span></div><div class="dl-bar-txt">予算 ¥${fmt(st.used)} ／ 上限 ¥${fmt(c.budget)} ・ ${st.remaining < 0 ? `<strong style="color:var(--expense, #b3261e);">上限を ¥${fmt(-st.remaining)} 超えています</strong>` : `残り ¥${fmt(st.remaining)}`}</div></div>
+      ${c.note ? `<div class="ad-sub" style="margin-top:6px;">メモ: ${escapeHtml(c.note)}</div>` : ''}
+      <div class="dl-ops">
+        ${canRecord ? `<button type="button" class="add-btn" data-run-edit="${escapeHtml(key)}">${cy.phase === 'before' ? (mainRun ? '1か月目の予定を直す' : '1か月目の予定を記録') : (run ? 'この月の配信を直す' : 'この月の配信を記録')}</button>` : ''}
+        <button type="button" class="search-clear" data-ct-edit="${escapeHtml(c.id)}">契約を修正</button>
+        <button type="button" class="search-clear" data-ct-del="${escapeHtml(c.id)}">削除</button>
+      </div>
+      ${runForm}
+      ${hist}
+    </div>`;
+  }).join('');
+  el.querySelectorAll('[data-run-edit]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.runEdit, [cid, ns] = k.split('|');
+    const c = state.contracts.find(x => x.id === cid);
+    runEditKey = k; runOrig = JSON.stringify((c && c.runs[Number(ns)]) || null);
+    renderDelivery(); const f = cf('runFrom'); if (f) f.focus();
+  }));
+  el.querySelectorAll('[data-ct-edit]').forEach(b => b.addEventListener('click', () => {
+    const c = state.contracts.find(x => x.id === b.dataset.ctEdit); if (!c) return;
+    contractEditId = c.id;
+    cf('ctClient').value = c.client; cf('ctStart').value = c.start; cf('ctPayDay').value = String(c.payDay);
+    cf('ctMonths').value = c.months ? String(c.months) : ''; cf('ctBudget').value = String(c.budget);
+    cf('ctPayDay').dataset.auto = '0';
+    cf('ctAccount').value = c.accountId; cf('ctNote').value = c.note; cf('ctPaused').checked = c.paused;
+    cf('ctPausedWrap').style.display = '';
+    cf('ctSubmit').textContent = '修正を保存';
+    cf('ctFormTitle').innerHTML = `契約を<em>修正</em>（${escapeHtml(c.client)}）`;
+    cf('ctCancel').style.display = '';
+    cf('contractForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+  el.querySelectorAll('[data-ct-del]').forEach(b => b.addEventListener('click', () => {
+    const c = state.contracts.find(x => x.id === b.dataset.ctDel); if (!c) return;
+    if (!confirm(`「${c.client}」の契約と配信の記録を削除しますか？\n\n会計ノートの広告費（決済額）は消えません。`)) return;
+    runContractOp(() => updateContracts(list => { const i = list.findIndex(x => x.id === c.id); if (i < 0) return null; list.splice(i, 1); return list; }), '✓ 削除しました')
+      .then(ok => { if (ok && contractEditId === c.id) resetContractForm(); });
+  }));
+  const rf = cf('runForm');
+  if (rf && keepFor === runEditKey) {
+    Object.keys(keep).forEach(id => { const x = cf(id); if (x) x.value = keep[id]; });
+    if (focused && keep[focused] != null) { const x = cf(focused); if (x) x.focus(); }
+  }
+  if (rf) {
+    rf.addEventListener('submit', e => {
+      e.preventDefault();
+      const [cid, ns] = runEditKey.split('|'); const n = Number(ns);
+      const c = state.contracts.find(x => x.id === cid); if (!c) { runEditKey = null; renderDelivery(); return; }
+      const budget = parseYen(cf('runBudget').value);
+      const run = { from: cf('runFrom').value, to: cf('runTo').value, budget: budget == null ? NaN : budget, note: cf('runNote').value };
+      const err = checkRun(c, n, run);
+      if (err) { alert(err); return; }
+      runContractOp(() => updateContracts(list => {
+        const t = list.find(x => x.id === cid);
+        if (!t) throw memberError('この契約は他の人に消されました');
+        if (JSON.stringify(t.runs[n] || null) !== runOrig) throw memberError(`他の人が${n}か月目の記録を先に変えました。画面の内容を確かめてから、もう一度開いて保存してください。`);
+        const e2 = checkRun(t, n, run); if (e2) throw memberError(e2);
+        t.runs[n] = { from: run.from, to: run.to, budget: run.budget, note: normClient(run.note).slice(0, 100) };
+        return list;
+      }), `✓ ${n}か月目の配信を保存`).then(ok => { if (ok) { const k = runEditKey; runEditKey = null; renderDelivery(); focusRunBtn(k); } });
+    });
+    cf('runCancel').addEventListener('click', () => { const k = runEditKey; runEditKey = null; renderDelivery(); focusRunBtn(k); });
+    const del = cf('runDelete');
+    if (del) del.addEventListener('click', () => {
+      const [cid, ns] = runEditKey.split('|'); const n = Number(ns);
+      if (!confirm(`${n}か月目の配信の記録を消しますか？`)) return;
+      runContractOp(() => updateContracts(list => {
+        const t = list.find(x => x.id === cid); if (!t || !t.runs[n]) return null;
+        if (JSON.stringify(t.runs[n]) !== runOrig) throw memberError(`他の人が${n}か月目の記録を先に変えました。画面の内容を確かめてください。`);
+        delete t.runs[n]; return list;
+      }), '✓ 消しました')
+        .then(ok => { if (ok) { runEditKey = null; renderDelivery(); } });
+    });
+  }
+}
+// 日付が変わったら描き直す(開きっぱなしでも「何か月目」がずれない)
+let dlLastDay = todayStr();
+const dlRefreshIfNewDay = () => {
+  const t = todayStr();
+  if (t === dlLastDay) return;
+  dlLastDay = t;
+  if (document.querySelector('.tab.active')?.dataset.tab === 'delivery') renderDelivery();
+};
+setInterval(dlRefreshIfNewDay, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dlRefreshIfNewDay(); });
+function focusRunBtn(k) { const b = k && [...document.querySelectorAll('[data-run-edit]')].find(x => x.dataset.runEdit === k); if (b) b.focus(); }
+function renderRunForm(c, n) {
+  const from = cycleStart(c, n), to = cycleEnd(c, n);
+  if (!from) return '';
+  const r = c.runs[n];
+  const today = todayStr();
+  const defFrom = r ? r.from : (today >= from && today <= to ? today : from);
+  return `<form class="dl-runform" id="runForm" data-key="${escapeHtml(c.id + '|' + n)}" novalidate>
+    <div class="dl-runhead">${n}か月目の配信（${ymdLabel(from)}〜${ymdLabel(to)} の中で）</div>
+    <div class="field"><label class="field-label" for="runFrom">配信開始</label><input type="date" id="runFrom" min="${from}" max="${to}" value="${escapeHtml(defFrom)}" /></div>
+    <div class="field"><label class="field-label" for="runTo">配信終了</label><input type="date" id="runTo" min="${from}" max="${to}" value="${escapeHtml(r ? r.to : '')}" /></div>
+    <div class="field"><label class="field-label" for="runBudget">通算予算（円）</label><input type="text" id="runBudget" inputmode="numeric" maxlength="12" placeholder="上限 ${fmt(c.budget)}" value="${r ? escapeHtml(String(r.budget)) : ''}" /></div>
+    <div class="field"><label class="field-label" for="runNote">メモ</label><input type="text" id="runNote" maxlength="100" placeholder="(任意)" value="${r ? escapeHtml(r.note) : ''}" /></div>
+    <div class="dl-ops" style="margin-top:0;"><button type="submit" class="add-btn">保存</button><button type="button" class="search-clear" id="runCancel">やめる</button>${r ? '<button type="button" class="search-clear" id="runDelete">記録を消す</button>' : ''}</div>
+  </form>`;
+}
+
 // ============== TAB SWITCHING ==============
 function switchTab(tabName) {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.dataset.tab === tabName));
-  ['income','expense','ads','split','customers','categories','history','data'].forEach(name => {
+  ['income','expense','ads','split','delivery','customers','categories','history','data'].forEach(name => {
     const panel = document.getElementById(`panel-${name}`);
     if (panel) panel.style.display = (tabName === name) ? 'block' : 'none';
   });
@@ -3281,6 +3758,7 @@ function switchTab(tabName) {
   else if (tabName === 'data') renderDataPanel();
   else if (tabName === 'ads') renderAds();
   else if (tabName === 'split') renderSplit();
+  else if (tabName === 'delivery') renderDelivery();
 }
 
 // ============== EVENT LISTENERS ==============
