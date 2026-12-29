@@ -3986,7 +3986,7 @@ function renderRunForm(c, n) {
 const CRM_MIRROR_ID = 'config_crm_mirror';
 const CRM_DISMISS_ID = 'config_crm_dismiss';
 const CRM_URL = 'crm/';
-const STRIPE_FEE = 0.036;   // Stripe の手数料（目安。実際の入金額に直せる）
+const STRIPE_FEE = 0.0396;  // Stripe の手数料（これまでの入金の実績 27,500→26,411 から。実際の入金額に直せる）
 const crmStr = (v, n) => String(v == null ? '' : v).slice(0, n);
 function normCrmMirror(d) {
   if (!d || typeof d !== 'object') return null;
@@ -4017,10 +4017,14 @@ function crmSameName(a, b) {
 const crmDays = (a, b) => { const p = parseDateStr(a), q = parseDateStr(b); return p && q ? Math.round((Date.UTC(q.y, q.m - 1, q.d) - Date.UTC(p.y, p.m - 1, p.d)) / 86400000) : 9999; };
 function crmPayId(key) { let h = 2166136261; for (const ch of key) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return 'crmpay_' + h.toString(36) + '_' + key.length.toString(36); }
 // 1件のCRM入金が会計ノートでどうなっているか: done（記帳済み）/ maybe（たぶん同じ入金がある）/ none
-function crmPayStatus(p, incomes) {
+function crmPayStatus(p, incomes, taken) {
   const done = incomes.find(r => r.crmKey === p.key || r.id === crmPayId(p.key));
   if (done) return { st: 'done', rec: done };
-  const maybe = incomes.find(r => !r.crmKey && crmSameName(r.company, p.client) && Math.abs(Number(r.amount) - p.amount) <= Math.max(p.amount * 0.1, 1000) && Math.abs(crmDays(r.date, p.paid)) <= 21);
+  // 同じ手入力の入金を2件のCRM入金に当てない（taken）。日付と金額が近い順に選ぶ
+  const cands = incomes.filter(r => !r.crmKey && !(taken && taken.has(r.id)) && crmSameName(r.company, p.client) && Math.abs(Number(r.amount) - p.amount) <= Math.max(p.amount * 0.1, 1000) && Math.abs(crmDays(r.date, p.paid)) <= 21)
+    .sort((a, b) => (Math.abs(crmDays(a.date, p.paid)) - Math.abs(crmDays(b.date, p.paid))) || (Math.abs(a.amount - p.amount) - Math.abs(b.amount - p.amount)));
+  const maybe = cands[0];
+  if (maybe && taken) taken.add(maybe.id);
   return maybe ? { st: 'maybe', rec: maybe } : { st: 'none', rec: null };
 }
 let crmShowAll = false, crmOpenKey = null;
@@ -4031,7 +4035,9 @@ function renderCrmPayBox() {
   const incomes = allRecordsFlat('income');
   const dismissed = new Set(state.crmDismiss);
   const cutoff = addDaysStr(todayStr(), -90);
-  const rows = m.payments.filter(p => !dismissed.has(p.key) && (crmShowAll || p.paid >= cutoff)).map(p => ({ p, s: crmPayStatus(p, incomes) })).filter(x => x.s.st !== 'done');
+  const taken = new Set();
+  const rows = m.payments.filter(p => !dismissed.has(p.key) && (crmShowAll || p.paid >= cutoff)).map(p => ({ p, s: crmPayStatus(p, incomes, taken) })).filter(x => x.s.st !== 'done');
+  const maybes = rows.filter(x => x.s.st === 'maybe');
   const keep = {}; ['crmDate', 'crmMethod', 'crmAmount'].forEach(id => { const x = document.getElementById(id); if (x) keep[id] = x.value; });
   const keepFor = document.getElementById('crmForm')?.dataset.key;
   const item = ({ p, s }) => `<div class="crm-row${s.st === 'maybe' ? ' maybe' : ''}">
@@ -4052,12 +4058,23 @@ function renderCrmPayBox() {
   el.innerHTML = `<div class="crm-box">
     <div class="crm-head"><b>CRMの入金（まだ会計ノートに記帳していない分）</b> <span class="crm-muted">${rows.length}件</span>
       <label class="crm-all"><input type="checkbox" id="crmShowAll"${crmShowAll ? ' checked' : ''}/> 90日より前も出す</label></div>
+    ${maybes.length ? `<div class="crm-ops" style="margin-bottom:6px;"><button type="button" class="add-btn" id="crmLinkAll">「たぶん記帳済み」${maybes.length}件をまとめてつなぐ</button></div>` : ''}
     ${rows.length ? rows.map(item).join('') : '<div class="crm-muted" style="padding:6px 0;">✓ CRMの入金はすべて記帳済みです</div>'}
     <div class="crm-muted crm-foot">CRMで「入金済み」にした入金です（最終更新 ${escapeHtml(m.updatedAt ? m.updatedAt.slice(0, 16).replace('T', ' ') : '—')}${m.by ? ' ・ ' + escapeHtml(m.by) : ''}）。Stripe・振込の手数料で金額が変わる時は、実際に入った金額に直して記帳してください。</div>
   </div>`;
   const f = document.getElementById('crmForm');
   if (f && keepFor === crmOpenKey) Object.keys(keep).forEach(id => { const x = document.getElementById(id); if (x) x.value = keep[id]; });
   document.getElementById('crmShowAll').addEventListener('change', e => { crmShowAll = e.target.checked; renderCrmPayBox(); });
+  const la = document.getElementById('crmLinkAll');
+  if (la) la.addEventListener('click', () => {
+    const list = maybes.map(x => ({ key: x.p.key, rid: x.s.rec.id }));
+    if (!confirm(`「たぶん記帳済み」の${list.length}件を、横に出ている手入力の入金とつなぎます。\n（会計ノートの金額は変わりません。CRMの入金の印が付くだけです）`)) return;
+    runMemberOp(async () => {
+      const b = writeBatch(state.db);
+      list.forEach(x => b.set(doc(state.db, COLLECTION, x.rid), { crmKey: x.key, updatedAt: serverTimestamp() }, { merge: true }));
+      await b.commit();
+    }, `✓ ${list.length}件をつなぎました`);
+  });
   el.querySelectorAll('[data-crm-open]').forEach(b => b.addEventListener('click', () => { crmOpenKey = b.dataset.crmOpen; renderCrmPayBox(); document.getElementById('crmAmount')?.focus(); }));
   el.querySelectorAll('[data-crm-dismiss]').forEach(b => b.addEventListener('click', () => {
     const key = b.dataset.crmDismiss;
