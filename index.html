@@ -631,7 +631,9 @@
   .dl-card.dl-over { border-left-color: #b3261e; background: #fdf1ef; }
   .dl-card.dl-done { border-left-color: #7fae95; }
   .dl-card.dl-before { border-left-color: #3b6ea5; border-left-style: dashed; }
-  .dl-card.dl-paused, .dl-card.dl-ended { background: #eeeae0; border-left-color: #8a8578; }
+  .dl-card.dl-notyet { border-left-color: #8a8578; border-left-style: dashed; }
+  .dl-notyet .dl-badge { background: #fff; color: #555; border: 1px dashed #8a8578; }
+  .dl-card.dl-paused, .dl-card.dl-ended { background: #f3f0e8; }
   .dl-card.dl-flash { box-shadow: 0 0 0 3px rgba(46,125,79,0.45); transition: box-shadow 0.3s; }
   .dl-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .dl-name { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; line-height: 1.3; }
@@ -670,6 +672,44 @@
   .dl-check { display: flex; align-items: center; gap: 8px; font-size: 14px; min-height: 44px; grid-column: 1 / -1; }
   .dl-check input { width: 22px; height: 22px; }
   .dl-foot { margin-top: 12px; font-size: 12px; }
+  .dl-sum { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .dl-sum-i { font-size: 13px; padding: 4px 10px; border-radius: 14px; background: var(--line-soft); }
+  .dl-sum-i.dl-g-todo { background: #fff4d6; }
+  .dl-group { margin-bottom: 18px; }
+  .dl-gtitle { font-size: 15px; font-weight: 700; margin: 0 0 6px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  .dl-g-todo .dl-gtitle { border-bottom-color: #c9a227; }
+  .dl-gcount { font-weight: 400; color: var(--ink-soft); font-size: 13px; }
+  .dl-ghint { font-size: 12px; color: var(--ink-soft); margin-bottom: 4px; }
+  .dl-card { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 0; margin: 0; background: transparent; }
+  .dl-card.dl-flash { background: rgba(46,125,79,0.10); box-shadow: none; }
+  .dl-card.dl-over { background: #fdf1ef; }
+  .dl-detail > summary.dl-row { list-style: none; cursor: pointer; display: block; padding: 10px 2px; min-height: 44px; color: var(--ink); font-size: 14px; }
+  .dl-detail > summary.dl-row::before { content: none; }
+  .dl-chev { color: var(--ink-soft); margin-left: 6px; font-size: 13px; }
+  .dl-detail[open] .dl-chev { display: inline-block; transform: rotate(90deg); }
+  .dl-row::-webkit-details-marker { display: none; }
+  .dl-r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .dl-r1 .dl-name { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+  .dl-money { white-space: nowrap; font-size: 15px; }
+  .dl-r2 { display: block; font-size: 13px; color: var(--ink-soft); margin-top: 3px; line-height: 1.5; }
+  .dl-r2 b { color: var(--ink); }
+  .dl-st { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 10px; margin-left: 2px; background: var(--line-soft); color: var(--ink); white-space: nowrap; }
+  .dl-st-running { background: #2e7d4f; color: #fff; }
+  .dl-st-planned { background: #3b6ea5; color: #fff; }
+  .dl-st-over { background: #b3261e; color: #fff; }
+  .dl-st-paused { background: #555; color: #fff; }
+  .dl-detail[open] > .dl-row { border-bottom: 1px dashed var(--line); }
+  .dl-detail-body { padding: 4px 2px 12px; font-size: 13px; }
+  .dl-htable { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  .dl-htable th, .dl-htable td { padding: 6px 6px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
+  .dl-htable .num { text-align: right; }
+  .dl-htable tr.dl-cur td { font-weight: 700; }
+  .dl-hist { margin-top: 10px; }
+  .dl-htitle { font-size: 12px; color: var(--ink-soft); margin-bottom: 2px; }
+  .dl-hrow .dl-link { grid-row: 1 / span 2; grid-column: 2; }
+  .dl-link { background: none; border: 0; color: #3b6ea5; text-decoration: underline; font-size: 13px; min-height: 36px; min-width: 44px; cursor: pointer; }
+  .dl-meta { margin-top: 10px; color: var(--ink-soft); }
+
   @media (max-width: 480px) {
     .dl-runform, .dl-ctform-more { grid-template-columns: 1fr; }
   }
@@ -1058,7 +1098,7 @@ service cloud.firestore {
             <div class="dl-formtitle" id="ctFormTitle">会社を追加</div>
             <form class="dl-ctform" id="contractForm" novalidate>
               <div class="field"><label class="field-label" for="ctClient">会社名</label><input type="text" id="ctClient" list="ctClientList" maxlength="100" autocomplete="off" /><datalist id="ctClientList"></datalist></div>
-              <div class="field"><label class="field-label" for="ctStart">広告開始日（CRMの配信開始日）</label><input type="date" id="ctStart" /></div>
+              <div class="field"><label class="field-label" for="ctStart">広告開始日（CRMの配信開始日・まだなら空欄）</label><input type="date" id="ctStart" /></div>
               <div class="field"><label class="field-label" for="ctMonths">契約の月数</label><input type="text" id="ctMonths" inputmode="numeric" maxlength="3" placeholder="空欄＝期限なし" /></div>
               <details class="dl-more" id="ctMore">
                 <summary>そのほか（毎月の区切りの日・上限・メモ・停止）</summary>
@@ -1075,7 +1115,7 @@ service cloud.firestore {
           </div>
           <div id="dlTodo"></div>
           <div id="dlList"></div>
-          <p class="ad-help dl-foot">1か月＝その会社の広告開始日から、翌月の同じ日の前日まで（例：11/24開始なら 11/24〜12/23 が1か月目）。1か月の予算は会社ごとの上限（ふつう¥1,500）までしか記録できません。カードの決済額は「広告費」タブです。</p>
+          <p class="ad-help dl-foot">会社名を押すと、記録・停止・これまでの月が出ます。「今月」＝その会社の広告開始日から1か月（例：11/24開始なら 12/24〜1/23 が2か月目）。1か月の予算は¥1,500まで。カードの決済額は「広告費」タブ。</p>
         </div>
       </div>
     </section>
@@ -1453,6 +1493,7 @@ function cycleStart(c, n) {
 const cycleEnd = (c, n) => addDaysStr(cycleStart(c, n + 1), -1);
 // today が何か月目か。{ phase: 'before'|'active'|'ended', n, from, to, nextStart }
 function contractCycle(c, today) {
+  if (c.start === '' && isRealDate(today)) return { phase: 'notyet', n: 0, from: '', to: '', nextStart: '' }; // 広告開始日が未定
   const s = parseDateStr(c.start), t = parseDateStr(today);
   if (!s || !t || s.y > 2090) return null;
   if (today < c.start) return { phase: 'before', n: 0, from: '', to: '', nextStart: c.start };
@@ -1475,6 +1516,7 @@ function deliveryStatus(c, today) {
   const base = { cy, run, used, remaining };
   if (cy.phase === 'ended') return { ...base, key: 'ended', label: '契約終了' };
   if (c.paused) return { ...base, key: 'paused', label: '停止中' };
+  if (cy.phase === 'notyet') return { ...base, key: 'notyet', label: '配信まだ（開始日未定）' };
   if (remaining < 0) return { ...base, key: 'over', label: `上限超え ¥${fmt(-remaining)}` };
   if (cy.phase === 'before' && !run) return { ...base, key: 'before', label: `開始前（${mdLabel(c.start)}から）` };
   if (!run) return { ...base, key: 'none', label: '未配信' };
@@ -1491,7 +1533,7 @@ function normRun(v, c, n) {
 function normContract(v) {
   if (!v || typeof v.id !== 'string' || !CONTRACT_ID_RE.test(v.id) || typeof v.client !== 'string') return null;
   const client = normClient(v.client).slice(0, 100);
-  if (!client || !isRealDate(v.start)) return null;
+  if (!client || !(v.start === '' || isRealDate(v.start))) return null;
   const payDay = Number(v.payDay), months = Number(v.months || 0);
   let budget = Number(v.budget);
   if (!Number.isInteger(budget) || budget < 1 || budget > MAX_CYCLE_BUDGET) budget = CYCLE_BUDGET_DEFAULT; // 壊れた上限で契約ごと消さない
@@ -1536,10 +1578,11 @@ function buildContract(input, existing) {
   const client = normClient(input.client || '').slice(0, 100);
   if (!client) return { error: '会社名を入れてください' };
   if (badClientName(client)) return { error: '会社名が正しくありません' };
-  if (!isRealDate(input.start)) return { error: '広告開始日を入れてください' };
-  if (parseDateStr(input.start).y > 2090) return { error: '広告開始日の年が正しくありません' };
-  const payDay = input.payDay === '' || input.payDay == null ? parseDateStr(input.start).d : parseSmallInt(input.payDay);
-  if (!Number.isInteger(payDay) || payDay < 1 || payDay > 31) return { error: '毎月の入金日は1〜31で入れてください' };
+  const start = String(input.start || '').trim(); // 空欄＝広告開始日がまだ決まっていない
+  if (start && !isRealDate(start)) return { error: '広告開始日が正しくありません' };
+  if (start && parseDateStr(start).y > 2090) return { error: '広告開始日の年が正しくありません' };
+  const payDay = input.payDay === '' || input.payDay == null ? (start ? parseDateStr(start).d : 1) : parseSmallInt(input.payDay);
+  if (!Number.isInteger(payDay) || payDay < 1 || payDay > 31) return { error: '毎月の区切りの日は1〜31で入れてください' };
   const months = input.months === '' || input.months == null ? 0 : parseSmallInt(input.months);
   if (!Number.isInteger(months) || months < 0 || months > MAX_CONTRACT_MONTHS) return { error: `契約の月数は0〜${MAX_CONTRACT_MONTHS}で入れてください（0か空欄は期限なし）` };
   const budget = input.budget === '' || input.budget == null ? CYCLE_BUDGET_DEFAULT : parseYen(String(input.budget));
@@ -1547,7 +1590,8 @@ function buildContract(input, existing) {
   const acc = String(input.accountId || '').trim();
   const accountId = acc ? normAccountId(acc) : '';
   if (acc && (!accountId || normAccountId(accountId) !== accountId)) return { error: '広告アカウントIDの形が正しくありません（10〜20桁の数字）' };
-  const c = { id: existing ? existing.id : newContractId(), client, start: input.start, payDay, months, budget, paused: !!input.paused, note: normClient(input.note || '').slice(0, 200), accountId, runs: existing ? { ...existing.runs } : {} };
+  if (!start && existing && Object.keys(existing.runs).length) return { error: '配信の記録があるので、広告開始日は空にできません' };
+  const c = { id: existing ? existing.id : newContractId(), client, start, payDay, months, budget, paused: !!input.paused, note: normClient(input.note || '').slice(0, 200), accountId, runs: existing ? { ...existing.runs } : {} };
   // 既にある配信の記録が、変えた後の期間・上限から外れないか
   for (const k of Object.keys(c.runs)) {
     const n = Number(k);
@@ -3609,7 +3653,7 @@ function openContractForm(c) {
     ctOrig = { ...c };
     cf('ctClient').value = c.client; cf('ctStart').value = c.start; cf('ctPayDay').value = String(c.payDay);
     cf('ctMonths').value = c.months ? String(c.months) : ''; cf('ctBudget').value = String(c.budget);
-    cf('ctPayDay').dataset.auto = '0';
+    cf('ctPayDay').dataset.auto = c.start ? '0' : '1'; // 開始日未定なら、開始日を入れた時に区切りの日も合わせる
     cf('ctAccount').value = c.accountId; cf('ctNote').value = c.note; cf('ctPaused').checked = c.paused;
     cf('ctMore').open = true;
     cf('ctSubmit').textContent = '修正を保存';
@@ -3644,7 +3688,7 @@ cf('contractForm').addEventListener('submit', e => {
   const r = buildContract(input, existing);
   if (r.error) { alert(r.error); return; }
   const c = r.value;
-  const sd = parseDateStr(c.start).d;
+  const sd = c.start ? parseDateStr(c.start).d : c.payDay;
   if (c.payDay !== sd && !(existing && existing.payDay === c.payDay && existing.start === c.start)
     && !confirm(`広告開始日（${ymdLabel(c.start)}）と、毎月の区切りの日（${c.payDay}日）が違います。\n\n2か月目は ${ymdLabel(cycleStart(c, 2))} から始まります。このまま保存しますか？`)) return;
   const dup = existing && ctOrig && ctOrig.id === c.id && c.client === ctOrig.client ? null : state.contracts.find(x => x.id !== c.id && looseClientKey(x.client) === looseClientKey(c.client));
@@ -3683,6 +3727,7 @@ function dlSortKey(c, st) {
   const cy = st.cy;
   if (!cy || cy.phase === 'ended') return '9' + c.client;
   if (c.paused) return '5' + c.client;
+  if (cy.phase === 'notyet') return '4' + c.client;
   return '1' + (cy.nextStart || '9999-99-99') + c.client;
 }
 function daysBetween(a, b) { const p = parseDateStr(a), q = parseDateStr(b); return Math.round((Date.UTC(q.y, q.m - 1, q.d) - Date.UTC(p.y, p.m - 1, p.d)) / 86400000); }
@@ -3708,89 +3753,79 @@ function renderDelivery() {
     .sort((a, b) => dlSortKey(a.c, a.st).localeCompare(dlSortKey(b.c, b.st), 'ja'));
   const nw = t => `<span class="nw">${t}</span>`;
 
-  // ---- やること ----
-  const todo = []; // 並び: 🔴上限超え → ⚠️未配信 → 💴入金予定
-  list.forEach(({ c, st }) => {
-    const cy = st.cy; if (!cy) return;
-    const name = `<b>${escapeHtml(c.client)}</b>`;
-    if (st.key === 'none') todo.push(`<div class="dl-todo-row"><span class="dl-ico">⚠️</span><span class="dl-tx">${name}：${cy.n}か月目が未配信（${nw(mdLabel(cy.from) + '〜' + mdLabel(cy.to))}）</span><button type="button" class="add-btn" data-run-edit="${escapeHtml(c.id + '|' + cy.n)}">記録する</button></div>`);
-    Object.keys(c.runs).forEach(k => { const r = c.runs[k]; if (r.budget > c.budget) todo.push(`<div class="dl-todo-row"><span class="dl-ico">🔴</span><span class="dl-tx">${name}：${k}か月目が上限を ¥${fmt(r.budget - c.budget)} 超えています</span><button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + k)}">修正</button></div>`); });
-    if (!c.paused && cy.nextStart && cy.phase !== 'ended') {
-      const d = daysBetween(today, cy.nextStart);
-      if (d >= 0 && d <= 7) todo.push(`<div class="dl-todo-row"><span class="dl-ico">📅</span><span class="dl-tx">${name}：${nw(mdLabel(cy.nextStart))}から次の月（${d === 0 ? '今日' : 'あと' + d + '日'}）</span></div>`);
-    }
-  });
-  const rank = h => h.includes('🔴') ? 0 : h.includes('⚠️') ? 1 : 2;
-  todo.sort((a, b) => rank(a) - rank(b));
-  todoEl.innerHTML = todo.length
-    ? `<div class="dl-todo"><div class="dl-todo-title">やること（${todo.length}）</div>${todo.join('')}</div>`
-    : '<div class="dl-todo ok">✓ やることはありません</div>';
-
-  // ---- 会社ごとのカード ----
-  el.innerHTML = list.map(({ c, st }) => {
+  // ---- 一覧(グループごとの表) ----
+  const groupOf = st => ({ none: 'todo', over: 'todo', running: 'on', planned: 'on', done: 'done', notyet: 'wait', before: st.run ? 'on' : 'wait', paused: 'stop', ended: 'stop' }[st.key] || 'stop');
+  const GROUPS = [
+    ['todo', '⚠️ 今月まだ配信していない', 'この会社は今月の配信を記録してください'],
+    ['on', '● 配信中・配信予定', ''],
+    ['done', '✓ 今月の分は配信済み', ''],
+    ['wait', '配信まだ（広告開始日が決まっていない）', ''],
+    ['stop', '停止中・契約終了', ''],
+  ];
+  const counts = {}; list.forEach(x => { const g = groupOf(x.st); counts[g] = (counts[g] || 0) + 1; });
+  todoEl.innerHTML = '';
+  const rowHtml = ({ c, st }) => {
     const cy = st.cy;
     const run = st.run;
-    const usedPct = Math.min(100, Math.round((st.used / c.budget) * 100));
     const mainN = !cy ? 0 : cy.phase === 'active' ? cy.n : cy.phase === 'before' ? 1 : 0;
     const mainRun = mainN >= 1 ? c.runs[mainN] : null;
-    const firstN = Object.keys(c.runs).map(Number).sort((a, b) => a - b)[0];
-    const firstFrom = firstN ? c.runs[firstN].from : '';
-    const monthTxt = !cy ? '—' : cy.phase === 'before' ? '開始前' : `${cy.n}か月目${c.months ? `／全${c.months}` : ''}`;
     const ended = cy && cy.phase === 'ended';
-    const line1 = ended ? `<b class="nw">全${c.months}か月 終了</b>（〜${nw(ymdLabel(cy.to))}）`
-      : cy && cy.n >= 1
-      ? `<b class="nw">${monthTxt}</b> ・ 今の1か月 ${nw(mdLabel(cy.from) + '〜' + mdLabel(cy.to))}`
-      : `<b class="nw">${monthTxt}</b>`;
-    const money = st.remaining < 0
-      ? `予算 ¥${fmt(st.used)}／上限 ¥${fmt(c.budget)} ・ <span class="dl-overtx">¥${fmt(-st.remaining)} 超え</span>`
-      : `予算 ¥${fmt(st.used)}／上限 ¥${fmt(c.budget)} ・ <b>残り ¥${fmt(st.remaining)}</b>`;
-    const line3 = [cy && cy.nextStart && !c.paused ? `次の月は ${nw(mdLabel(cy.nextStart))}から` : '', firstFrom ? `初回配信 ${nw(ymdLabel(firstFrom))}` : '初回配信 —'].filter(Boolean).join(' ・ ');
-    const mainLabel = cy && cy.phase === 'before' ? (mainRun ? '予定を修正' : '1か月目を予定') : (run ? '配信を修正' : '配信を記録');
-    // 詳しく: 契約の情報・これまでの月・次の月の予定・修正/削除
-    let rows = '';
+    const notyet = cy && cy.phase === 'notyet';
+    // 1行目の右: 今月の予算 / 上限
+    const right = notyet ? '<span class="dl-muted">—</span>'
+      : ended ? '<span class="dl-muted">終了</span>'
+      : st.remaining < 0 ? `<span class="dl-overtx">¥${fmt(st.used)}</span><span class="dl-muted"> / ${fmt(c.budget)}</span>`
+      : `<b>¥${fmt(st.used)}</b><span class="dl-muted"> / ${fmt(c.budget)}</span>`;
+    // 2行目: 何か月目・今月の期間・開始日
+    const parts = [];
+    if (notyet) parts.push('広告開始日 未定');
+    else if (ended) parts.push(`全${c.months}か月 終了（〜${mdLabel(cy.to)}）`);
+    else if (cy && cy.phase === 'before') parts.push(`${mdLabel(c.start)}から開始`);
+    else if (cy) parts.push(`<b>${cy.n}か月目</b>${c.months ? `／全${c.months}` : ''}`, `今月 ${nw(mdLabel(cy.from) + '〜' + mdLabel(cy.to))}`);
+    if (c.start && !notyet && !(cy && cy.phase === 'before')) parts.push(`${ymdLabel(c.start)}開始`);
+    const stateTx = st.key === 'none' ? '' : `<span class="dl-st dl-st-${st.key}">${escapeHtml(st.label)}</span>`;
+    const mainLabel = cy && cy.phase === 'before' ? (mainRun ? '予定を修正' : '1か月目を予定') : (run ? '今月の配信を修正' : '今月の配信を記録');
+    let hist = '';
     const lastN = cy ? (cy.phase === 'before' ? (c.runs[1] ? 1 : 0) : cy.n) : 0;
     const nextN = cy && cy.phase === 'active' && (!c.months || cy.n < c.months) ? cy.n + 1 : 0;
     const nextRun = nextN ? c.runs[nextN] : null;
-    if (nextRun) rows += `<div class="dl-hrow">
-        <div><strong>${nextN}か月目（予定）</strong> <span class="dl-muted">${nw(ymdLabel(cycleStart(c, nextN)))}〜${nw(ymdLabel(cycleEnd(c, nextN)))}</span></div>
-        <div class="dl-hsub"><span>配信 ${nw(mdLabel(nextRun.from) + '〜' + mdLabel(nextRun.to))} ・ ${nw('¥' + fmt(nextRun.budget))}</span>
-          <button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + nextN)}">修正</button></div>
-      </div>`;
-    for (let n = lastN; n >= 1; n--) {
+    const hrow = (n, label) => {
       const r = c.runs[n];
-      rows += `<div class="dl-hrow${n === lastN && cy.phase === 'active' ? ' dl-cur' : ''}">
-        <div><strong>${n}か月目</strong> <span class="dl-muted">${nw(ymdLabel(cycleStart(c, n)))}〜${nw(ymdLabel(cycleEnd(c, n)))}</span></div>
-        <div class="dl-hsub"><span>${r ? `配信 ${nw(mdLabel(r.from) + '〜' + mdLabel(r.to))} ・ ${nw('¥' + fmt(r.budget))}${r.budget > c.budget ? ' <span class="dl-overtx">上限超え</span>' : ''}` : '<span class="dl-muted">配信なし</span>'}</span>
-          <button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + n)}">${r ? '修正' : '記録'}</button></div>
+      return `<div class="dl-hrow${n === lastN && cy.phase === 'active' ? ' dl-cur' : ''}">
+        <div><b>${label}</b> <span class="dl-muted">${nw(mdLabel(cycleStart(c, n)) + '〜' + mdLabel(cycleEnd(c, n)))}</span></div>
+        <div class="dl-hsub"><span>${r ? `配信 ${nw(mdLabel(r.from) + '〜' + mdLabel(r.to))} ・ ${r.budget > c.budget ? `<span class="dl-overtx">¥${fmt(r.budget)}</span>` : '¥' + fmt(r.budget)}` : '<span class="dl-muted">配信なし</span>'}</span>
+        <button type="button" class="dl-link" data-run-edit="${escapeHtml(c.id + '|' + n)}">${r ? '修正' : '記録'}</button></div>
       </div>`;
-    }
-    const nextBtn = nextN && !nextRun ? `<button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + nextN)}">${c.runs[nextN] ? `次の月（${nextN}か月目）の予定を修正` : `次の月（${nextN}か月目）を予定`}</button>` : '';
+    };
+    if (nextRun) hist += hrow(nextN, `${nextN}か月目（予定）`);
+    for (let n = lastN; n >= 1; n--) hist += hrow(n, `${n}か月目`);
     const runEditN = runEditKey && runEditKey.startsWith(c.id + '|') ? Number(runEditKey.split('|')[1]) : 0;
-    const detailOpen = openDetails.has(c.id) || (runEditN && runEditN !== mainN);
-    const runForm = runEditN ? renderRunForm(c, runEditN) : '';
+    const open = openDetails.has(c.id) || runEditN;
     return `<div class="dl-card dl-${st.key}${dlFlashId === c.id ? ' dl-flash' : ''}" data-card="${escapeHtml(c.id)}">
-      <div class="dl-top"><div class="dl-name">${escapeHtml(c.client)}</div><span class="dl-badge">${escapeHtml(st.label)}</span></div>
-      <div class="dl-line">${line1}</div>
-      ${ended ? '' : `<div class="dl-bar${st.remaining < 0 ? ' over' : ''}"><span style="width:${usedPct}%"></span></div>
-      <div class="dl-line">${money}</div>`}
-      <div class="dl-line dl-muted">${line3}</div>
-      ${nextRun ? `<div class="dl-line">次の月（${nextN}か月目）の予定 ${nw(mdLabel(nextRun.from) + '〜' + mdLabel(nextRun.to))} ・ ¥${fmt(nextRun.budget)}</div>` : ''}
-      <div class="dl-ops">
-        ${mainN >= 1 && !c.paused ? `<button type="button" class="add-btn" data-run-edit="${escapeHtml(c.id + '|' + mainN)}">${mainLabel}</button>` : ''}
-        ${cy && cy.phase !== 'ended' ? `<button type="button" class="search-clear" data-ct-pause="${escapeHtml(c.id)}">${c.paused ? '再開する' : '停止する'}</button>` : ''}
-      </div>
-      ${runEditN === mainN ? runForm : ''}
-      <details class="dl-detail" data-id="${escapeHtml(c.id)}"${detailOpen ? ' open' : ''}>
-        <summary>詳しく（これまでの月・修正）</summary>
+      <details class="dl-detail" data-id="${escapeHtml(c.id)}"${open ? ' open' : ''}>
+        <summary class="dl-row">
+          <span class="dl-r1"><span class="dl-name">${escapeHtml(c.client)}</span><span class="dl-money">${right}<span class="dl-chev">›</span></span></span>
+          <span class="dl-r2">${parts.join(' ・ ')} ${stateTx}</span>
+        </summary>
         <div class="dl-detail-body">
-          <div class="dl-muted" style="margin-bottom:6px;">広告開始 ${nw(ymdLabel(c.start))} ・ 毎月${c.payDay}日で区切り${c.months ? ` ・ 全${c.months}か月（最後は ${nw(ymdLabel(cycleEnd(c, c.months)))} まで）` : ' ・ 期限なし'}${c.accountId ? ' ・ ID ' + escapeHtml(c.accountId) : ''}</div>
-          ${c.note ? `<div style="margin-bottom:6px;">メモ: ${escapeHtml(c.note)}</div>` : ''}
-          ${rows || '<div class="dl-muted">まだ記録がありません</div>'}
-          ${runEditN && runEditN !== mainN ? runForm : ''}
-          <div class="dl-ops">${nextBtn}<button type="button" class="search-clear" data-ct-edit="${escapeHtml(c.id)}">会社の情報を修正</button><button type="button" class="search-clear" data-ct-del="${escapeHtml(c.id)}">削除</button></div>
+          <div class="dl-ops">
+            ${mainN >= 1 && !c.paused ? `<button type="button" class="add-btn" data-run-edit="${escapeHtml(c.id + '|' + mainN)}">${mainLabel}</button>` : ''}
+            ${notyet ? `<button type="button" class="add-btn" data-ct-edit="${escapeHtml(c.id)}">広告開始日を入れる</button>` : ''}
+            ${nextN && !nextRun && !c.paused ? `<button type="button" class="search-clear" data-run-edit="${escapeHtml(c.id + '|' + nextN)}">来月（${nextN}か月目）を予定</button>` : ''}
+            ${cy && cy.phase !== 'ended' ? `<button type="button" class="search-clear" data-ct-pause="${escapeHtml(c.id)}">${c.paused ? '再開する' : '停止する'}</button>` : ''}
+          </div>
+          ${runEditN ? renderRunForm(c, runEditN) : ''}
+          ${hist ? `<div class="dl-hist"><div class="dl-htitle">これまでの月</div>${hist}</div>` : ''}
+          <div class="dl-meta">広告開始 ${c.start ? ymdLabel(c.start) : '未定'}${c.months ? ` ・ 全${c.months}か月` : ''} ・ 上限 ¥${fmt(c.budget)}/月${c.note ? ' ・ メモ: ' + escapeHtml(c.note) : ''}</div>
+          <div class="dl-ops"><button type="button" class="search-clear" data-ct-edit="${escapeHtml(c.id)}">会社の情報を修正</button><button type="button" class="search-clear" data-ct-del="${escapeHtml(c.id)}">削除</button></div>
         </div>
       </details>
     </div>`;
+  };
+  el.innerHTML = GROUPS.map(([g, title, hint]) => {
+    const items = list.filter(x => groupOf(x.st) === g);
+    if (!items.length) return '';
+    return `<section class="dl-group dl-g-${g}"><h3 class="dl-gtitle">${title} <span class="dl-gcount">${items.length}社</span></h3>${hint ? `<div class="dl-ghint">${hint}</div>` : ''}${items.map(rowHtml).join('')}</section>`;
   }).join('');
 
   const root = cf('panel-delivery');
