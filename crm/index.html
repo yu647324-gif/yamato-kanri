@@ -1260,7 +1260,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v44</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v45</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -3056,8 +3056,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   PHASES, PHASE_MAP, recKind, inferKind, todayStr, addMonths, fmtDate, PROD_STAGES, PROD_STAGE_KEYS, PROD_MANUAL, PLAN_TYPES, waitingStart, addOrdersOf, addOrderLabel, aoStageOf, aoWaitingStart, paymentsOf, hasSnsAd, adStateOf, ADB_CAP, adbMd, adbCycleStart, adbCycleEnd, adbRunOf, adbRunMonths, adbCheckRunDates, adbCheckRun, adbInfo, ADB_GROUPS, adbParse, makeNameLinker, acctEmailsOf, isAdRecord, adbStateChip, adbOverdueText,
-  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays
-} from '../shared/adcore.js?v=4';
+  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd
+} from '../shared/adcore.js?v=5';
 
 'use strict';
 window.__bootOk();
@@ -3066,7 +3066,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 44;
+const APP_VERSION = 45;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -3163,7 +3163,7 @@ function heatTag(r) {
   return `<span class="heat-tag ${h.cls}" title="燃え度: ${esc(h.tip)}">${k}</span>`;
 }
 // 会社名の横に出す札（会社・燃え度）
-function nameTags(r) { return coTag(r) + heatTag(r) + (r && r.takumiApokin ? ' <span class="tk-ngtag">アポ禁</span>' : ''); }
+function nameTags(r) { return coTag(r) + heatTag(r) + (r && r.takumiApokin ? ' <span class="tk-ngtag">アポ禁</span>' : '') + (r && liveAfterEnd(r).length ? ' <span class="stage-badge">新しい契約あり</span>' : ''); }
 function adTag(r) {
   const st = adStateOf(r);
   if (st === 'before') return `<span class="ad-tag ad-before" title="SNS広告の配信がまだ始まっていません">📢 配信まだ${r.ad_start ? '（' + esc(fmtDate(r.ad_start)) + '〜予定）' : ''}</span>`;
@@ -3505,9 +3505,9 @@ function primaryHasPayment(r) { return !!(r && (r.init_paid_date || Object.keys(
 // 1件目の受注（取引先の入金欄）が受注でなくなった時、追加受注のうち一番古いものを1件目に繰り上げる。
 // 1件目に入金済みがある時は繰り上げない（お金の記録を守る）。繰り上げたら true
 function promoteAddOrder(upd) {
-  const list = addOrdersOf(upd);
-  if (!list.length || primaryHasPayment(upd)) return false;
-  const o = [...list].sort((a, b) => String(a.orderDate || '').localeCompare(String(b.orderDate || '')))[0];
+  const list = addOrdersOf(upd), alive = list.filter(o => !o.cancelled_date);   // 解約した受注は繰り上げない（契約中に戻ってしまう）
+  if (!alive.length || primaryHasPayment(upd) || upd.phase === 'cancelled' || upd.phase === 'lost') return false;
+  const o = [...alive].sort((a, b) => String(a.orderDate || '').localeCompare(String(b.orderDate || '')))[0];
   const fi = Number(o.init_amount) || 0, fm = Number(o.monthly_amount) || 0;
   const oStage = aoStageOf({ ...upd, phase: 'order' }, o);   // 繰り上げる前の、その受注の進み具合
   Object.assign(upd, {
@@ -3705,7 +3705,7 @@ function buildOrdersListHTML(rec) {
   addOrdersOf(rec).forEach(o => {
     const op = pays.filter(p => p.addOrder && p.dealId === o.dealId);
     rows.push({ tag: '追加', name: o.dealName || '追加受注', dealId: o.dealId, date: o.orderDate, init: o.init_amount, monthly: o.monthly_amount,
-      st: (rec.phase === 'cancelled' || rec.phase === 'lost') && !o.cancelled_date ? '解約' : o.cancelled_date ? `解約(${fmtDate(o.cancelled_date)})` : o.m3_paid_date && Number(o.monthly_amount) > 0 ? '継続中' : '契約中', sum: summary(op) });
+      st: (rec.phase === 'cancelled' || rec.phase === 'lost') && !o.cancelled_date && !aoAfterEnd(rec, o) ? '解約' : o.cancelled_date ? `解約(${fmtDate(o.cancelled_date)})` : o.m3_paid_date && Number(o.monthly_amount) > 0 ? '継続中' : '契約中', sum: summary(op) });
   });
   state.deals.filter(d => d.customerId === rec.id && d.dealPhase === 'changed').forEach(d => {
     rows.push({ tag: '置換済', name: d.dealName, dealId: d.id, date: d.closeDate, init: d.amount_init, monthly: d.amount_monthly, st: '契約変更で置き換え', old: true });
@@ -3735,6 +3735,13 @@ function kaishuCountedDeals(rec) {
   }
   return out;
 }
+// 1件目の受注の金額・期限を外す（入金が無い時だけ呼ぶ）
+function clearPrimary(upd) {
+  upd.primaryDealId = '';
+  ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start', 'orderDate'].forEach(k => { upd[k] = ''; });
+  upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
+  if (PHASE_MAP[upd.phase] && PHASE_MAP[upd.phase].group === 'active') { upd.phase = 'appo'; delete upd.prodStage; delete upd.prodStageDates; }
+}
 // 指定の商談を取引先の受注（1件目・追加受注）から外す。入金済みのものは外さない
 function unlinkDealsFromOrders(upd, dealIds) {
   const done = [], kept = [];
@@ -3747,7 +3754,7 @@ function unlinkDealsFromOrders(upd, dealIds) {
     if (upd.primaryDealId === id || !upd.primaryDealId) {
       if (primaryHasPayment(upd)) { kept.push(id); return; }
       upd.primaryDealId = '';
-      if (addOrdersOf(upd).length) { promoteAddOrder(upd); done.push(id); return; }
+      if (promoteAddOrder(upd)) { done.push(id); return; }
       ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start', 'orderDate'].forEach(k => { upd[k] = ''; });
       upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
       if (upd.phase === 'order' || upd.phase === 'init_unpaid') upd.phase = 'appo';
@@ -4134,9 +4141,8 @@ function getMonthlyMRR() {
     if (!plan.hasMonthly) return sum;
     return sum + (Number(r.monthly_amount) || 0);
   }, 0) + state.records.reduce((sum, r) => {
-    // 追加受注の月費も、解約するまでは月次に入れる（最低3ヶ月・それ以降も続く。解約・失注の取引先は除く）
-    if (r.phase === 'cancelled' || r.phase === 'lost') return sum;
-    return sum + addOrdersOf(r).filter(o => Number(o.monthly_amount) > 0 && !o.cancelled_date).reduce((s2, o) => s2 + (Number(o.monthly_amount) || 0), 0);
+    // 追加受注の月費も、解約するまでは月次に入れる（最低3ヶ月・それ以降も続く。解約・失注の取引先は、その後に取った受注だけ）
+    return sum + (r.phase === 'cancelled' || r.phase === 'lost' ? liveAfterEnd(r) : addOrdersOf(r)).filter(o => Number(o.monthly_amount) > 0 && !o.cancelled_date).reduce((s2, o) => s2 + (Number(o.monthly_amount) || 0), 0);
   }, 0);
 }
 
@@ -4514,6 +4520,7 @@ async function saveRecord(rec) {
   });
   // お金（初期費用・分割・違約金）か追加受注を変える時は、サーバーの最新を読んで比べ、同じトランザクションの中で書く。
   // 古い画面のまま押しても、ほかの人が先に入れた入金を消したり、同じお金を2回足したりしない
+  if (rec[BASE] && Array.isArray(clean.addOrders)) clean.addOrders = keepAfterEnd(rec[BASE], clean);   // 解約の前からの契約か、後の契約かの印
   const base = rec[BASE], money = !!base && moneySig(clean) !== moneySig(base);
   const aos = !!base && Array.isArray(clean.addOrders) && stableJson(clean.addOrders) !== stableJson(base.addOrders || []);
   // フェーズか入金日を変える時も、ほかの人が先に解約した（戻した）のを消さないように確かめる
@@ -5200,7 +5207,7 @@ function tabItems(tab) {
   if (tab === 'leadlist') return state.records.filter(r => recKind(r) === 'lead');
   if (tab === 'all') return state.records;
   if (tab === 'deals') return state.deals;
-  if (tab === 'active') return state.records.filter(r => isActivePhase(r.phase));
+  if (tab === 'active') return state.records.filter(r => inProgress(r));
   return [];
 }
 // 時刻は「2026-12-08T09:00:00」（この端末の時刻）と「…Z」（世界時刻）が混ざるので、数に直して比べる
@@ -5394,7 +5401,7 @@ function renderDashboard() {
   document.getElementById('statOverdue').textContent = overdueCount;
   document.getElementById('statOverdueAmount').innerHTML = `${yenH(overdueAmount)}`;
 
-  const activeCount = state.records.filter(r => isActivePhase(r.phase)).length;
+  const activeCount = state.records.filter(r => inProgress(r)).length;
   document.getElementById('statActive').innerHTML = activeCount + '<span class="unit">件</span>';
   document.getElementById('statMrr').innerHTML = `MRR ${yenH(getMonthlyMRR())}`;
 
@@ -7543,9 +7550,9 @@ async function deleteDeal(dealId, msg) {
       const upd = { ...owner, primaryDealId: '', updatedAt: isoNow() };
       // 解約・失注した取引先は、繰り上げで「受注」に戻さない
       if (isWonDealPhase(d.dealPhase) && addOrdersOf(owner).length && !primaryHasPayment(owner) && !['cancelled', 'lost'].includes(owner.phase)) {
-        promoteAddOrder(upd);
+        const up = promoteAddOrder(upd); if (!up) clearPrimary(upd);
         const act = Array.isArray(owner.activity) ? [...owner.activity] : [];
-        act.unshift({ at: isoNow(), type: 'system', text: `↪ 1件目の受注の商談を削除 → 追加受注を1件目に繰り上げ` });
+        act.unshift({ at: isoNow(), type: 'system', text: up ? `↪ 1件目の受注の商談を削除 → 追加受注を1件目に繰り上げ` : `🗑 1件目の受注「${d.dealName || ''}」を商談ごと削除` });
         upd.activity = act.slice(0, 50);
       }
       await saveRecord(upd);
@@ -7731,7 +7738,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       }
       if (fresh.primaryDealId === deal.id) {
         mu.primaryDealId = ''; changed = true;
-        if (addOrdersOf(mu).length) promoteAddOrder(mu);
+        if (addOrdersOf(mu).length && !promoteAddOrder(mu) && !primaryHasPayment(mu)) clearPrimary(mu);
       }
       if (changed) {
         mact.unshift({ at: isoNow(), type: 'system', text: `↪ 商談「${dealName}」を「${customer ? customer.name : ''}」に付け替えたため、この取引先の受注から外しました` });
@@ -7786,7 +7793,8 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       const otherWon = state.deals.filter(x => x.customerId === customer.id && x.id !== deal.id && isWonDealPhase(x.dealPhase) && !(replaceDeal && x.id === replaceDeal.id))
         .sort((a, b) => String(a.closeDate || a.createdAt || '').localeCompare(String(b.closeDate || b.createdAt || '')));
       const existingAdd = addOrdersOf(upd).find(o => o.dealId === deal.id);
-      const isAdditional = replacedPrimary ? false : (!!existingAdd || (upd.primaryDealId ? upd.primaryDealId !== deal.id : otherWon.length > 0));
+      const isAdditional = replacedPrimary ? false : (!!existingAdd || (upd.primaryDealId ? upd.primaryDealId !== deal.id : otherWon.some(x => !addOrdersOf(upd).some(o => o.dealId === x.id && o.cancelled_date))
+        || ((otherWon.length || customer.phase === 'cancelled' || (customer.phase === 'lost' && primaryHasPayment(customer))) && !(prev && prev.customerId === customer.id && isWonDealPhase(prev.dealPhase)) && (primaryHasPayment(customer) || Number(customer.init_amount) > 0 || Number(customer.monthly_amount) > 0))));   // 解約した会社の新しい受注は、前の契約を上書きしない
       // この商談が「1件目の受注」で、受注でなくなる場合 → 追加受注を繰り上げる
       const sameCustomer = !!prev && prev.customerId === customer.id;
       // 前回の保存で受注として取引先に入っていたか（受注フェーズ、または取引先の受注に紐づいている）
@@ -7798,8 +7806,12 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           toast('⚠ 1件目の受注は入金済みのため、取引先の入金欄はそのままにしています', true);
           return true;
         }
-        const name = (addOrdersOf(upd).slice().sort((a, b) => String(a.orderDate || '').localeCompare(String(b.orderDate || '')))[0] || {}).dealName || '';
-        promoteAddOrder(upd);
+        if (!promoteAddOrder(upd)) {   // 動いている追加受注が無い: 1件目だけ外す
+          clearPrimary(upd);
+          act.unshift({ at: isoNow(), type: 'system', text: `↪ 1件目の受注「${dealName}」を外しました (${sales})` });
+          return true;
+        }
+        const name = (addOrdersOf(customer).find(o => o.dealId === upd.primaryDealId) || {}).dealName || '';
         // 繰り上がった受注の進み具合: 記録があればそれ（promoteAddOrder で引き継ぎ済み）。無い古い受注だけ、入金があれば始まっている・無ければ「受注」から
         if (!upd.prodStage) {
           if (primaryHasPayment(upd)) { upd.prodStage = 'started'; upd.prodStageDates = { started: upd.contract_start || upd.orderDate || todayStr() }; }
@@ -7819,10 +7831,11 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
       };
       if (isWin && isAdditional) {
         // 2件目以降の受注: 1件目の金額・入金・受注日には一切触らず、この商談の分を別枠で持つ
-        if (!upd.primaryDealId && otherWon.length) upd.primaryDealId = otherWon[0].id;
+        { const w = otherWon.find(x => !addOrdersOf(upd).some(o => o.dealId === x.id)); if (!upd.primaryDealId && w) upd.primaryDealId = w.id; }   // 追加受注の商談を1件目にしない
         const startDay = closeDate || todayStr();
         const o = { ...(existingAdd || {}) };
         o.dealId = deal.id; o.dealName = dealName.slice(0, 100); o.product = deal.product || '';
+        if (!existingAdd && ['cancelled', 'lost'].includes(customer.phase)) o.afterEnd = 'new';   // 解約した後の新しい契約
         if (!existingAdd) o.prodStage = 'order';   // v37: 追加受注も「受注」から進み具合を持つ
         o.orderDate = closeDate || o.orderDate || startDay;
         o.contract_start = o.contract_start || startDay;
@@ -7843,10 +7856,12 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         syncProduct(addOrdersOf(upd).length ? 'add' : 'replace');
         const startDay = closeDate || todayStr();
         // 入金が進んでいる案件のフェーズは巻き戻さない（受注→入金済み等を保持）
-        if (!(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && customer.phase !== 'order')) upd.phase = 'order';
+        // 解約した契約の商談を直しただけ（メモなど）なら、解約のまま
+        const stayEnded = (customer.phase === 'cancelled' || customer.phase === 'lost') && !!prev && isWonDealPhase(prev.dealPhase) && prevCounted && isPrimaryDeal && !replacedPrimary;
+        if (!stayEnded && !(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && customer.phase !== 'order')) upd.phase = 'order';
         // 受注日は商談の「受注日・失注日」に合わせる（商談側で直したらダッシュボードにも反映）
         upd.orderDate = closeDate || customer.orderDate || startDay;
-        upd.lost_reason = ''; upd.lost_date = ''; upd.lost_detail = '';
+        if (!stayEnded) { upd.lost_reason = ''; upd.lost_date = ''; upd.lost_detail = ''; }
         // 1件目の金額が税込で入った印は「取引先にまだ金額が無かった」時だけ
         // 1件目の金額はこの商談の金額で丸ごと置き換わるので、印も商談に合わせる
         const keepAcc = !amountsTouched && customer.primaryDealId === deal.id && !replacedPrimary && (Number(customer.init_amount) > 0 || Number(customer.monthly_amount) > 0);
@@ -9293,7 +9308,7 @@ function applyAllFilter() {
   if (f.kind === 'lead') list = list.filter(r => recKind(r) === 'lead');
   else if (/^lead:/.test(f.kind || '')) { const st = f.kind.slice(5); list = list.filter(r => recKind(r) === 'lead' && (r.leadStatus || '新規') === st); }
   else if (f.kind === 'account') list = list.filter(r => recKind(r) !== 'lead');
-  else if (f.kind === 'active') list = list.filter(r => isActivePhase(r.phase));
+  else if (f.kind === 'active') list = list.filter(r => inProgress(r));
   else if (f.kind === 'cancelled') list = list.filter(r => r.phase === 'cancelled');
   else if (f.kind === 'lost') list = list.filter(r => r.phase === 'lost');
   else if (f.kind === 'dup') {
@@ -9583,8 +9598,9 @@ function caseRows() {
   state.records.forEach(r => {
     if (!r || recKind(r) === 'lead') return;
     const g = PHASE_MAP[r.phase] && PHASE_MAP[r.phase].group;
-    if (g !== 'active' && r.phase !== 'cancelled') return;
-    const allCancel = r.phase === 'cancelled';
+    const lostNew = r.phase === 'lost' && liveAfterEnd(r).length > 0;   // 失注の後に取った受注がある会社
+    if (g !== 'active' && r.phase !== 'cancelled' && !lostNew) return;
+    const allCancel = r.phase === 'cancelled' || r.phase === 'lost';
     const put = (names, date, cancelled, cancelDate, st) => {
       (names.length ? names : [CASE_NONE]).forEach(n => {
         const key = r.id + '\u0001' + n;
@@ -9604,8 +9620,8 @@ function caseRows() {
     const aoNames = new Set(aos.flatMap(o => splitProducts(o.product)));
     const all = splitProducts(r.product), rest = all.filter(n => !aoNames.has(n));
     const primNames = pd && String(pd.product || '').trim() ? splitProducts(pd.product) : (rest.length ? rest : all);
-    if (primNames.length || !aos.length) put(primNames, String(r.orderDate || r.contract_start || '').slice(0, 10), allCancel, r.cancel_date, prodStageOf(r));
-    aos.forEach(o => { const ns = splitProducts(o.product); if (ns.length || !all.length) put(ns, String(o.orderDate || '').slice(0, 10), allCancel || !!o.cancelled_date, o.cancelled_date || r.cancel_date, aoStageOf(r, o)); });
+    if (!lostNew && (primNames.length || !aos.length)) put(primNames, String(r.orderDate || r.contract_start || '').slice(0, 10), allCancel, r.cancel_date, prodStageOf(r));
+    (lostNew ? liveAfterEnd(r) : aos).forEach(o => { const ns = splitProducts(o.product); if (ns.length || !all.length) put(ns, String(o.orderDate || '').slice(0, 10), (allCancel && !aoAfterEnd(r, o)) || !!o.cancelled_date, o.cancelled_date || r.cancel_date, aoStageOf(r, o)); });
   });
   return [...map.values()];
 }
@@ -9789,7 +9805,7 @@ function renderAllTable() {
     const isLeadR = recKind(r) === 'lead';
     return `<tr data-id="${esc(r.id)}"${coOf(r) ? ` class="row-${COMPANIES[coOf(r)].cls}"` : ''}>
       <td>${isLeadR ? `<span class="kind-lead">リード</span> ${leadStatusBadge(r.leadStatus)}` : phaseBadge(r.phase)}</td>
-      <td><strong${nameCls(r)}>${esc(r.name)}</strong>${nameTags(r)}${newChip('all', r)}${adTag(r)}${(st => st && st !== 'started' ? `<span class="stage-badge">${esc(prodLabel(st))}</span>` : '')(prodStageOf(r))}</td>
+      <td><strong${nameCls(r)}>${esc(r.name)}</strong>${nameTags(r)}${newChip('all', r)}${adTag(r)}${(st => st && st !== 'started' ? `<span class="stage-badge">${esc(prodLabel(st))}</span>` : '')(stageNow(r))}</td>
       <td class="mono">${r.tel ? `<a class="tel-link" href="tel:${esc(r.tel)}">${esc(r.tel)}</a>` : (r.mobile ? '' : '—')}${r.mobile ? `${r.tel ? '<br>' : ''}📱 <a class="tel-link" href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a>` : ''}${r.lastCallResult ? `<div>${callResultBadge(r.lastCallResult)}${r.callCount ? `<span style="font-size:10px;color:var(--text3);margin-left:4px;">×${Number(r.callCount) || 0}</span>` : ''}${r.lastCallAt ? `<span style="font-size:10px;color:var(--text3);margin-left:4px;">${esc(relativeDate(String(r.lastCallAt).slice(0,10)))}</span>` : ''}</div>` : ''}<br><span style="color:var(--text3); font-size:11px;">${esc(r.email || '')}</span>${r.url ? `<div style="font-size:11px; max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${extLink(r.url)}</div>` : ''}</td>
       <td style="font-size:11px;">${isLeadR ? '—' : (r.planType && r.planType !== 'none' ? esc(planLabel) : (r.phase === 'cancelled' ? '解約' : '—'))}</td>
       <td class="right mono">${isLeadR ? '—' : yenH(total)}</td>
@@ -9927,12 +9943,15 @@ async function paymentQuickAction(recId, key, action) {
 }
 
 // ============== ACTIVE CONTRACTS ==============
+// 進行中か（解約した取引先でも、解約の後に取った受注が動いていれば進行中）と、その段階
+const inProgress = r => isActivePhase(r.phase) || liveAfterEnd(r).length > 0;
+const stageNow = r => isActivePhase(r.phase) ? prodStageOf(r) : liveAfterEnd(r).map(o => aoStageOf(r, o)).filter(Boolean).sort((a, b) => PROD_STAGE_KEYS.indexOf(a) - PROD_STAGE_KEYS.indexOf(b))[0] || '';   // いくつもある時は、一番まだの物
 function renderActive() {
   const today = new Date(); today.setHours(0,0,0,0);
 
   // Stats
   document.getElementById('actMrr').innerHTML = `${yenH(getMonthlyMRR())}`;
-  const active = state.records.filter(r => isActivePhase(r.phase));
+  const active = state.records.filter(r => inProgress(r));
   document.getElementById('actCount').innerHTML = active.length + '<span class="unit">件</span>';
   const m3near = state.records.filter(r => r.phase === 'm3_paid' && !r.m3_confirmed).length;
   document.getElementById('actM3Pending').innerHTML = m3near + '<span class="unit">件</span>';
@@ -9940,13 +9959,13 @@ function renderActive() {
 
   // 今どの段階か（押すとその段階だけ出す）
   const STAGE_CHIPS = [
-    { k: '', label: 'すべて（進行中）', f: r => isActivePhase(r.phase) },
-    { k: 'order', label: '📝 受注（初期費用まだ）', f: r => isActivePhase(r.phase) && prodStageOf(r) === 'order' },
-    { k: 'init_paid', label: '💴 入金済・制作前', f: r => isActivePhase(r.phase) && prodStageOf(r) === 'init_paid' },
-    { k: 'hearing', label: '🗣 制作ヒアリング', f: r => isActivePhase(r.phase) && prodStageOf(r) === 'hearing' },
-    { k: 'production', label: '🛠 制作中', f: r => isActivePhase(r.phase) && prodStageOf(r) === 'production' },
-    { k: 'delivered', label: '📦 納品', f: r => isActivePhase(r.phase) && prodStageOf(r) === 'delivered' },
-    { k: 'started', label: '🚀 契約スタート済', f: r => isActivePhase(r.phase) && (prodStageOf(r) === 'started' || !prodStageOf(r)) },
+    { k: '', label: 'すべて（進行中）', f: r => inProgress(r) },
+    { k: 'order', label: '📝 受注（初期費用まだ）', f: r => inProgress(r) && stageNow(r) === 'order' },
+    { k: 'init_paid', label: '💴 入金済・制作前', f: r => inProgress(r) && stageNow(r) === 'init_paid' },
+    { k: 'hearing', label: '🗣 制作ヒアリング', f: r => inProgress(r) && stageNow(r) === 'hearing' },
+    { k: 'production', label: '🛠 制作中', f: r => inProgress(r) && stageNow(r) === 'production' },
+    { k: 'delivered', label: '📦 納品', f: r => inProgress(r) && stageNow(r) === 'delivered' },
+    { k: 'started', label: '🚀 契約スタート済', f: r => inProgress(r) && (stageNow(r) === 'started' || !stageNow(r)) },
     { k: 'unpaid', label: '⚠ 入金遅れの会社', f: r => paymentsOf(r).some(p => !p.isPaid && p.due && new Date(p.due) < today) },
     { k: 'cancelled', label: '⏹ 解約', f: r => r.phase === 'cancelled' }
   ];
@@ -9959,8 +9978,8 @@ function renderActive() {
   // Filter
   let list = [...state.records];
   if (state.activeStage != null) { const c = STAGE_CHIPS.find(x => x.k === state.activeStage); if (c) list = list.filter(c.f); }
-  else if (state.activeFilter === 'active') list = list.filter(r => isActivePhase(r.phase));
-  else if (state.activeFilter === 'prod') list = list.filter(r => { const st = prodStageOf(r); return st && st !== 'started'; });
+  else if (state.activeFilter === 'active') list = list.filter(r => inProgress(r));
+  else if (state.activeFilter === 'prod') list = list.filter(r => { const st = stageNow(r); return st && st !== 'started'; });
   else if (state.activeFilter === 'm3near') list = list.filter(r => r.phase === 'm3_paid' && !r.m3_confirmed);
   else if (state.activeFilter === 'cancelled') list = list.filter(r => r.phase === 'cancelled');
 
@@ -9992,7 +10011,7 @@ function renderActive() {
       const color = s === 'paid' ? 'var(--green)' : s === 'overdue' ? 'var(--red)' : 'var(--text3)';
       return `<span style="color:${color}; font-family:'JetBrains Mono', monospace; font-size:11px;" title="${esc(p.kind)} ${fmtDate(p.due)}">${dot}</span>`;
     }).join(' ');
-    const st = prodStageOf(r);
+    const st = stageNow(r);
     return `<tr data-id="${esc(r.id)}">
       <td>${phaseBadge(r.phase)}</td>
       <td><strong${nameCls(r)}>${esc(r.name)}</strong>${nameTags(r)}${newChip('active', r)}${adTag(r)}${st && st !== 'started' ? `<span class="stage-badge">${esc(prodLabel(st))}</span>` : ''}${state.activeSort === 'recent' || state.activeSort === 'oldest' ? (() => { const d = latestOrder(r); return d ? `<div style="font-size:11px; color:var(--text3);">契約 ${esc(fmtDate(d))}${addOrdersOf(r).length ? '（追加' + addOrdersOf(r).length + '件）' : ''}</div>` : ''; })() : ''}</td>
@@ -11164,11 +11183,11 @@ function contractCardsHTML(rec, pays, today) {
   }
   addOrdersOf(rec).forEach(o => {
     const op = pays.filter(p => p.addOrder && p.dealId === o.dealId);
-    const off = ended || !!o.cancelled_date;
+    const aoEnded = ended && !aoAfterEnd(rec, o), off = aoEnded || !!o.cancelled_date;
     const monthly = Number(o.monthly_amount) > 0;
-    const aoBtn = !monthly || ended ? '' : o.cancelled_date
+    const aoBtn = (!monthly && !aoAfterEnd(rec, o)) || aoEnded ? '' : o.cancelled_date
       ? `<button class="qa unpay" data-act="ao-uncancel" data-key="${esc(o.dealId)}">↩ この契約の解約を取消（${esc(fmtDate(o.cancelled_date))}解約）</button><button type="button" class="qa" data-stage="ao-date" data-to="${esc(o.dealId)}">✏ 解約日を直す</button>`
-      : `<button class="qa unpay" data-act="ao-cancel" data-key="${esc(o.dealId)}">⏹ この契約（月${yenH(o.monthly_amount)}）を解約</button>`;
+      : `<button class="qa unpay" data-act="ao-cancel" data-key="${esc(o.dealId)}">⏹ この契約${monthly ? `（月${yenH(o.monthly_amount)}）` : ''}を解約</button>`;
     cards.push(`<div class="ord-card${off ? ' ord-end' : ''}">
       <div class="ord-head"><span class="order-tag add">追加</span><b class="ord-prod${off ? ' case-cancel' : ''}">${esc(splitProducts(o.product).join('・') || '商材未設定')}</b>${showName(o.dealName)}<span class="ord-st${off ? ' ng' : ''}">${off ? '解約' + (o.cancelled_date ? '（' + esc(fmtDate(o.cancelled_date)) + '）' : '') : '契約中'}</span></div>
       <div class="ord-meta">${o.orderDate ? esc(fmtDate(o.orderDate)) + '受注 ・ ' : ''}初期${yenH(o.init_amount)} ・ 月${yenH(o.monthly_amount)}${paySumHTML(op, today)}</div>
@@ -11759,7 +11778,7 @@ async function detailQuickAction(act, key) {
     const o = addOrdersOf(rec).find(x => x.dealId === key);
     if (!o) return;
     if (act === 'ao-cancel') {
-      if (!confirm(`追加受注「${o.dealName || ''}」（月${yenT(o.monthly_amount)}）を今日付けで解約しますか？\n\n・次回以降の請求は出なくなります\n・入金済みの記録と、最低3ヶ月分の請求は残ります\n・取引先や他の受注には影響しません`)) return;
+      if (!confirm(`追加受注「${o.dealName || ''}」${Number(o.monthly_amount) > 0 ? `（月${yenT(o.monthly_amount)}）` : ''}を今日付けで解約しますか？\n\n・次回以降の請求は出なくなります\n・入金済みの記録と、最低3ヶ月分の請求は残ります\n・取引先や他の受注には影響しません`)) return;
       updated.addOrders = addOrdersOf(rec).map(x => x.dealId === key ? { ...x, cancelled_date: todayStr() } : x);
       activityText = `⏹ 追加受注「${o.dealName || ''}」を解約`;
     } else {

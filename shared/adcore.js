@@ -172,7 +172,7 @@ export function addOrderPayments(rec) {
         paid: paid || '', isPaid: !!paid, key: `x:${o.dealId}:m${m}`, monthIndex: m, addOrder: true, dealId: o.dealId
       });
       // 最低契約の3ヶ月（解約していても請求は残す）。ただし契約スタート前に解約した受注は月額が始まっていないので、未入金の月は出さない
-      const neverStarted = !!o.prodStage && o.prodStage !== 'started' && (!!o.cancelled_date || rec.phase === 'cancelled' || rec.phase === 'lost');
+      const neverStarted = !!o.prodStage && o.prodStage !== 'started' && (!!o.cancelled_date || ((rec.phase === 'cancelled' || rec.phase === 'lost') && !aoAfterEnd(rec, o)));
       [1, 2, 3].forEach(m => { if (neverStarted && !o[`m${m}_paid_date`]) return; list.push(item(m, o[`m${m}_paid_date`])); });
       // 4ヶ月目以降: 入金済みの月は履歴として出す
       paidMonthsFrom(o, 4).forEach(m => list.push(item(m, o[`m${m}_paid_date`])));
@@ -184,9 +184,41 @@ export function addOrderPayments(rec) {
   });
   return list;
 }
+// 取引先が解約・失注になった後に、新しく取った追加受注か（前の解約に引きずられず、契約中として扱う）。
+// afterEnd: 'new'=解約の後の契約 / 'old'=解約の前からの契約（解約日を直しても変わらないように、保存する時に印を付ける）。印が無ければ受注日で決める
+export function aoAfterEnd(rec, o) {
+  if (!rec || !o || (rec.phase !== 'cancelled' && rec.phase !== 'lost')) return false;
+  if (o.afterEnd === 'new') return true;
+  if (o.afterEnd === 'old') return false;
+  const end = dayOr(rec.phase === 'cancelled' ? rec.cancel_date : rec.lost_date), d = dayOr(o.orderDate);
+  return !!end && d > end;
+}
+// 保存する前に印をそろえる。base=保存する前の取引先。解約した時は今ある追加受注を「前から」、解約したままなら前の判定を保つ、契約に戻したら印を消す
+export function keepAfterEnd(base, rec) {
+  const ended = r => !!r && (r.phase === 'cancelled' || r.phase === 'lost'), list = addOrdersOf(rec);
+  if (!list.length) return rec.addOrders;
+  let changed = false;
+  const out = list.map(o => {
+    const x = { ...o };
+    if (!ended(rec)) delete x.afterEnd;
+    else {
+      const b = addOrdersOf(base).find(y => y.dealId === o.dealId);
+      if (!b) return o;   // 今足した受注の印は、登録する所で付ける
+      const want = ended(base) ? aoAfterEnd(base, b) : false;
+      delete x.afterEnd;
+      if (aoAfterEnd(rec, x) !== want) x.afterEnd = want ? 'new' : 'old';
+      else if (b.afterEnd) x.afterEnd = want ? 'new' : 'old';
+    }
+    if (x.afterEnd !== o.afterEnd) { changed = true; return x; }
+    return o;
+  });
+  return changed ? out : rec.addOrders;
+}
+// 解約した取引先でも、今動いている契約（解約の後に取った受注）
+export const liveAfterEnd = rec => addOrdersOf(rec).filter(o => !o.cancelled_date && aoAfterEnd(rec, o));
 // 追加受注の進み具合（1件目と同じ6段階。v37より前の追加受注は段階の記録が無いので、入金の様子から決める）
 export function aoStageOf(rec, o) {
-  if (!rec || !o || rec.phase === 'cancelled' || rec.phase === 'lost' || o.cancelled_date) return '';
+  if (!rec || !o || o.cancelled_date || ((rec.phase === 'cancelled' || rec.phase === 'lost') && !aoAfterEnd(rec, o))) return '';
   if (PROD_MANUAL.includes(o.prodStage)) return o.prodStage;
   const init = Number(o.init_amount) > 0, monthly = Number(o.monthly_amount) > 0;
   if (!o.prodStage) {
@@ -253,19 +285,28 @@ export function paymentsOf(rec) {
 export function hasSnsAd(r) {
   if (!r || recKind(r) === 'lead') return false;
   const g = PHASE_MAP[r.phase] && PHASE_MAP[r.phase].group;
+  if (r.phase === 'lost') return liveAfterEnd(r).some(isSns);
   if (g !== 'active' && r.phase !== 'cancelled') return false;
   // 解約済みの追加受注は数えない（配信日を入れてあれば欄は残す）
   const names = [...splitNames(r.product), ...addOrdersOf(r).filter(o => !o.cancelled_date || r.ad_start).flatMap(o => splitNames(o.product))];
   return names.some(n => /SNS/i.test(String(n).normalize('NFKC')));
 }
+// 解約した取引先で、解約の後に取ったSNS広告の受注も無い
+const isSns = o => splitNames(o.product).some(n => /SNS/i.test(String(n).normalize('NFKC')));
+const snsClosed = r => (r.phase === 'cancelled' || r.phase === 'lost') && !liveAfterEnd(r).some(isSns);
 // 広告配信の状態: 'before'（まだ）/ 'on'（配信中）/ 'off'（停止）/ ''（SNS広告なし）
 export function adStateOf(r) {
   if (!hasSnsAd(r)) return '';
   // 解約して配信日も無い（配信せずに終わった）取引先に「配信まだ」を出し続けない
-  if (r.phase === 'cancelled' && !r.ad_start) return '';
+  if (snsClosed(r) && !r.ad_start) return '';
   const t = todayStr();
+  // 解約の後に取ったSNS広告がある時、前の契約の配信日は新しい契約の物ではない: 止めた日が無ければ知らせ、止めてあれば「配信まだ」
+  if (r.phase === 'cancelled' || r.phase === 'lost') {
+    const since = liveAfterEnd(r).filter(isSns).map(o => dayOr(o.orderDate)).filter(Boolean).sort()[0];
+    if (since && r.ad_start && r.ad_start < since) return r.ad_stop ? 'before' : 'nostop';
+  }
   // 解約済みで停止日が入っていない時は「配信中」と出さない（止めた日を入れてもらう）
-  if (!r.ad_stop && r.ad_start && (r.phase === 'cancelled' || (!splitNames(r.product).some(n => /SNS/i.test(String(n).normalize('NFKC'))) && !addOrdersOf(r).some(o => !o.cancelled_date && splitNames(o.product).some(n => /SNS/i.test(String(n).normalize('NFKC'))))))) return 'nostop';
+  if (!r.ad_stop && r.ad_start && (snsClosed(r) || (!splitNames(r.product).some(n => /SNS/i.test(String(n).normalize('NFKC'))) && !addOrdersOf(r).some(o => !o.cancelled_date && splitNames(o.product).some(n => /SNS/i.test(String(n).normalize('NFKC'))))))) return 'nostop';
   if (r.ad_stop && r.ad_stop <= t) return 'off';
   if (r.ad_start && r.ad_start <= t) return 'on';
   return 'before';
@@ -340,12 +381,12 @@ export function adbInfo(r, today) {
   const n = cy ? cy.n : 0;
   const run0 = n >= 1 ? adbRunOf(r, n) : null;
   const run = run0 && !adbCheckRunDates(start, n, run0) ? run0 : null;   // 期間から外れた記録は今月の分に数えない
-  const cancelled = r.phase === 'cancelled';
+  const cancelled = r.phase === 'cancelled' && snsClosed(r);
   const pay = adbPayInfo(r, today);
   const issues = [];
   if (r.ad_start && !start) issues.push('配信開始日の形が正しくない（顧客ページで直してください）');
   if (start && r.ad_stop && String(r.ad_stop) < start) issues.push('配信停止日が配信開始日より前になっている');
-  if (st === 'nostop') issues.push(cancelled ? '解約したのに配信停止日が入っていない' : 'SNS広告の受注が無くなったのに配信停止日が入っていない');
+  if (st === 'nostop') issues.push(cancelled || r.phase === 'cancelled' ? '解約したのに配信停止日が入っていない' : 'SNS広告の受注が無くなったのに配信停止日が入っていない');
   if (pay.overdue.length) issues.push(`未入金 ${pay.overdue.length}件（期限 ${adbMd(pay.overdue[0].due)}）`);
   // 継続中は次の1件しか請求に出ないので、最後の月費の入金から日が空いていたら知らせる
   if (pay.monthly && !cancelled && st === 'on' && pay.lastBase && String(pay.lastBase.paid) < adbAddDays(today, -40) && !pay.overdue.length && !(paydaysOf(r).length && pay.next)) issues.push(`最後の入金（${adbMd(pay.lastBase.paid)}）から1か月以上たっている`);
