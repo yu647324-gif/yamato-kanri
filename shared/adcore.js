@@ -105,6 +105,14 @@ export function chargesOf(rec) {
     ? { ...x, id: m[1], type: CHARGE_TYPES[x.type] ? x.type : 'other', label: ((typeof x.label === 'string' && x.label) || CHARGE_TYPES[x.type] || 'その他の請求').slice(0, 60), amount: yenInt(x.amount), due: dayOr(x.due), paid_date: dayOr(x.paid_date), n: Number(x.n) || 0 } : null; })
     .filter(Boolean).sort((x, y) => x.n - y.n || (x.id < y.id ? -1 : 1));
 }
+// ---- 返金 ---- 取引先に refund_<id> = { amount, due（返金する予定日）, done_date（返金した日）, method, reason, n } で持つ。入金の記録には触らない
+const REFUND_KEY = /^refund_([a-z0-9]{1,24})$/;
+export const REFUND_METHODS = { bank: '銀行振込', stripe: 'Stripe', cash: '現金', other: 'その他' };
+export function refundsOf(rec) {
+  return Object.keys(rec || {}).map(k => { const m = REFUND_KEY.exec(k), x = rec[k]; return m && x && typeof x === 'object' && yenInt(x.amount)
+    ? { id: m[1], amount: yenInt(x.amount), due: dayOr(x.due), done_date: dayOr(x.done_date), method: Object.hasOwn(REFUND_METHODS, x.method) ? x.method : 'other', reason: typeof x.reason === 'string' ? x.reason.slice(0, 300) : '', n: Number(x.n) || 0 } : null; })
+    .filter(Boolean).sort((x, y) => x.n - y.n || (x.id < y.id ? -1 : 1));
+}
 function chargePayments(rec) {
   return chargesOf(rec).map(x => ({ kind: x.label, amount: x.amount, due: x.due, paid: x.paid_date, isPaid: !!x.paid_date, key: `c:${x.id}`, monthIndex: 0, charge: true, chargeId: x.id }));
 }

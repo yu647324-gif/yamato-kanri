@@ -901,9 +901,26 @@ tbody tr:last-child td { border-bottom: none; }
 .order-sub { font-size: 12px; color: var(--text2); margin-top: 4px; line-height: 1.6; overflow-wrap: anywhere; }
 
 /* 取引先ページのタブ（詳細 / 制作） */
-.rec-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin: 6px 0 4px; }
-.rec-tab { background: none; border: none; border-bottom: 2px solid transparent; color: var(--text2); padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
-.rec-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.rec-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.rec-grid { display: grid; }
+#recordWrap[data-tab="base"] [data-sec]:not([data-sec~="base"]), #recordWrap[data-tab="pay"] [data-sec]:not([data-sec~="pay"]), #recordWrap[data-tab="ad"] [data-sec]:not([data-sec~="ad"]), #recordWrap[data-tab="end"] [data-sec]:not([data-sec~="end"]), #recordWrap[data-tab="log"] [data-sec]:not([data-sec~="log"]) { display: none; }
+#recordWrap[data-tab="end"] .rec-side, #recordWrap[data-tab="works"] .rec-side, #recordWrap[data-tab="history"] .rec-side, #recordWrap[data-tab="ad"] .rec-main { display: none; }
+#recordWrap[data-tab="end"] .rec-grid, #recordWrap[data-tab="works"] .rec-grid, #recordWrap[data-tab="history"] .rec-grid, #recordWrap[data-tab="ad"] .rec-grid { grid-template-columns: minmax(0, 1fr); }
+.ng-banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: #dc2626; color: #fff; border-radius: 8px; padding: 14px 16px; margin: 0 0 14px; }
+.ng-banner b { font-size: 26px; line-height: 1.2; letter-spacing: 2px; }
+.ng-banner .ng-why { flex: 1 1 200px; min-width: 0; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.ng-banner button { min-height: 44px; padding: 0 14px; border: 1px solid #fff; border-radius: 6px; background: transparent; color: #fff; font-weight: 700; font-family: inherit; cursor: pointer; }
+.rf-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.rf-sum > div { border: 1px solid var(--border); border-radius: 6px; padding: 10px; font-size: 12px; color: var(--text2); }
+.rf-sum b { display: block; font-size: 17px; color: var(--text); margin-top: 2px; overflow-wrap: anywhere; }
+.rec-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text2); min-height: 44px; padding: 6px 14px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
+.rec-tab.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
+.rec-tab .warn { display: inline-block; min-width: 20px; margin-left: 5px; padding: 0 5px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+@media (max-width: 700px) { .rec-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .rec-tab { position: relative; padding: 6px 2px; font-size: 12px; } .rec-tab .ic { display: block; font-size: 18px; line-height: 1.3; } .rec-tab .warn { position: absolute; top: 2px; right: 4px; } }
+@media (max-width: 360px) { .rec-tab { font-size: 11px; letter-spacing: -.5px; } .rf-sum { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rf-sum > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; } .rf-sum b { margin: 0; } }
+@media (max-width: 700px) { #recordWrap:not([data-tab="base"]):not([data-tab="all"]) .ng-banner { padding: 8px 12px; } #recordWrap:not([data-tab="base"]):not([data-tab="all"]) .ng-banner button { display: none; } }
+/* 基本・全部のほかは、上の見出しを小さくして中身をすぐ見せる */
+#recordWrap:not([data-tab="base"]):not([data-tab="all"]) :is(.rec-flags, .rec-actions > :not(#detailClose)) { display: none; }
 .rec-tab .cnt { font-size: 11px; color: var(--text3); margin-left: 4px; font-weight: 400; }
 /* 制作物 */
 .works-form { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); gap: 8px; margin: 10px 0 14px; }
@@ -1260,7 +1277,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v46</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v47</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1388,7 +1405,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
       </div>
 
       <div class="panel" id="termPanel" style="display:none;">
-        <div class="panel-head"><div class="panel-title"><span class="mono">// CONTRACT END</span>解約の予定が近い・過ぎた契約（月額なし）</div></div>
+        <div class="panel-head"><div class="panel-title"><span class="mono">// CONTRACT END</span>解約の予定・まだ返金していない会社</div></div>
         <div id="termList" class="action-list"></div>
       </div>
 
@@ -1499,6 +1516,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
     <section class="view" id="view-record">
       <div class="rec-missing" id="recordMissing" style="display:none;"></div>
       <div id="recordWrap">
+        <div id="recNg"></div>
         <div class="rec-head">
           <div class="rec-crumb"><a id="recCrumbLink">取引先</a> <span>/</span> <span id="recCrumbName">—</span></div>
           <div class="rec-title-row">
@@ -1520,8 +1538,9 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
             </div>
           </div>
         </div>
+        <div class="rec-tabs" id="recTabs"></div>
         <div class="rec-grid">
-          <div class="rec-main" id="detailWrap"><div class="rec-tabs" id="recTabs"></div><div id="detailBody"></div></div>
+          <div class="rec-main" id="detailWrap"><div id="detailBody"></div></div>
           <div class="rec-side" id="recordSide"></div>
         </div>
         <div style="margin-top:14px;"><button class="btn-action" id="detailCloseBtn">← 一覧へ戻る</button></div>
@@ -1716,7 +1735,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
           <input type="text" id="allSearch" placeholder="🔍 電話番号・屋号・代表者・URLなど" maxlength="100" />
           <div id="allPhoneCheck" class="phone-check" style="display:none;"></div>
           <div id="tkPanel" class="tk-panel" style="display:none;"></div>
-          <select id="allKindFilter" aria-label="種別"><option value="">リード＋取引先すべて</option><option value="lead">リードだけ</option><option value="lead:新規">リード（新規）</option><option value="lead:案件化">リード（案件化）</option><option value="lead:完了">リード（完了・断り）</option><option value="account">取引先（アポ以降）</option><option value="active">契約中</option><option value="cancelled">解約</option><option value="lost">失注・断り</option><option value="dup">重複の候補（同じ電話・同じ屋号）</option></select>
+          <select id="allKindFilter" aria-label="種別"><option value="">リード＋取引先すべて</option><option value="ng">🚫 アポ禁だけ</option><option value="lead">リードだけ</option><option value="lead:新規">リード（新規）</option><option value="lead:案件化">リード（案件化）</option><option value="lead:完了">リード（完了・断り）</option><option value="account">取引先（アポ以降）</option><option value="active">契約中</option><option value="cancelled">解約</option><option value="lost">失注・断り</option><option value="dup">重複の候補（同じ電話・同じ屋号）</option></select>
           <select id="allPhaseFilter"><option value="">全フェーズ</option></select>
           <select id="allTagFilter"><option value="">全タグ</option></select>
           <select id="allCoFilter" aria-label="会社"><option value="">全会社</option><option value="yamato">大和</option><option value="kizuna">絆</option><option value="none">会社未設定</option></select>
@@ -3061,8 +3080,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   PHASES, PHASE_MAP, recKind, inferKind, todayStr, addMonths, fmtDate, PROD_STAGES, PROD_STAGE_KEYS, PROD_MANUAL, PLAN_TYPES, waitingStart, addOrdersOf, addOrderLabel, aoStageOf, aoWaitingStart, paymentsOf, hasSnsAd, adStateOf, ADB_CAP, adbMd, adbCycleStart, adbCycleEnd, adbRunOf, adbRunMonths, adbCheckRunDates, adbCheckRun, adbInfo, ADB_GROUPS, adbParse, makeNameLinker, acctEmailsOf, isAdRecord, adbStateChip, adbOverdueText,
-  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd, termOf, termView, onceContracts
-} from '../shared/adcore.js?v=6';
+  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd, termOf, termView, onceContracts, refundsOf, REFUND_METHODS
+} from '../shared/adcore.js?v=7';
 
 'use strict';
 window.__bootOk();
@@ -3071,7 +3090,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 46;
+const APP_VERSION = 47;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -3168,7 +3187,23 @@ function heatTag(r) {
   return `<span class="heat-tag ${h.cls}" title="燃え度: ${esc(h.tip)}">${k}</span>`;
 }
 // 会社名の横に出す札（会社・燃え度）
-function nameTags(r) { return coTag(r) + heatTag(r) + (r && r.takumiApokin ? ' <span class="tk-ngtag">アポ禁</span>' : '') + (r && liveAfterEnd(r).length ? ' <span class="stage-badge">新しい契約あり</span>' : '') + (r ? termTag(r) : ''); }
+// アポ禁: 手で付けた印（apoNg）が先。無ければ、匠の過去リードから登録した時の印
+const apoNgOf = r => !!r && (r.apoNg && typeof r.apoNg === 'object' ? !!r.apoNg.on : !!r.takumiApokin);
+const apoNgWhy = r => (r && r.apoNg && r.apoNg.on && r.apoNg.reason) ? String(r.apoNg.reason) : '';
+// アポ禁の会社にアポ・架電しようとしたら確かめる（同じ会社で続けて何度も聞かない）
+// 同じ電話番号の別の登録（複製・二重登録）がアポ禁の時も止める
+function ngHit(r) {
+  if (!r || apoNgOf(r)) return r || null;
+  const ts = recTels(r).filter(t => t.length >= 9); if (!ts.length) return null;
+  return state.records.find(o => o.id !== r.id && apoNgOf(o) && recTels(o).some(t => ts.includes(t))) || null;
+}
+function ngPass(rec) {
+  const r = ngHit(rec);
+  if (!r || (state.ngSeen && state.ngSeen.id === r.id && Date.now() - state.ngSeen.at < 600000)) return true;
+  if (!confirm(`🚫 アポ禁です\n\n「${r.name || ''}」${apoNgWhy(r) ? `\n理由: ${apoNgWhy(r)}` : ''}\n\nそれでも進めますか？`)) return false;
+  state.ngSeen = { id: r.id, at: Date.now() }; return true;
+}
+function nameTags(r) { return coTag(r) + heatTag(r) + (apoNgOf(r) ? ' <span class="tk-ngtag">🚫 アポ禁</span>' : '') + (r && liveAfterEnd(r).length ? ' <span class="stage-badge">新しい契約あり</span>' : '') + (r ? termTag(r) : ''); }
 function adTag(r) {
   const st = adStateOf(r);
   if (st === 'before') return `<span class="ad-tag ad-before" title="SNS広告の配信がまだ始まっていません">📢 配信まだ${r.ad_start ? '（' + esc(fmtDate(r.ad_start)) + '〜予定）' : ''}</span>`;
@@ -3479,7 +3514,7 @@ function withPaidDate(rec, key, date) {
   return updated;
 }
 // 分割の項目を外す・写す（受注を置き換える・繰り上げる・コピーする時）
-const isSplitField = k => /^split_[a-z0-9]{1,24}$/.test(k), isChargeField = k => /^charge_[a-z0-9]{1,24}$/.test(k);
+const isSplitField = k => /^split_[a-z0-9]{1,24}$/.test(k), isChargeField = k => /^charge_[a-z0-9]{1,24}$/.test(k), isRefundField = k => /^refund_[a-z0-9]{1,24}$/.test(k);
 const isPaydayField = k => /^payday_\d{1,3}$/.test(k);
 function dropPayday(o) { Object.keys(o).forEach(k => { if (isPaydayField(k)) delete o[k]; }); return o; }
 const dropPlan = o => { dropPayday(dropSplit(o)); delete o.term; return o; };   // 契約に付いた決め事（分割・支払い日・解約の予定）を外す
@@ -3559,18 +3594,28 @@ async function copySecret(t, what) {
   }
 }
 function worksOf(rec) { return Array.isArray(rec && rec.works) ? rec.works.filter(w => w && w.id) : []; }
+// 取引先ページの分け方。ページごとに URL も分かれる（#/account/<id>/pay など）
+const REC_SECS = ['base', 'pay', 'ad', 'end', 'log', 'works', 'history', 'all'];
+function recSecsFor(rec) {
+  const lead = recKind(rec) === 'lead', ad = !lead && hasSnsAd(rec);
+  return REC_SECS.filter(k => k === 'ad' ? ad : k === 'pay' ? !lead || paymentsOf(rec).length > 0 : k === 'end' ? !lead || refundsOf(rec).length > 0 || !!rec.cancel_date || totalReceived(rec) > 0 : true);
+}
+function setRecTab(k) {
+  state.recTab = REC_SECS.includes(k) ? k : 'base'; state.recTabFor = state.detailId;
+  if (currentRoute.type === 'account' || currentRoute.type === 'lead') { currentRoute = { ...currentRoute, sec: state.recTab }; try { history.replaceState(null, '', routeHash(currentRoute)); } catch {} }
+  renderRecordPage();
+}
 function renderRecTabs(rec) {
   const el = document.getElementById('recTabs');
   if (!el) return;
-  const n = worksOf(rec).length;
-  const tab = ['works', 'history'].includes(state.recTab) ? state.recTab : 'detail';
-  el.innerHTML = `<button type="button" class="rec-tab${tab === 'detail' ? ' active' : ''}" data-rtab="detail">📋 詳細</button>
-    <button type="button" class="rec-tab${tab === 'works' ? ' active' : ''}" data-rtab="works">🎬 制作<span class="cnt">${n}</span></button>
-    <button type="button" class="rec-tab${tab === 'history' ? ' active' : ''}" data-rtab="history">🕘 変更履歴</button>`;
-  el.querySelectorAll('[data-rtab]').forEach(b => b.addEventListener('click', () => {
-    state.recTab = b.dataset.rtab; state.workEditId = null;
-    renderRecordPage();
-  }));
+  const n = worksOf(rec).length, lead = recKind(rec) === 'lead', today = todayStr();
+  const secs = recSecsFor(rec), tab = secs.includes(state.recTab) ? state.recTab : 'base';
+  document.getElementById('recordWrap').dataset.tab = tab;
+  const late = paymentsOf(rec).filter(p => !p.isPaid && p.due && p.due < today).length + onceContracts(rec).filter(c => ['over', 'soon'].includes(termView(c.term, today).k)).length;
+  const back = refundsOf(rec).filter(x => !x.done_date).length, warn = { pay: late, end: back };
+  const label = { base: ['📋', '基本'], pay: ['💰', '契約・入金'], ad: ['📢', '広告配信'], end: ['⏹', '解約・返金'], log: ['💬', 'やり取り'], works: ['🎬', `制作<span class="cnt">${n}</span>`], history: ['🕘', '変更履歴'], all: ['📚', '全部'] };
+  el.innerHTML = secs.map(k => `<button type="button" class="rec-tab${tab === k ? ' active' : ''}" data-rtab="${k}" aria-pressed="${tab === k}"><span class="ic">${label[k][0]}</span> ${label[k][1]}${warn[k] ? `<span class="warn">${warn[k]}</span>` : ''}</button>`).join('');
+  el.querySelectorAll('[data-rtab]').forEach(b => b.addEventListener('click', () => { state.workEditId = null; setRecTab(b.dataset.rtab); }));
   if (tab === 'works') renderWorksPanel(rec);
   if (tab === 'history') {
     const body = document.getElementById('detailBody');
@@ -4040,7 +4085,7 @@ function renderAdBoard() {
           <div class="adb-ops">
             ${x.n >= 1 && x.st === 'on' ? `<button type="button" class="btn-action primary" data-adb-edit="${esc(r.id + '|' + x.n)}">${x.run ? '今月の配信を修正' : '今月の配信を記録'}</button>` : ''}
             ${canNext && !(adbRunOf(r, x.n + 1) && !adbCheckRunDates(x.start, x.n + 1, adbRunOf(r, x.n + 1))) ? `<button type="button" class="btn-action" data-adb-edit="${esc(r.id + '|' + (x.n + 1))}">来月（${x.n + 1}か月目）を予定</button>` : ''}
-            <button type="button" class="btn-action" data-adb-open="${esc(r.id)}">顧客ページを開く（入金・停止日・解約${x.once ? 'の予定' : ''}）</button>
+            <button type="button" class="btn-action" data-adb-open="${esc(r.id)}">顧客ページを開く（配信日・停止日${x.once ? '・解約の予定' : ''}）</button>
           </div>
           <div class="adb-acc"><span class="adb-mute">広告アカウントID</span> ${esc(r.ad_account_id || '未入力')} <button type="button" class="adb-link" data-adb-acc="${esc(r.id)}">${r.ad_account_id ? '直す' : '入れる'}</button></div>
           ${editN ? adbFormHtml(r, x.start, editN) : ''}
@@ -4063,7 +4108,7 @@ function renderAdBoard() {
     if (id === (cur.ad_account_id || '')) return;
     try { await withTimeout(saveRecord({ ...cur, ad_account_id: id }), 8000); toast('✓ 保存しました'); } catch (e) { toast('保存に失敗しました', true); }
   }));
-  el.querySelectorAll('[data-adb-open]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.adbOpen)));
+  el.querySelectorAll('[data-adb-open]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.adbOpen, 'ad')));
   el.querySelectorAll('[data-adb-edit]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.adbEdit, [rid, ns] = k.split('|');
     const rec = state.records.find(x => x.id === rid);
@@ -4569,7 +4614,7 @@ async function saveRecord(rec) {
 const MONEY_CONFLICT = 'ほかの人が先に、この取引先の入金・金額・支払い日のどれかを変えました。この入力はまだ取引先に反映されていません。画面を閉じて開き直し、入金を確かめてからもう一度入れてください';
 // お金に関わる項目だけを { 名前: 値 } に並べる（1件目・追加受注・違約金。解約したかも含む）
 function moneyMap(r) {
-  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isPaydayField(k) || k === 'term' || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
+  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isRefundField(k) || isPaydayField(k) || k === 'term' || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
   put(r, ''); if (r && r.phase === 'cancelled') out.cancelled = '1';
   addOrdersOf(r).forEach(o => { out[`x:${o.dealId}`] = '1'; put(o, `x:${o.dealId}:`); });
   return out;
@@ -4669,7 +4714,7 @@ function auditLabel(k) {
   if (k === 'auto_cancelled_at') return '自動解約した日時';
   if (k === 'term') return '解約の予定';
   if (isPaydayField(k)) return `${k.slice(7)}ヶ月目の支払い日`;
-  if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求';
+  if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求'; if (isRefundField(k)) return '返金'; if (k === 'apoNg') return 'アポ禁';
   { const ar = /^ad_run_(\d+)$/.exec(k); if (ar) return `${ar[1]}か月目の配信記録`; }
   if (/^auto_cancel/.test(k)) return '自動解約（' + k.replace(/^auto_cancel(led)?_?/, '') + '）';
   return String(k).slice(0, 40);
@@ -4699,6 +4744,8 @@ function auditValue(k, v) {
   if (isEmptyVal(v)) return '（空）';
   if (k === 'phase') return (PHASE_MAP[v] && PHASE_MAP[v].label) || String(v);
   if (/^ad_run_\d+$/.test(k) && v && typeof v === 'object') return `${v.from || ''}〜${v.to || ''} ¥${Number(v.budget || 0).toLocaleString()}${v.note ? ' ' + String(v.note).slice(0, 40) : ''}`;
+  if (k === 'apoNg' && v && typeof v === 'object') return v.on ? `アポ禁${v.reason ? '（' + String(v.reason).slice(0, 60) + '）' : ''}` : '解除';
+  if (isRefundField(k) && v && typeof v === 'object') return `¥${Number(v.amount || 0).toLocaleString()} ${v.done_date ? v.done_date + ' 返金済み' : v.due ? '予定 ' + v.due : '日付なし'}`;
   if (k === 'term' && v && typeof v === 'object') return v.date || `${v.from === 'ad' ? '配信開始' : '契約スタート'}から${v.months}か月`;
   if (isPaydayField(k) && v && typeof v === 'object') return `${v.date || ''}${v.once ? '（この月だけ）' : v.eom ? 'から毎月末' : 'から毎月'}`;
   if ((isSplitField(k) || isChargeField(k)) && v && typeof v === 'object') return `${v.label ? String(v.label).slice(0, 40) + ' ' : ''}¥${Number(v.amount || 0).toLocaleString()}${v.due ? ' 期限' + v.due : ''}${v.paid_date ? ' 入金' + v.paid_date : ' 未入金'}`;
@@ -5313,7 +5360,14 @@ function getActionItems() {
       const dd = new Date(c.term.end); dd.setHours(0,0,0,0);
       const diff = daysBetween(today, dd);
       if (diff <= 30) items.push({ id: r.id + '_term' + c.dealId, type: 'followup', record: r, date: c.term.end, urgency: diff < 0 ? 'overdue' : diff === 0 ? 'today' : 'upcoming', sortKey: dd.getTime(),
-        term: true, title: `${r.name} 解約の予定`, sub: `${fmtDate(c.term.end)} (${diff > 0 ? `あと${diff}日` : diff ? `${-diff}日過ぎています` : '今日'})` });
+        term: true, sec: 'pay', title: `${r.name} 解約の予定`, sub: `${fmtDate(c.term.end)} (${diff > 0 ? `あと${diff}日` : diff ? `${-diff}日過ぎています` : '今日'})` });
+    });
+    // まだ返金していないお金（予定日の7日前から。予定日が無い物はずっと）
+    refundsOf(r).filter(x => !x.done_date).forEach(x => {
+      const dd = x.due ? new Date(x.due) : today; if (x.due) dd.setHours(0,0,0,0);
+      const diff = daysBetween(today, dd);
+      if (diff <= 7) items.push({ id: r.id + '_rf' + x.id, type: 'payment', record: r, date: x.due || todayStr(), urgency: diff < 0 ? 'overdue' : diff === 0 && x.due ? 'today' : 'upcoming', sortKey: dd.getTime(), refund: true, sec: 'end',
+        title: `${r.name} 返金 ${yenT(x.amount)}`, sub: x.due ? `予定 ${fmtDate(x.due)}` : '返金の予定日が入っていません' });
     });
     // 3ヶ月目入金済の継続意思確認
     if (false) {
@@ -5348,12 +5402,12 @@ function actionItemHTML(item) {
     : item.type === 'payment' ? (item.urgency === 'overdue' ? 'red' : 'orange')
     : item.type === 'm3confirm' ? 'yellow'
     : item.type === 'followup' ? 'green' : '';
-  const icon = item.term ? '⏹' : item.type === 'meeting' ? '📅'
+  const icon = item.term ? '⏹' : item.refund ? '↩' : item.type === 'meeting' ? '📅'
     : item.type === 'payment' ? '💰'
     : item.type === 'm3confirm' ? '🎯'
     : item.type === 'followup' ? '📞' : '⚡';
   const urgencyColor = item.urgency === 'overdue' ? 'var(--red)' : item.urgency === 'today' ? 'var(--orange)' : 'var(--text3)';
-  return `<div class="action-item" data-id="${esc(item.record.id)}">
+  return `<div class="action-item" data-id="${esc(item.record.id)}"${item.sec ? ` data-sec-to="${item.sec}"` : ''}>
     <div class="action-icon ${cls}">${icon}</div>
     <div class="action-body">
       <div class="action-title">${esc(item.title)}</div>
@@ -5364,7 +5418,7 @@ function actionItemHTML(item) {
 }
 function bindActionClick(id) {
   document.getElementById(id).querySelectorAll('.action-item').forEach(el => {
-    el.addEventListener('click', () => openDetail(el.dataset.id));
+    el.addEventListener('click', () => openDetail(el.dataset.id, el.dataset.secTo || undefined));
   });
 }
 
@@ -5425,7 +5479,7 @@ function renderDashboard() {
   renderDashTeam();
 
   // 初期費用だけの契約の、解約の予定（30日前から。無い時は出さない）
-  const termItems = actions.filter(a => a.term);
+  const termItems = actions.filter(a => a.term || a.refund);
   document.getElementById('termPanel').style.display = termItems.length ? '' : 'none';
   document.getElementById('termList').innerHTML = termItems.map(actionItemHTML).join('');
   bindActionClick('termList');
@@ -7112,7 +7166,7 @@ function findDupCandidates(q, excludeId) {
 }
 function dupListHTML(items, pickable) {
   return items.slice(0, 5).map(({ r, reasons }) => `<div style="font-size:12px; margin-top:3px;">・
-      <a class="ext" href="${routeHash({ type: recKind(r) === 'lead' ? 'lead' : 'account', id: r.id })}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>
+      <a class="ext" href="${routeHash({ type: recKind(r) === 'lead' ? 'lead' : 'account', id: r.id })}" target="_blank" rel="noopener noreferrer">${esc(r.name)}</a>${apoNgOf(r) ? ' <span class="tk-ngtag">🚫 アポ禁</span>' : ''}
       （${recKind(r) === 'lead' ? 'リード' : '取引先'}／一致: <strong>${esc(reasons.join('・'))}</strong>）${esc([r.tel, r.mobile].filter(Boolean).join(' / '))}
       ${pickable ? ` <button type="button" class="btn-action" style="padding:2px 8px; min-height:24px; font-size:11px;" data-pickdup="${esc(r.id)}">この会社で報告</button>` : ''}
     </div>`).join('');
@@ -7181,7 +7235,7 @@ function renderPicker(key) {
   p.list.innerHTML = items.map(it => {
     const sub = [it.rep ? '👤 ' + it.rep : '', it.tel, it.mobile, it.email, it.url].filter(Boolean).join(' / ');
     return `<div class="picker-item" data-pick="${esc(it.id)}">
-      <div class="pi-name"><span${it.kindLabel === '解約' ? ' class="name-cancel"' : ''}>${esc(it.name)}</span> ${it.kindLabel === '解約' ? '<span class="cancel-tag">解約</span>' : `<span style="font-weight:400;color:var(--text3);font-size:10px;">${esc(it.kindLabel || '')}</span>`}</div>
+      <div class="pi-name"><span${it.kindLabel === '解約' ? ' class="name-cancel"' : ''}>${esc(it.name)}</span> ${it.rec && apoNgOf(it.rec) ? '<span class="tk-ngtag">🚫 アポ禁</span> ' : ''}${it.kindLabel === '解約' ? '<span class="cancel-tag">解約</span>' : `<span style="font-weight:400;color:var(--text3);font-size:10px;">${esc(it.kindLabel || '')}</span>`}</div>
       ${sub ? `<div class="pi-sub">${esc(sub)}</div>` : ''}
     </div>`;
   }).join('');
@@ -7214,6 +7268,7 @@ initPicker('a-target', {
 });
 function openApoModal(recordId, prefillDate) {
   if (!ensureMe()) return;
+  if (recordId && !ngPass(state.records.find(r => r.id === recordId))) return;
   state.apoBase = null;
   setPickerValue('a-target', recordId || '');
   refreshMemberSelects();
@@ -7325,6 +7380,8 @@ document.getElementById('apoConfirmBtn').addEventListener('click', async () => {
   if (!owner) { toast('アポ取得者を選択してください', true); return; }
   const conflict = apoCheckConflict();
   const tgt = document.getElementById('a-target').value ? state.records.find(r => r.id === document.getElementById('a-target').value) : null;
+  // アポ禁: 選んだ会社、選んでいない時は同じ電話・同じ社名で登録済みの会社も確かめる
+  { const ng = tgt ? tgt : (findDupCandidates({ name, tels: [tel], urls: [] }).find(x => apoNgOf(x.r) && (x.reasons.includes('電話番号') || x.reasons.includes('社名'))) || {}).r; if (ng && !ngPass(ng)) return; }
   const sameSlot = tgt && tgt.meetingDate === `${date}T${time}` &&
     (tgt.meetingEnd || addMinHHMM(time, MEETING_DEFAULT_MIN)) === endTime && inferTool(tgt) === tool;
   if (conflict && !conflict.ok && !sameSlot) { toast(`${tool} の枠が埋まっています。ツールか時間を変えてください`, true); return; }
@@ -8172,6 +8229,7 @@ function openCallModal(customerId) {
   if (!ensureMe()) return;
   const r = state.records.find(x => x.id === customerId);
   if (!r) { toast('対象が見つかりません', true); return; }
+  if (!ngPass(r)) return;
   state.callTargetId = customerId;
   refreshMemberSelects();
   document.getElementById('c-name').textContent = r.name || '—';
@@ -8236,6 +8294,7 @@ async function submitCall(thenApo) {
       // 架電チェック側で既にアポ取得を記録したので、アポ報告側での自動記録は抑止
       state.skipAutoCallLog = true;
       openApoModal(r.id, nextDate || todayStr());
+      if (!apoModal.classList.contains('open')) { state.skipAutoCallLog = false; return; }   // アポ禁の確認で「やめる」
       if (nextTime) {
         document.getElementById('a-time').value = nextTime;
         document.getElementById('a-time').dispatchEvent(new Event('change'));
@@ -8821,12 +8880,12 @@ function parseHash() {
   const parts = h.split('/');
   const a = parts[0], b = parts[1];
   if ((a === 'account' || a === 'lead' || a === 'deal') && b) {
-    try { return { type: a, id: decodeURIComponent(b) }; } catch { return { type: 'tab', name: 'dashboard' }; }
+    try { return { type: a, id: decodeURIComponent(b), ...(a !== 'deal' && REC_SECS.includes(parts[2]) ? { sec: parts[2] } : {}) }; } catch { return { type: 'tab', name: 'dashboard' }; }
   }
   if (ROUTE_TABS.has(a)) return { type: 'tab', name: a };
   return { type: 'tab', name: 'dashboard' };
 }
-function routeHash(r) { return r.type === 'tab' ? `#/${r.name}` : `#/${r.type}/${encodeURIComponent(r.id)}`; }
+function routeHash(r) { return r.type === 'tab' ? `#/${r.name}` : `#/${r.type}/${encodeURIComponent(r.id)}${r.sec && r.sec !== 'base' ? '/' + r.sec : ''}`; }
 function recordUrl(type, id) { return String(location.href).split('#')[0] + routeHash({ type, id }); }
 function navigate(r) {
   const h = routeHash(r);
@@ -8841,15 +8900,15 @@ function applyRoute() {
   if (state.histFor && (r.type === 'tab' || r.id !== state.histFor)) stopHistoryWatch();
   if (r.type === 'tab') showTab(r.name);
   else if (r.type === 'deal') showDealPage(r.id);
-  else showRecordPage(r.id);
+  else showRecordPage(r.id, r.sec);
 }
 window.addEventListener('hashchange', applyRoute);
 
-function openDetail(id) {
+function openDetail(id, sec) {
   const rec = state.records.find(r => r.id === id);
   if (!rec) { toast('この顧客は削除されています', true); return; }
   document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
-  navigate({ type: recKind(rec) === 'lead' ? 'lead' : 'account', id });
+  navigate({ type: recKind(rec) === 'lead' ? 'lead' : 'account', id, sec });
 }
 function openDealPage(id) {
   document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
@@ -8883,7 +8942,9 @@ async function copyRecordLink(type, id) {
 }
 
 // ---------- 取引先 / リード ページ ----------
-function showRecordPage(id) {
+function showRecordPage(id, sec) {
+  if (state.recTabFor !== id || state.recTab !== (sec || 'base')) state.workEditId = null;
+  state.recTab = sec || 'base'; state.recTabFor = id;
   const rec = state.records.find(r => r.id === id);
   const navTab = 'all';
   showOnlyView('record', navTab);
@@ -8916,8 +8977,8 @@ function renderRecordPage() {
   // 制作フォームの打ちかけを、描き直す前に控えておく
   state.workDraft = {};
   ['w-type', 'w-title', 'w-url', 'w-date', 'w-memo', 'w-product', 'w-admin-url', 'w-admin-id', 'w-admin-pass'].forEach(k => { const el = document.getElementById(k); if (el) state.workDraft[k] = el.value; });
-  // 別の会社を開いたら「詳細」タブに戻す
-  if (state.recTabFor !== id) { state.recTab = 'detail'; state.recTabFor = id; state.workEditId = null; }
+  // 別の会社を開いたら「基本」に戻す
+  if (state.recTabFor !== id) { state.recTab = 'base'; state.recTabFor = id; state.workEditId = null; }
   buildDetailBody(id);
   if (draft) { const ta = document.getElementById('newActivityText'); if (ta) ta.value = draft; }
   renderRecTabs(rec);
@@ -8927,7 +8988,7 @@ function renderRecordPage() {
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
   // リード→取引先に昇格した等でURLの種別がズレたら、履歴を増やさずに直す
   if (currentRoute.type !== state.detailKind) {
-    currentRoute = { type: state.detailKind, id: rec.id };
+    currentRoute = { type: state.detailKind, id: rec.id, sec: state.recTab };
     try { history.replaceState(null, '', routeHash(currentRoute)); } catch {}
   }
   document.getElementById('recCrumbLink').textContent = '顧客';
@@ -8943,8 +9004,84 @@ function renderRecordPage() {
   ].filter(Boolean).map(h => `<span class="rm-item">${h}</span>`).join('');
   document.getElementById('recDealBtn').style.display = isLead ? 'none' : '';
   document.title = `${rec.name} | YAMATO CRM`;
+  renderNgBanner(rec);
   renderRecFlags(rec, isLead);
   renderRecordSide(rec);
+}
+// アポ禁の会社は、ページの一番上に大きく出す
+function renderNgBanner(rec) {
+  const el = document.getElementById('recNg'); if (!el) return;
+  const g = rec.apoNg && rec.apoNg.on ? rec.apoNg : null;
+  el.innerHTML = apoNgOf(rec) ? `<div class="ng-banner" role="alert"><b>🚫 アポ禁</b><span class="ng-why">${g ? `${esc(g.reason || '理由なし')}<br>${g.at ? esc(fmtDate(String(g.at).slice(0, 10))) : ''}${g.by ? ' ' + esc(g.by) : ''}` : '匠の過去リードで、アポ禁になっている会社です'}</span><button type="button" id="ngOff">解除する</button></div>` : '';
+  const b = document.getElementById('ngOff'); if (b) b.addEventListener('click', () => openNgFlow(rec, false));
+}
+function openNgFlow(rec, on) {
+  const before = apoNgOf(rec);
+  openFlow(on ? '🚫 アポ禁にする' : 'アポ禁を解除する', `<p class="stage-note"><b>${esc(rec.name)}</b>${on ? '<br>この会社にアポ・架電をしようとすると、止めて確かめます。' : ''}</p>${on ? '<div class="form-group"><label for="ng-reason">理由（任意）</label><textarea id="ng-reason" rows="3" maxlength="300" placeholder="例 二度と電話しないでと言われた"></textarea></div>' : ''}`, on ? 'アポ禁にする' : '解除する', async () => {
+    const cur = state.records.find(r => r.id === rec.id); if (!cur) { alert('この会社が見つかりません'); return true; }
+    if (apoNgOf(cur) !== before) { alert('開いている間に、ほかの人が変えました。画面を確かめてください'); return true; }
+    state.ngSeen = null;
+    const reason = on ? document.getElementById('ng-reason').value.trim().slice(0, 300) : '';
+    return await saveStage(cur, { ...cur, apoNg: { on, reason, at: isoNow(), by: selfName() || '' } }, on ? `🚫 アポ禁にしました${reason ? `: ${reason}` : ''}` : 'アポ禁を解除しました');
+  });
+}
+// ============== 返金 ==============
+function refundsHTML(rec) {
+  if (recKind(rec) === 'lead' && !refundsOf(rec).length && !(totalReceived(rec) > 0)) return '';
+  const xs = refundsOf(rec), can = iCanPay(), got = totalReceived(rec), back = xs.filter(x => x.done_date).reduce((t, x) => t + x.amount, 0), today = todayStr();
+  return `<div class="detail-section" id="refundSec">
+    <div class="detail-section-title">// 返金${xs.length ? `（${xs.length}件）` : ''}</div>
+    <div class="rf-sum"><div>受け取った<b>¥${got.toLocaleString()}</b></div><div>返金した<b>¥${back.toLocaleString()}</b></div><div>差し引き<b>${got < back ? '−' : ''}¥${Math.abs(got - back).toLocaleString()}</b></div></div>
+    ${xs.map(x => `<div class="chg-row"><div class="chg-main"><b>返金</b> <span class="mono">${yenH(x.amount)}</span>　${esc(REFUND_METHODS[x.method])}<br>
+        <span class="status ${x.done_date ? 'paid' : x.due && x.due < today ? 'overdue' : 'pending'}">${x.done_date ? `✓ ${fmtDate(x.done_date)} 返金済み` : x.due ? `${x.due < today ? '⚠ 予定日を過ぎています' : 'これから返金'}（予定 ${fmtDate(x.due)}）` : 'これから返金（予定日なし）'}</span>${x.reason ? `<br><span style="color:var(--text2); font-size:12px; white-space:pre-wrap;">${esc(x.reason)}</span>` : ''}</div>
+        <div class="quick-actions">${can ? x.done_date ? `<button type="button" class="qa unpay" data-stage="refund-undo" data-to="${esc(x.id)}">↩ 返金済みを取消</button>` : `<button type="button" class="qa paid" data-stage="refund-done" data-to="${esc(x.id)}">✓ 返金した</button>` : ''}<button type="button" class="qa" data-stage="refund-edit" data-to="${esc(x.id)}">✏ 直す</button></div></div>`).join('')}
+    <div class="quick-actions"><button type="button" class="qa" data-stage="refund-add">＋ 返金を入れる</button></div>
+    <div class="stage-note">ここは記録です。お金は動きません。会計ノートの出金は、会計ノートで入れてください。</div>
+  </div>`;
+}
+// done: 「返金した」を押した時（返金した日を今日で出す）
+function openRefundFlow(rec, id, done) {
+  const x0 = id ? refundsOf(rec).find(x => x.id === id) : null, key = `refund_${id}`;
+  if (id && !x0) { alert('この返金は見つかりません。画面を開き直してください'); return; }
+  const before = x0 ? stableJson(rec[key]) : '', can = iCanPay(), fixed = !!(x0 && x0.done_date);
+  const html = `<p class="stage-note"><b>${esc(rec.name)}</b>　受け取った合計 <b>${yenH(totalReceived(rec))}</b></p>
+    <div class="form-group"><label for="rf-amount">返金する金額（円・税込）</label><input type="text" inputmode="numeric" id="rf-amount" maxlength="13"${fixed ? ' disabled' : ''}>${fixed ? '<div class="stage-note">返金済みなので、金額と返し方は変えられません。変える時は、先に「返金済みを取消」を押してください。</div>' : ''}</div>
+    <div class="form-group" style="margin-top:10px;"><label for="rf-method">返し方</label><select id="rf-method"${fixed ? ' disabled' : ''}>${Object.entries(REFUND_METHODS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
+    <div class="form-group" style="margin-top:10px;"><label for="rf-due">返金する予定日</label><input type="date" id="rf-due"></div>
+    ${can ? '<div class="form-group" style="margin-top:10px;"><label for="rf-done">返金した日（もう返した時だけ）</label><input type="date" id="rf-done"></div>' : ''}
+    <div class="form-group" style="margin-top:10px;"><label for="rf-reason">理由・メモ（任意）</label><textarea id="rf-reason" rows="3" maxlength="300"></textarea></div>
+    ${x0 && !x0.done_date ? '<div class="sp-tools quick-actions"><button type="button" class="qa cancel" id="rf-del">この返金を消す</button></div>' : ''}`;
+  const $ = k => document.getElementById(k);
+  const same = cur => stableJson(cur[key]) === before;
+  openFlow(done ? '✓ 返金した' : x0 ? '✏ 返金を直す' : '＋ 返金を入れる', html, done ? '返金済みにする' : x0 ? '直す' : '返金を入れる', async () => {
+    const amount = fixed ? x0.amount : yenInput($('rf-amount').value), due = $('rf-due').value, dd = $('rf-done') ? $('rf-done').value : (x0 ? x0.done_date : '');
+    if (!(amount > 0)) { alert('返金する金額を、1円以上の数字で入れてください'); return false; }
+    if ((due && !adbParse(due)) || (dd && !adbParse(dd))) { alert('日付が正しくありません'); return false; }
+    if (done && !dd) { alert('返金した日を入れてください'); return false; }
+    if (fixed && !dd) { alert('まだ返していない事にする時は、「↩ 返金済みを取消」を押してください'); return false; }
+    if (dd && dd > todayStr()) { alert('返金した日が未来になっています。まだの時は、予定日だけ入れてください'); return false; }
+    if (!due && !dd && !confirm('予定日が空です。このままでよいですか？')) return false;
+    const cur = state.records.find(r => r.id === rec.id); if (!cur) { alert('この取引先が見つかりません'); return true; }
+    if (x0 && !same(cur)) { alert('開いている間に、ほかの人がこの返金を変えました。もう一度開いて確かめてください（まだ保存していません）'); return true; }
+    const others = refundsOf(cur).filter(x => x.id !== id), sum = others.reduce((t, x) => t + x.amount, 0) + amount, got = totalReceived(cur);
+    if (sum > got && !confirm(`返金の合計 ¥${sum.toLocaleString()} が、受け取った合計 ¥${got.toLocaleString()} より多くなります。このままでよいですか？`)) return false;
+    const v = { ...(x0 ? cur[key] : {}), amount, method: fixed ? x0.method : $('rf-method').value, due, done_date: dd, reason: $('rf-reason').value.trim().slice(0, 300), n: x0 ? x0.n : Math.max(0, ...others.map(x => x.n)) + 1 };
+    return await saveStage(cur, { ...cur, [x0 ? key : `refund_${newPartId()}`]: v }, `${dd && !(x0 && x0.done_date) ? '↩ 返金しました' : x0 ? '✏ 返金を直しました' : '＋ 返金を入れました'}: ¥${amount.toLocaleString()}（${REFUND_METHODS[v.method]}${dd ? `・${fmtDate(dd)}` : due ? `・予定 ${fmtDate(due)}` : ''}）`);
+  });
+  $('rf-amount').value = x0 ? String(x0.amount) : ''; $('rf-method').value = x0 ? x0.method : 'bank'; $('rf-due').value = x0 ? x0.due : ''; if ($('rf-done')) $('rf-done').value = x0 && x0.done_date ? x0.done_date : done ? todayStr() : ''; $('rf-reason').value = x0 ? x0.reason : '';
+  const del = $('rf-del');
+  if (del) del.addEventListener('click', async () => {
+    if (!confirm(`返金 ¥${x0.amount.toLocaleString()} の記録を消しますか？`)) return;
+    const cur = state.records.find(r => r.id === rec.id); if (!cur) return;
+    if (!same(cur)) { alert('開いている間に、ほかの人がこの返金を変えました。もう一度開いて確かめてください（まだ消していません）'); closeFlow(); return; }
+    const upd = { ...cur }; delete upd[key];
+    if (await saveStage(cur, upd, `🗑 返金の記録を消しました: ¥${x0.amount.toLocaleString()}`) !== false) closeFlow();
+  });
+}
+async function undoRefund(rec, id) {
+  const key = `refund_${id}`, x = refundsOf(rec).find(y => y.id === id); if (!x || !x.done_date || !iCanPay()) return;
+  if (!confirm(`返金 ¥${x.amount.toLocaleString()} を「まだ返していない」に戻しますか？`)) return;
+  await saveStage(rec, { ...rec, [key]: { ...rec[key], done_date: '' } }, `↩ 返金済みを取り消しました: ¥${x.amount.toLocaleString()}`);
 }
 // 会社名の下: 会社（大和/絆）と燃え度（◎○△×）をワンタップで切り替え
 function renderRecFlags(rec, isLead) {
@@ -8952,8 +9089,10 @@ function renderRecFlags(rec, isLead) {
   const co = coOf(rec), ht = heatOf(rec);
   el.innerHTML = `<span class="rec-flag-group"><span class="rec-flag-label">会社</span>${COMPANY_KEYS.map(k => `<button type="button" class="flag-btn ${COMPANIES[k].cls}${co === k ? ' on' : ''}" data-setco="${k}" aria-pressed="${co === k}"${state.flagSaving ? ' disabled' : ''}>${coLabel(k)}</button>`).join('')}</span>` +
     (isLead ? '' : `<span class="rec-flag-group"><span class="rec-flag-label">燃え度</span>${HEATS.map(h => `<button type="button" class="flag-btn ${h.cls}${ht === h.k ? ' on' : ''}" data-setheat="${h.k}" title="${esc(h.tip)}" aria-pressed="${ht === h.k}"${state.flagSaving ? ' disabled' : ''}>${h.k}</button>`).join('')}</span>`) +
+    (apoNgOf(rec) ? '' : '<button type="button" class="flag-btn" id="ngOn">🚫 アポ禁にする</button>') +
     adTag(rec) +
     (isLead ? '' : `<span class="heat-legend">燃え度: ◎とても良い（クロスセルいけそう）／○良い／△注意／×クレーム・炎上しそう</span>`);
+  { const b = document.getElementById('ngOn'); if (b) b.addEventListener('click', () => openNgFlow(rec, true)); }
   el.querySelectorAll('[data-setco]').forEach(b => b.addEventListener('click', () => setRecFlag(rec.id, 'company', coOf(state.records.find(r => r.id === rec.id)) === b.dataset.setco ? '' : b.dataset.setco, el)));
   el.querySelectorAll('[data-setheat]').forEach(b => b.addEventListener('click', () => setRecFlag(rec.id, 'heat', heatOf(state.records.find(r => r.id === rec.id)) === b.dataset.setheat ? '' : b.dataset.setheat, el)));
 }
@@ -8993,8 +9132,8 @@ async function saveAdDates(id) {
     toast(e && e.message === 'timeout' ? '通信待ちです。電波が戻ると保存されます' : '保存できませんでした: ' + ((e && e.message) || ''), true);
   } finally { btn.disabled = false; refreshOpenPage(); }
 }
-function relPanel(title, count, btnHTML, bodyHTML) {
-  return `<div class="panel">
+function relPanel(title, count, btnHTML, bodyHTML, sec) {
+  return `<div class="panel"${sec ? ` data-sec="${sec}"` : ''}>
     <div class="panel-head"><div class="panel-title">${title} <span style="color:var(--text3); font-weight:400;">(${count})</span></div>${btnHTML || ''}</div>
     ${bodyHTML}
   </div>`;
@@ -9067,16 +9206,17 @@ function renderRecordSide(rec) {
         <div><label for="ad-start">配信開始日</label><input type="date" id="ad-start" data-rid="${esc(rec.id)}" value="${esc(sv)}" ${keep && prevS.dataset.dirty === '1' ? 'data-dirty="1"' : ''} /></div>
         <div><label for="ad-stop">配信停止日（止めた時だけ）</label><input type="date" id="ad-stop" data-rid="${esc(rec.id)}" value="${esc(ev)}" ${keep && prevE && prevE.dataset.dirty === '1' ? 'data-dirty="1"' : ''} /></div>
         <button type="button" class="btn-action primary" id="adSaveBtn">保存</button>
-      </div></div>`);
+      </div>${onceContracts(rec).map(c => `<div style="margin-top:12px;">${c.dealId ? `<b>${esc(addOrderLabel(c.o))}</b>` : ''}${termHTML(rec, c.dealId)}<div class="quick-actions">${termBtnHTML(rec, c.dealId)}</div></div>`).join('')}</div>`, 'ad');
   }
   el.innerHTML = adHTML +
-    (isLead ? '' : relPanel('🤝 商談', deals.length, `<button class="btn-action primary" ${small} data-sideact="deal">＋ 商談報告</button>`, dealsHTML)) +
-    (isLead ? '' : relPanel('📄 契約書', ctItems.length, contractFolderBtnHTML(), contractHTML)) +
-    relPanel('✅ TODO（残り）', recTodoOpen.length, `<button class="btn-action" ${small} data-sideact="todo">＋ TODO</button>`, `<div class="todo-side">${todosHTML}</div>`) +
-    relPanel('☎ 架電履歴', calls.length, `<button class="btn-action" ${small} data-sideact="call">☎ 架電</button>`, callsHTML) +
-    relPanel('📅 予定', evs.length, `<button class="btn-action" ${small} data-sideact="event">＋ 予定</button>`, evsHTML) +
-    relPanel('💬 チャッター（全期間）', posts.length, '', postsHTML);
+    (isLead ? '' : relPanel('🤝 商談', deals.length, `<button class="btn-action primary" ${small} data-sideact="deal">＋ 商談報告</button>`, dealsHTML, 'pay base')) +
+    (isLead ? '' : relPanel('📄 契約書', ctItems.length, contractFolderBtnHTML(), contractHTML, 'pay')) +
+    relPanel('✅ TODO（残り）', recTodoOpen.length, `<button class="btn-action" ${small} data-sideact="todo">＋ TODO</button>`, `<div class="todo-side">${todosHTML}</div>`, 'base') +
+    relPanel('☎ 架電履歴', calls.length, `<button class="btn-action" ${small} data-sideact="call">☎ 架電</button>`, callsHTML, 'log') +
+    relPanel('📅 予定', evs.length, `<button class="btn-action" ${small} data-sideact="event">＋ 予定</button>`, evsHTML, 'base') +
+    relPanel('💬 チャッター（全期間）', posts.length, '', postsHTML, 'log');
 
+  el.querySelectorAll('[data-stage]').forEach(b => b.addEventListener('click', () => stageAction(b.dataset.stage, b.dataset.to)));
   bindContractPanel(el);
   chFoldBind(el);
   el.querySelectorAll('.todo-side').forEach(bindTodoRows);
@@ -9331,6 +9471,7 @@ function applyAllFilter() {
   if (f.kind === 'lead') list = list.filter(r => recKind(r) === 'lead');
   else if (/^lead:/.test(f.kind || '')) { const st = f.kind.slice(5); list = list.filter(r => recKind(r) === 'lead' && (r.leadStatus || '新規') === st); }
   else if (f.kind === 'account') list = list.filter(r => recKind(r) !== 'lead');
+  else if (f.kind === 'ng') list = list.filter(r => apoNgOf(r));
   else if (f.kind === 'active') list = list.filter(r => inProgress(r));
   else if (f.kind === 'cancelled') list = list.filter(r => r.phase === 'cancelled');
   else if (f.kind === 'lost') list = list.filter(r => r.phase === 'lost');
@@ -9378,7 +9519,7 @@ function renderPhoneCheck() {
   if (!hits.length) { el.className = 'phone-check ok'; el.innerHTML = '✓ この番号は登録されていません'; return; }
   el.className = 'phone-check ng';
   el.innerHTML = `⚠ この番号は登録済みです（${hits.length}件）。営業電話の前に中身を確認してください<div class="pc-list">` +
-    hits.slice(0, 5).map(r => `<button type="button" class="pc-item" data-pcid="${esc(r.id)}"><span class="${r.phase === 'cancelled' ? 'name-cancel' : ''}">${esc(r.name || '（名前なし）')}</span>${coTag(r)} ／ ${recKind(r) === 'lead' ? 'リード' : esc(phaseInfo(r.phase).label)}${r.lastCallAt ? ' ／ 最後の架電 ' + esc(relativeDate(String(r.lastCallAt).slice(0, 10))) : ''}</button>`).join('') + '</div>';
+    hits.slice(0, 5).map(r => `<button type="button" class="pc-item" data-pcid="${esc(r.id)}"><span class="${r.phase === 'cancelled' ? 'name-cancel' : ''}">${esc(r.name || '（名前なし）')}</span>${coTag(r)}${apoNgOf(r) ? ' <span class="tk-ngtag">🚫 アポ禁</span>' : ''} ／ ${recKind(r) === 'lead' ? 'リード' : esc(phaseInfo(r.phase).label)}${r.lastCallAt ? ' ／ 最後の架電 ' + esc(relativeDate(String(r.lastCallAt).slice(0, 10))) : ''}</button>`).join('') + '</div>';
   el.querySelectorAll('[data-pcid]').forEach(b => b.addEventListener('click', () => openDetail(b.dataset.pcid)));
 }
 // ============== 匠の過去リード（読むだけの取引先） ==============
@@ -9533,6 +9674,7 @@ async function tkAction(kind) {
   try {
     const id = await tkMaterialize(a);
     document.getElementById('tkModal').classList.remove('open');
+    if (a.apokin) state.ngSeen = { id, at: Date.now() };   // 上でもう確かめた
     if (kind === 'apo') openApoModal(id); else openCallModal(id);
   } catch (e) { console.error(e); toast('登録できませんでした: ' + (e.message || ''), true); }
   finally { tkBusy = false; btns.forEach(b => b && (b.disabled = false)); }
@@ -9921,7 +10063,7 @@ function renderPayments() {
   }).join('');
   tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', e => {
     if (e.target.closest('button')) return;
-    openDetail(tr.dataset.id);
+    openDetail(tr.dataset.id, 'pay');
   }));
   tbody.querySelectorAll('[data-act]').forEach(btn => {
     btn.addEventListener('click', () => paymentQuickAction(btn.dataset.rec, btn.dataset.key, btn.dataset.act));
@@ -10045,7 +10187,7 @@ function renderActive() {
       <td>${healthHTML(r)}</td>
     </tr>`;
   }).join('');
-  tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.id)));
+  tbody.querySelectorAll('tr').forEach(tr => tr.addEventListener('click', () => openDetail(tr.dataset.id, 'pay')));
   renderPagination('activePagination', list.length, state.activePage, p => { state.activePage = p; renderActive(); });
 }
 
@@ -10111,10 +10253,10 @@ function buildCalendarEvents() {
         ? { cls: 'recall', time: r.followupTime || '', label: `☎ ${r.name}${r.phase === 'cancelled' ? '（解約）' : ''} 再架電`, id: r.id, kind: 'call', sort: r.followupTime || '51:00', cancel: r.phase === 'cancelled' }
         : { cls: 'followup', time: '', label: `📞 ${r.name}${r.phase === 'cancelled' ? '（解約）' : ''} フォロー`, id: r.id, kind: 'record', sort: '99:00', cancel: r.phase === 'cancelled' });
     }
-    onceContracts(r).forEach(c => { if (c.term.end) add(c.term.end, { cls: 'followup', time: '', label: `⏹ ${r.name} 解約の予定`, id: r.id, sort: '97:00' }); });
+    onceContracts(r).forEach(c => { if (c.term.end) add(c.term.end, { cls: 'followup', time: '', label: `⏹ ${r.name} 解約の予定`, id: r.id, kind: 'pay', sort: '97:00' }); });
     paymentsOf(r).forEach(p => {
       if (p.isPaid || !p.due) return;
-      add(p.due.slice(0,10), { cls: /(^|:)init(~|$)/.test(p.key) ? 'invoice' : 'sub', time: '', label: `💰 ${r.name} ${p.kind}`, id: r.id, sort: '98:00' });
+      add(p.due.slice(0,10), { cls: /(^|:)init(~|$)/.test(p.key) ? 'invoice' : 'sub', time: '', label: `💰 ${r.name} ${p.kind}`, id: r.id, kind: 'pay', sort: '98:00' });
     });
   });
   // 打ち込み式の予定
@@ -10137,7 +10279,7 @@ function bindCalEvents() {
       if (kind === 'event') openEventModal(el.dataset.id, null);
       else if (kind === 'call') openCallModal(el.dataset.id);
       else if (kind === 'meet') openMeetModal(el.dataset.id);
-      else openDetail(el.dataset.id);
+      else openDetail(el.dataset.id, kind === 'pay' ? 'pay' : undefined);
     }));
   // 日付クリックで予定追加
   document.querySelectorAll('[data-caldate]').forEach(el =>
@@ -10952,8 +11094,9 @@ function buildDetailBody(id) {
   const { score, level } = healthScore(rec);
 
   body.innerHTML = `
-    ${rec.phase === 'cancelled' ? prodStepperHTML(rec) : ''}
-    <div class="detail-section">
+    <div data-sec="end">${rec.phase === 'cancelled' ? prodStepperHTML(rec) : inProgress(rec) && PHASE_MAP[rec.phase].group === 'active' ? `<div class="detail-section"><div class="detail-section-title">// 解約</div><div class="stage-note">今は契約中です。</div><div class="quick-actions"><button type="button" class="qa cancel" data-stage="midcancel">⏹ 中途解約</button></div></div>` : ''}
+    ${refundsHTML(rec)}</div>
+    <div class="detail-section" data-sec="base">
       <div class="detail-section-title">// 基本情報</div>
       <div class="detail-row"><div class="label">フェーズ</div><div class="value">${phaseBadge(rec.phase)} <span class="health ${level}" style="margin-left:8px;"><span class="health-bar"><span class="fill" style="width:${score}%"></span></span>健康度 ${score}</span></div></div>
       <div class="detail-row"><div class="label">プラン</div><div class="value">${esc(plan.label)}</div></div>
@@ -10971,7 +11114,7 @@ function buildDetailBody(id) {
       <div class="detail-row"><div class="label">タグ</div><div class="value">${(rec.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join('') || '—'}</div></div>
     </div>
 
-    ${(rec.apo_memo || rec.meet_place || rec.apo_owner) ? `<div class="detail-section">
+    ${(rec.apo_memo || rec.meet_place || rec.apo_owner) ? `<div class="detail-section" data-sec="base">
       <div class="detail-section-title">// アポ報告</div>
       <div class="detail-row"><div class="label">商談予定日</div><div class="value">${rec.meetingDate ? fmtDateTime(rec.meetingDate) + (rec.meetingEnd ? '〜' + esc(rec.meetingEnd) : '') : '—'}</div></div>
       <div class="detail-row"><div class="label">商談方法</div><div class="value">${inferTool(rec) ? toolBadge(inferTool(rec)) : '—'}</div></div>
@@ -10987,16 +11130,16 @@ function buildDetailBody(id) {
 
 
 
-    ${(rec.meetingDate && !(rec.apo_memo || rec.meet_place || rec.apo_owner)) ? `<div class="detail-section">
+    ${(rec.meetingDate && !(rec.apo_memo || rec.meet_place || rec.apo_owner)) ? `<div class="detail-section" data-sec="base">
       <div class="detail-section-title">// 商談</div>
       <div class="detail-row"><div class="label">商談日時</div><div class="value">${fmtDateTime(rec.meetingDate)}</div></div>
     </div>` : ''}
 
-    ${contractCardsHTML(rec, pays, today)}
+    <div data-sec="pay">${contractCardsHTML(rec, pays, today)}
     ${chargesHTML(rec, pays, today)}
     ${kaishuHTML}
-    ${splitHTML}
-    ${pays.length ? `<div class="detail-section">
+    ${splitHTML}</div>
+    ${pays.length ? `<div class="detail-section" data-sec="pay">
       <div class="detail-section-title">// 入金状況${addOrdersOf(rec).length ? `（受注${1 + addOrdersOf(rec).length}件）` : ''}</div>
       <div class="detail-row"><div class="label">サービス</div><div class="value">${esc(rec.service || '—')}</div></div>
       <div class="detail-row"><div class="label">契約開始</div><div class="value">${fmtDate(rec.contract_start)}</div></div>
@@ -11005,24 +11148,24 @@ function buildDetailBody(id) {
     ${quickActionsHTML ? `<div class="quick-actions">${quickActionsHTML}</div>` : ''}
     </div>` : ''}
 
-    ${rec.followupDate ? `<div class="detail-section">
+    ${rec.followupDate ? `<div class="detail-section" data-sec="base">
       <div class="detail-section-title">// フォロー</div>
       <div class="detail-row"><div class="label">次回予定</div><div class="value">${fmtDate(rec.followupDate)} (${relativeDate(rec.followupDate)})</div></div>
     </div>` : ''}
 
-    ${rec.phase === 'cancelled' || rec.cancel_date ? `<div class="detail-section">
+    ${rec.phase === 'cancelled' || rec.cancel_date ? `<div class="detail-section" data-sec="end">
       <div class="detail-section-title">// 解約情報${rec.auto_cancel_done ? ' <span class="ch-type shitsuchu">自動キャンセル</span>' : ''}</div>
       <div class="detail-row"><div class="label">解約日</div><div class="value">${fmtDate(rec.cancel_date)}</div></div>
       <div class="detail-row"><div class="label">理由</div><div class="value">${esc(CANCEL_REASONS[rec.cancel_reason] || rec.cancel_reason || '—')}</div></div>
       <div class="detail-row"><div class="label">詳細</div><div class="value" style="white-space:pre-wrap;">${esc(rec.cancel_detail || '—')}</div></div>
     </div>` : ''}
 
-    ${rec.memo ? `<div class="detail-section">
+    ${rec.memo ? `<div class="detail-section" data-sec="base">
       <div class="detail-section-title">// メモ</div>
       <div style="white-space:pre-wrap; font-size:13px; line-height:1.7; color:var(--text); background:var(--bg); padding:12px; border-radius:3px; border:1px solid var(--border);">${esc(rec.memo)}</div>
     </div>` : ''}
 
-    <div class="detail-section">
+    <div class="detail-section" data-sec="log">
       <div class="detail-section-title">// 対応履歴 / タイムライン</div>
       <div class="timeline-add">
         <textarea id="newActivityText" placeholder="電話した、メール送った、状況など..."></textarea>
@@ -11031,7 +11174,7 @@ function buildDetailBody(id) {
       <div class="timeline-list">${timelineHTML}</div>
     </div>
 
-    <div class="detail-section">
+    <div class="detail-section" data-sec="base">
       <div class="detail-section-title">// 履歴</div>
       <div class="detail-row"><div class="label">登録</div><div class="value mono" style="font-size:12px; color:var(--text3);">${fmtDateTime(rec.createdAt)}</div></div>
       <div class="detail-row"><div class="label">最終更新</div><div class="value mono" style="font-size:12px; color:var(--text3);">${fmtDateTime(rec.updatedAt)}</div></div>
@@ -11358,6 +11501,9 @@ async function stageAction(kind, to) {
   }
   if (kind === 'split') { openSplitFlow(rec, to || ''); return; }
   if (kind === 'term') { openTermFlow(rec, to || ''); return; }
+  if (kind === 'refund-add') { openRefundFlow(rec, ''); return; }
+  if (kind === 'refund-edit' || kind === 'refund-done') { openRefundFlow(rec, to || '', kind === 'refund-done'); return; }
+  if (kind === 'refund-undo') { await undoRefund(rec, to || ''); return; }
   if (kind === 'payday') { openPaydayFlow(rec, to || ''); return; }
   if (kind === 'charge-add') { openChargeFlow(rec, ''); return; }
   if (kind === 'charge-edit') { openChargeFlow(rec, to); return; }
@@ -11826,6 +11972,7 @@ function openMidCancelFlow(rec) {
     const billed = `${left > 0 ? `・初期費用の残り ¥${left.toLocaleString()}` : ''}${pen > 0 ? `・違約金 ¥${pen.toLocaleString()}${penTimes > 1 ? `（${penTimes}回払い）` : ''}` : ''}`;
     const done = await saveStage(cur, upd, `⏹ 中途解約（${fmtDate(d)}・${CANCEL_REASONS[reason] || reason}${billed}）`);
     if (done) postToChatter('manual', `⏹ 中途解約\n【屋号】${cur.name}\n【解約日】${fmtDate(d)}\n【理由】${CANCEL_REASONS[reason] || reason}${upd.cancel_detail ? '\n【詳細】' + upd.cancel_detail : ''}${billed ? '\n【解約後の請求】' + billed.slice(1) : ''}`, { recordId: cur.id, recordName: cur.name });
+    if (done && state.detailId === cur.id && state.recTab === 'pay') setRecTab('end');
     return done;
   });
 }
@@ -11929,7 +12076,7 @@ async function detailQuickAction(act, key) {
   try {
     await saveRecord(updated);
     toast('✓ ' + activityText);
-    { const id = state.detailId; setTimeout(() => { if (state.detailId === id && !document.querySelector('.modal-overlay.open')) openDetail(id); }, 300); }   // 開いた画面を勝手に閉じない
+    { const id = state.detailId; setTimeout(() => { if (state.detailId === id && !document.querySelector('.modal-overlay.open')) openDetail(id, state.recTabFor === id ? state.recTab : undefined); }, 300); }   // 開いた画面を勝手に閉じない
   } catch (e) { alert('失敗: ' + e.message); }
   finally { showLoading(false); paymentBusy = false; }
 }
@@ -11959,7 +12106,7 @@ document.getElementById('detailCloneBtn').addEventListener('click', () => {
   delete cloned.init_paid_date;
   delete cloned.addOrders;
   delete cloned.works;
-  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isPaydayField(k) || k === 'term') delete cloned[k]; });
+  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isRefundField(k) || isPaydayField(k) || k === 'term') delete cloned[k]; });
   delete cloned.primaryDealId;
   delete cloned.m1_paid_date;
   delete cloned.m2_paid_date;
@@ -12183,7 +12330,7 @@ function renderTodo() {
     if (kind === 'event') openEventModal(id, null);
     else if (kind === 'call') openCallModal(id);
     else if (kind === 'meet') openMeetModal(id);
-    else openDetail(id);
+    else openDetail(id, kind === 'pay' ? 'pay' : undefined);
   }));
 }
 function renderTodoDash() {
@@ -13034,7 +13181,7 @@ async function restoreFromAutoBackup(b) {
 }
 document.getElementById('exportCsvBtn').addEventListener('click', () => {
   const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const header = ['ID','屋号','会社','燃え度','広告配信開始','広告配信停止','電話','メール','URL','フェーズ','プラン','契約開始','初期費用(税込)','初期入金日','月費(税込)','m1期限','m1入金','m2期限','m2入金','m3期限','m3入金','合計受領(税込)','タグ','メモ','解約日','解約理由','登録','更新','解約の予定'];
+  const header = ['ID','屋号','会社','燃え度','広告配信開始','広告配信停止','電話','メール','URL','フェーズ','プラン','契約開始','初期費用(税込)','初期入金日','月費(税込)','m1期限','m1入金','m2期限','m2入金','m3期限','m3入金','合計受領(税込)','タグ','メモ','解約日','解約理由','登録','更新','解約の予定','返金した合計','アポ禁'];
   const rows = state.records.map(r => [
     r.id, r.name, coLabel(coOf(r)), heatOf(r), r.ad_start || '', r.ad_stop || '', r.tel, r.email, r.url, phaseInfo(r.phase).label, (PLAN_TYPES[r.planType] || {}).label || '',
     r.contract_start, r.init_amount, initPaidDate(r), r.monthly_amount,
@@ -13042,7 +13189,8 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
     totalReceived(r),
     (r.tags || []).join('|'), r.memo,
     r.cancel_date, CANCEL_REASONS[r.cancel_reason] || r.cancel_reason || '',
-    r.createdAt, r.updatedAt, onceContracts(r).map(c => c.term.end).filter(Boolean).join('|')
+    r.createdAt, r.updatedAt, onceContracts(r).map(c => c.term.end).filter(Boolean).join('|'),
+    refundsOf(r).filter(x => x.done_date).reduce((t, x) => t + x.amount, 0), apoNgOf(r) ? 'アポ禁' : ''
   ]);
   const csv = '\uFEFF' + [header, ...rows].map(row => row.map(escCsv).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
