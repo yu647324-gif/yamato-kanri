@@ -1220,7 +1220,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   recKind, paymentsOf, adStateOf, adbInfo, ADB_CAP, CONTRACT_PHASES, makeNameLinker, matchPayments, acctEmailsOf, adbStateChip, adbOverdueText
-} from './shared/adcore.js?v=5';
+} from './shared/adcore.js?v=6';
 
 'use strict';
 window.__bootOk();
@@ -3786,13 +3786,13 @@ function renderCrmBoard() {
     const l = link(r.adClient); if (l.ids.length !== 1) { loose.push(r); return; }
     if (!meta.has(l.ids[0])) meta.set(l.ids[0], []); meta.get(l.ids[0]).push({ r, exact: l.exact });
   });
-  const G = [['todo', '⚠️ 対応が必要'], ['on', '● 配信中'], ['wait', '配信まだ'], ['stop', '停止・解約']];
+  const G = [['todo', '⚠️ 対応が必要'], ['once', '🎁 初期費用だけ（月額なし）'], ['on', '● 配信中'], ['wait', '配信まだ'], ['stop', '停止・解約']];
   const row = a => {
     const x = a.x, parts = [], st = adbStateChip(x, m.today), od = adbOverdueText(x);
     if (!x.start) parts.push('配信開始日 未入力');
     else if (x.st === 'off') parts.push(`${ymdLabel(x.start)}開始`);
     else if (x.n === 0) parts.push(`${ymdLabel(x.start)}から配信予定`);
-    else parts.push(`<b>${x.n}か月目</b>`, `今月 ${mdLabel(x.cy.from)}〜${mdLabel(x.cy.to)}`, `${ymdLabel(x.start)}開始`);
+    else parts.push(`<b>${x.n}か月目</b>${x.term && x.term.how === 'ad' ? `（全${x.term.months}か月）` : ''}`, `今月 ${mdLabel(x.cy.from)}〜${mdLabel(x.cy.to)}`, `${ymdLabel(x.start)}開始`);
     if (a.stop) parts.push(`停止 ${ymdLabel(a.stop)}`);
     const pay = od ? `<span class="crm-chip bad">${escapeHtml(od)}</span>` : x.pay.last ? `<span class="crm-chip ok">入金 ✓${mdLabel(String(x.pay.last.paid))}（${escapeHtml(x.pay.last.kind)}）</span>` : '<span class="crm-chip">入金の記録なし</span>';
     const mt = (meta.get(a.rid) || []).sort((p, q) => q.r.adMonth.localeCompare(p.r.adMonth)).slice(0, 2).map(y => `${+y.r.adMonth.slice(5)}月 ¥${fmt(y.r.amount)}${y.exact ? '' : `（${y.r.adClient}）`}`).join(' ・ ');
@@ -3800,7 +3800,7 @@ function renderCrmBoard() {
     return `<div class="crm-arow">
       <div class="crm-r1"><b>${escapeHtml(a.client)}</b><span>${right}</span></div>
       <div class="crm-r2">${parts.join(' ・ ')}</div>
-      <div class="crm-chips">${st ? `<span class="crm-chip ${st.cls === 'on' ? 'ok' : st.cls}">${escapeHtml(st.t)}</span>` : ''}${pay}${x.pay.next && !x.pay.overdue.length ? `<span class="crm-chip">次の入金 ${mdLabel(String(x.pay.next.due))}</span>` : ''}${mt ? `<span class="crm-chip">Meta決済 ${escapeHtml(mt)}</span>` : ''}</div>
+      <div class="crm-chips">${x.termView && x.termView.k !== 'over' && x.st !== 'off' ? `<span class="crm-chip${['none', 'soon', 'over'].includes(x.termView.k) ? ' bad' : ''}">${escapeHtml(x.termView.t)}</span>` : ''}${st ? `<span class="crm-chip ${st.cls === 'on' ? 'ok' : st.cls}">${escapeHtml(st.t)}</span>` : ''}${pay}${x.pay.next && !x.pay.overdue.length ? `<span class="crm-chip">次の入金 ${mdLabel(String(x.pay.next.due))}</span>` : ''}${mt ? `<span class="crm-chip">Meta決済 ${escapeHtml(mt)}</span>` : ''}</div>
       ${x.issues.length ? `<div class="crm-issues">${x.issues.map(t => '⚠️ ' + escapeHtml(t)).join('<br>')}</div>` : ''}
     </div>`;
   };

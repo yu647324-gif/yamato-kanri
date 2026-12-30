@@ -1260,7 +1260,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v45</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v46</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1385,6 +1385,11 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
             <tbody id="dashMemberTable"></tbody>
           </table>
         </div>
+      </div>
+
+      <div class="panel" id="termPanel" style="display:none;">
+        <div class="panel-head"><div class="panel-title"><span class="mono">// CONTRACT END</span>解約の予定が近い・過ぎた契約（月額なし）</div></div>
+        <div id="termList" class="action-list"></div>
       </div>
 
       <div class="panel">
@@ -3056,8 +3061,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   PHASES, PHASE_MAP, recKind, inferKind, todayStr, addMonths, fmtDate, PROD_STAGES, PROD_STAGE_KEYS, PROD_MANUAL, PLAN_TYPES, waitingStart, addOrdersOf, addOrderLabel, aoStageOf, aoWaitingStart, paymentsOf, hasSnsAd, adStateOf, ADB_CAP, adbMd, adbCycleStart, adbCycleEnd, adbRunOf, adbRunMonths, adbCheckRunDates, adbCheckRun, adbInfo, ADB_GROUPS, adbParse, makeNameLinker, acctEmailsOf, isAdRecord, adbStateChip, adbOverdueText,
-  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd
-} from '../shared/adcore.js?v=5';
+  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd, termOf, termView, onceContracts
+} from '../shared/adcore.js?v=6';
 
 'use strict';
 window.__bootOk();
@@ -3066,7 +3071,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 45;
+const APP_VERSION = 46;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -3163,7 +3168,7 @@ function heatTag(r) {
   return `<span class="heat-tag ${h.cls}" title="燃え度: ${esc(h.tip)}">${k}</span>`;
 }
 // 会社名の横に出す札（会社・燃え度）
-function nameTags(r) { return coTag(r) + heatTag(r) + (r && r.takumiApokin ? ' <span class="tk-ngtag">アポ禁</span>' : '') + (r && liveAfterEnd(r).length ? ' <span class="stage-badge">新しい契約あり</span>' : ''); }
+function nameTags(r) { return coTag(r) + heatTag(r) + (r && r.takumiApokin ? ' <span class="tk-ngtag">アポ禁</span>' : '') + (r && liveAfterEnd(r).length ? ' <span class="stage-badge">新しい契約あり</span>' : '') + (r ? termTag(r) : ''); }
 function adTag(r) {
   const st = adStateOf(r);
   if (st === 'before') return `<span class="ad-tag ad-before" title="SNS広告の配信がまだ始まっていません">📢 配信まだ${r.ad_start ? '（' + esc(fmtDate(r.ad_start)) + '〜予定）' : ''}</span>`;
@@ -3477,6 +3482,7 @@ function withPaidDate(rec, key, date) {
 const isSplitField = k => /^split_[a-z0-9]{1,24}$/.test(k), isChargeField = k => /^charge_[a-z0-9]{1,24}$/.test(k);
 const isPaydayField = k => /^payday_\d{1,3}$/.test(k);
 function dropPayday(o) { Object.keys(o).forEach(k => { if (isPaydayField(k)) delete o[k]; }); return o; }
+const dropPlan = o => { dropPayday(dropSplit(o)); delete o.term; return o; };   // 契約に付いた決め事（分割・支払い日・解約の予定）を外す
 function dropSplit(o) { Object.keys(o).forEach(k => { if (isSplitField(k)) delete o[k]; }); return o; }
 const isAddOrderKey = key => String(key).startsWith('x:');
 // 入金を記録した時に、取引先のフェーズを動かしてよいか（追加受注・違約金は動かさない。分割は、全部入金された時だけ）
@@ -3519,7 +3525,7 @@ function promoteAddOrder(upd) {
     m2_due: o.m2_due || '', m2_paid_date: o.m2_paid_date || '',
     m3_due: o.m3_due || '', m3_paid_date: o.m3_paid_date || ''
   });
-  dropPayday(dropSplit(upd)); Object.keys(o).forEach(k => { if (isSplitField(k) || isPaydayField(k)) upd[k] = o[k]; });   // 初期費用の分割も、その受注のものを移す
+  dropPlan(upd); Object.keys(o).forEach(k => { if (isSplitField(k) || isPaydayField(k) || k === 'term') upd[k] = o[k]; });   // 初期費用の分割も、その受注のものを移す
   // 4ヶ月目以降の入金・期限も一緒に移す（消すと入金合計が減る）
   Object.keys(upd).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4) delete upd[k]; });
   Object.keys(o).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4 && o[k]) upd[k] = o[k]; });
@@ -3739,7 +3745,7 @@ function kaishuCountedDeals(rec) {
 function clearPrimary(upd) {
   upd.primaryDealId = '';
   ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start', 'orderDate'].forEach(k => { upd[k] = ''; });
-  upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
+  upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPlan(upd);
   if (PHASE_MAP[upd.phase] && PHASE_MAP[upd.phase].group === 'active') { upd.phase = 'appo'; delete upd.prodStage; delete upd.prodStageDates; }
 }
 // 指定の商談を取引先の受注（1件目・追加受注）から外す。入金済みのものは外さない
@@ -3756,7 +3762,7 @@ function unlinkDealsFromOrders(upd, dealIds) {
       upd.primaryDealId = '';
       if (promoteAddOrder(upd)) { done.push(id); return; }
       ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start', 'orderDate'].forEach(k => { upd[k] = ''; });
-      upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
+      upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPlan(upd);
       if (upd.phase === 'order' || upd.phase === 'init_unpaid') upd.phase = 'appo';
       done.push(id);
     }
@@ -4000,7 +4006,7 @@ function renderAdBoard() {
     if (!x.start) parts.push('配信開始日 未入力');
     else if (x.st === 'off') parts.push(`${fmtDate(x.start)}開始`);
     else if (x.n === 0) parts.push(`${fmtDate(x.start)}から配信予定`);
-    else parts.push(`<b>${x.n}か月目</b>`, `今月 ${nw(adbMd(x.cy.from) + '〜' + adbMd(x.cy.to))}`, `${fmtDate(x.start)}開始`);
+    else parts.push(`<b>${x.n}か月目</b>${x.term && x.term.how === 'ad' ? `（全${x.term.months}か月）` : ''}`, `今月 ${nw(adbMd(x.cy.from) + '〜' + adbMd(x.cy.to))}`, `${fmtDate(x.start)}開始`);
     if (r.ad_stop) parts.push(`停止 ${fmtDate(r.ad_stop)}`);
     const od = adbOverdueText(x);
     const payTx = od ? `<span class="adb-chip bad">${esc(od)}</span>` : x.pay.last ? `<span class="adb-chip ok">入金 ✓${adbMd(x.pay.last.paid)}（${esc(x.pay.last.kind)}）</span>` : '<span class="adb-chip">入金の記録なし</span>';
@@ -4020,21 +4026,21 @@ function renderAdBoard() {
         <div class="adb-hsub"><span>${rr ? `配信 ${nw(adbMd(rr.from) + '〜' + adbMd(rr.to))} ・ ¥${rr.budget.toLocaleString()}` : '<span class="adb-mute">まだ記録なし</span>'}</span><button type="button" class="adb-link" data-adb-edit="${esc(r.id + '|' + n)}">${rr ? '修正' : '記録'}</button></div></div>`;
     }
     const editN = adbEditKey && adbEditKey.startsWith(r.id + '|') ? +adbEditKey.split('|')[1] : 0;
-    const canNext = x.n >= 1 && x.st !== 'off' && !x.cancelled;
+    const canNext = x.n >= 1 && x.st !== 'off' && !x.cancelled && !(x.adEnd && adbCycleStart(x.start, x.n + 1) > x.adEnd);
     const open = adbOpen.has(r.id) || editN;
     return `<div class="adb-item adb-${x.group}${x.used > ADB_CAP ? ' over' : ''}" data-rec="${esc(r.id)}">
       <details class="adb-row" data-id="${esc(r.id)}"${open ? ' open' : ''}>
         <summary>
           <span class="adb-r1"><span class="adb-name">${esc(r.name || '(名前なし)')}</span><span class="adb-money">${right}<span class="adb-chev">›</span></span></span>
           <span class="adb-r2">${parts.join(' ・ ')}</span>
-          <span class="adb-r3">${stChip}${payTx}${nextPay}${metaTx}</span>
+          <span class="adb-r3">${x.termView && x.termView.k !== 'over' && x.st !== 'off' ? `<span class="adb-chip${['none', 'soon', 'over'].includes(x.termView.k) ? ' bad' : ''}">${esc(x.termView.t)}</span>` : ''}${stChip}${payTx}${nextPay}${metaTx}</span>
           ${x.issues.length ? `<span class="adb-issues">${x.issues.map(t => `⚠️ ${esc(t)}`).join('<br>')}</span>` : ''}
         </summary>
         <div class="adb-body">
           <div class="adb-ops">
             ${x.n >= 1 && x.st === 'on' ? `<button type="button" class="btn-action primary" data-adb-edit="${esc(r.id + '|' + x.n)}">${x.run ? '今月の配信を修正' : '今月の配信を記録'}</button>` : ''}
             ${canNext && !(adbRunOf(r, x.n + 1) && !adbCheckRunDates(x.start, x.n + 1, adbRunOf(r, x.n + 1))) ? `<button type="button" class="btn-action" data-adb-edit="${esc(r.id + '|' + (x.n + 1))}">来月（${x.n + 1}か月目）を予定</button>` : ''}
-            <button type="button" class="btn-action" data-adb-open="${esc(r.id)}">顧客ページを開く（入金・停止日・解約）</button>
+            <button type="button" class="btn-action" data-adb-open="${esc(r.id)}">顧客ページを開く（入金・停止日・解約${x.once ? 'の予定' : ''}）</button>
           </div>
           <div class="adb-acc"><span class="adb-mute">広告アカウントID</span> ${esc(r.ad_account_id || '未入力')} <button type="button" class="adb-link" data-adb-acc="${esc(r.id)}">${r.ad_account_id ? '直す' : '入れる'}</button></div>
           ${editN ? adbFormHtml(r, x.start, editN) : ''}
@@ -4563,7 +4569,7 @@ async function saveRecord(rec) {
 const MONEY_CONFLICT = 'ほかの人が先に、この取引先の入金・金額・支払い日のどれかを変えました。この入力はまだ取引先に反映されていません。画面を閉じて開き直し、入金を確かめてからもう一度入れてください';
 // お金に関わる項目だけを { 名前: 値 } に並べる（1件目・追加受注・違約金。解約したかも含む）
 function moneyMap(r) {
-  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isPaydayField(k) || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
+  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isPaydayField(k) || k === 'term' || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
   put(r, ''); if (r && r.phase === 'cancelled') out.cancelled = '1';
   addOrdersOf(r).forEach(o => { out[`x:${o.dealId}`] = '1'; put(o, `x:${o.dealId}:`); });
   return out;
@@ -4661,6 +4667,7 @@ function auditLabel(k) {
   let m = /^m(\d+)_(paid_date|due)$/.exec(k);
   if (m) return `${m[1]}ヶ月目の${m[2] === 'due' ? '期限' : '入金日'}`;
   if (k === 'auto_cancelled_at') return '自動解約した日時';
+  if (k === 'term') return '解約の予定';
   if (isPaydayField(k)) return `${k.slice(7)}ヶ月目の支払い日`;
   if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求';
   { const ar = /^ad_run_(\d+)$/.exec(k); if (ar) return `${ar[1]}か月目の配信記録`; }
@@ -4692,6 +4699,7 @@ function auditValue(k, v) {
   if (isEmptyVal(v)) return '（空）';
   if (k === 'phase') return (PHASE_MAP[v] && PHASE_MAP[v].label) || String(v);
   if (/^ad_run_\d+$/.test(k) && v && typeof v === 'object') return `${v.from || ''}〜${v.to || ''} ¥${Number(v.budget || 0).toLocaleString()}${v.note ? ' ' + String(v.note).slice(0, 40) : ''}`;
+  if (k === 'term' && v && typeof v === 'object') return v.date || `${v.from === 'ad' ? '配信開始' : '契約スタート'}から${v.months}か月`;
   if (isPaydayField(k) && v && typeof v === 'object') return `${v.date || ''}${v.once ? '（この月だけ）' : v.eom ? 'から毎月末' : 'から毎月'}`;
   if ((isSplitField(k) || isChargeField(k)) && v && typeof v === 'object') return `${v.label ? String(v.label).slice(0, 40) + ' ' : ''}¥${Number(v.amount || 0).toLocaleString()}${v.due ? ' 期限' + v.due : ''}${v.paid_date ? ' 入金' + v.paid_date : ' 未入金'}`;
   if (k === 'company') return coLabel(v) || String(v);
@@ -5299,6 +5307,14 @@ function getActionItems() {
           title: `💰 ${r.name} ${p.kind}入金期限`, sub: `${yenT(p.amount)} · ${fmtDate(p.due)} (${relativeDate(p.due)})` });
       }
     });
+    // 初期費用だけの契約の、解約の予定（30日前から）
+    onceContracts(r).forEach(c => {
+      if (!c.term.end) return;
+      const dd = new Date(c.term.end); dd.setHours(0,0,0,0);
+      const diff = daysBetween(today, dd);
+      if (diff <= 30) items.push({ id: r.id + '_term' + c.dealId, type: 'followup', record: r, date: c.term.end, urgency: diff < 0 ? 'overdue' : diff === 0 ? 'today' : 'upcoming', sortKey: dd.getTime(),
+        term: true, title: `${r.name} 解約の予定`, sub: `${fmtDate(c.term.end)} (${diff > 0 ? `あと${diff}日` : diff ? `${-diff}日過ぎています` : '今日'})` });
+    });
     // 3ヶ月目入金済の継続意思確認
     if (false) {
       const m3PaidDate = r.m3_paid_date;
@@ -5332,7 +5348,7 @@ function actionItemHTML(item) {
     : item.type === 'payment' ? (item.urgency === 'overdue' ? 'red' : 'orange')
     : item.type === 'm3confirm' ? 'yellow'
     : item.type === 'followup' ? 'green' : '';
-  const icon = item.type === 'meeting' ? '📅'
+  const icon = item.term ? '⏹' : item.type === 'meeting' ? '📅'
     : item.type === 'payment' ? '💰'
     : item.type === 'm3confirm' ? '🎯'
     : item.type === 'followup' ? '📞' : '⚡';
@@ -5407,6 +5423,12 @@ function renderDashboard() {
 
   const actions = getActionItems();
   renderDashTeam();
+
+  // 初期費用だけの契約の、解約の予定（30日前から。無い時は出さない）
+  const termItems = actions.filter(a => a.term);
+  document.getElementById('termPanel').style.display = termItems.length ? '' : 'none';
+  document.getElementById('termList').innerHTML = termItems.map(actionItemHTML).join('');
+  bindActionClick('termList');
 
   // 3ヶ月アラート
   const m3Alerts = actions.filter(a => a.type === 'm3confirm');
@@ -7785,7 +7807,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           replacedPrimary = true;
           upd.primaryDealId = '';
           ['init_due', 'init_paid_date', 'm1_due', 'm1_paid_date', 'm2_due', 'm2_paid_date', 'm3_due', 'm3_paid_date', 'contract_start'].forEach(k => { upd[k] = ''; });
-          upd.init_amount = 0; upd.monthly_amount = 0; upd.taxIn = false; dropPayday(dropSplit(upd));
+          upd.init_amount = 0; upd.monthly_amount = 0; upd.taxIn = false; dropPlan(upd);
         }
         act.unshift({ at: isoNow(), type: 'system', text: `🔁 契約変更: 「${replaceDeal.dealName}」(初期${yenQ(replaceDeal.amount_init, !!replaceDeal.taxChecked)}/月${yenQ(replaceDeal.amount_monthly, !!replaceDeal.taxChecked)}) → 「${dealName}」(初期${yenQ(init, !!deal.taxChecked)}/月${yenQ(monthly, !!deal.taxChecked)}) (${sales})` });
       }
@@ -7861,6 +7883,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         if (!stayEnded && !(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && customer.phase !== 'order')) upd.phase = 'order';
         // 受注日は商談の「受注日・失注日」に合わせる（商談側で直したらダッシュボードにも反映）
         upd.orderDate = closeDate || customer.orderDate || startDay;
+        if (!stayEnded && !(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active')) delete upd.term;   // 前の契約の「解約の予定」を、新しい受注に付けない
         if (!stayEnded) { upd.lost_reason = ''; upd.lost_date = ''; upd.lost_detail = ''; }
         // 1件目の金額が税込で入った印は「取引先にまだ金額が無かった」時だけ
         // 1件目の金額はこの商談の金額で丸ごと置き換わるので、印も商談に合わせる
@@ -7921,7 +7944,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           upd.phase = 'appo'; upd.orderDate = ''; upd.primaryDealId = '';
           // 入金予定（金額・期限）も消す。残すと商談中なのに「未入金」が出続ける
           ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start'].forEach(k => { upd[k] = ''; });
-          upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
+          upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPlan(upd);
           delete upd.prodStage; delete upd.prodStageDates;   // 受注後の進み具合も消す（受注し直したら最初から）
           act.unshift({ at: isoNow(), type: 'system', text: `↩ 受注を取り消し → 商談中に戻しました (${sales})` });
         } else if (prevWin && !existingAdd && hasAnyPayment(customer)) {
@@ -10088,6 +10111,7 @@ function buildCalendarEvents() {
         ? { cls: 'recall', time: r.followupTime || '', label: `☎ ${r.name}${r.phase === 'cancelled' ? '（解約）' : ''} 再架電`, id: r.id, kind: 'call', sort: r.followupTime || '51:00', cancel: r.phase === 'cancelled' }
         : { cls: 'followup', time: '', label: `📞 ${r.name}${r.phase === 'cancelled' ? '（解約）' : ''} フォロー`, id: r.id, kind: 'record', sort: '99:00', cancel: r.phase === 'cancelled' });
     }
+    onceContracts(r).forEach(c => { if (c.term.end) add(c.term.end, { cls: 'followup', time: '', label: `⏹ ${r.name} 解約の予定`, id: r.id, sort: '97:00' }); });
     paymentsOf(r).forEach(p => {
       if (p.isPaid || !p.due) return;
       add(p.due.slice(0,10), { cls: /(^|:)init(~|$)/.test(p.key) ? 'invoice' : 'sub', time: '', label: `💰 ${r.name} ${p.kind}`, id: r.id, sort: '98:00' });
@@ -11141,6 +11165,21 @@ function splitBtnHTML(o, dealId) {
   if (!splitPartsOf(o).length && !(Number(o.init_amount) > 0) || (initPaidDate(o) && splitGap(o) >= 0)) return '';
   return `<button type="button" class="qa" data-stage="split" data-to="${esc(dealId)}">${splitPartsOf(o).length ? '✏ 分割を直す' : '➗ 初期費用を分割する'}</button>`;
 }
+// 初期費用だけの契約の、解約の予定
+function termHTML(rec, dealId) {
+  const c = onceContracts(rec).find(x => x.dealId === dealId); if (!c) return '';
+  const v = termView(c.term, todayStr()), bad = ['none', 'soon', 'over'].includes(v.k);
+  return `<div class="stage-note term-line"${bad ? ' style="color:var(--red);"' : ''}>${bad ? '⚠ ' : '📅 '}${esc(v.t)}${c.term.months && c.term.end ? `（${c.term.how === 'ad' ? '配信開始' : '契約スタート'}から${c.term.months}か月）` : ''}${v.k === 'over' ? '。解約するか、予定を直してください' : ''}</div>`;
+}
+function termBtnHTML(rec, dealId) {
+  const c = onceContracts(rec).find(x => x.dealId === dealId);
+  return c ? `<button type="button" class="qa" data-stage="term" data-to="${esc(dealId)}">📅 解約の予定を${c.term.set ? '直す' : '入れる'}</button>` : '';
+}
+// 終わりが近い・過ぎた契約の札（一覧の名前の横）
+function termTag(r) {
+  const v = onceContracts(r).map(c => termView(c.term, todayStr())).filter(x => x.k === 'soon' || x.k === 'over').sort((a, b) => a.left - b.left)[0];
+  return v ? ` <span class="ad-tag ad-before">⏰ ${esc(v.k === 'over' ? '解約の予定を過ぎています' : v.t)}</span>` : '';
+}
 // 月額の支払い日を変えるボタン（未入金の月がある時だけ）
 function paydayBtnHTML(o, dealId, list) {
   if (!list.some(p => p.monthIndex > 0 && !p.isPaid)) return '';
@@ -11178,14 +11217,16 @@ function contractCardsHTML(rec, pays, today) {
       <div class="ord-meta">${rec.orderDate ? esc(fmtDate(rec.orderDate)) + '受注 ・ ' : ''}初期${yenH(rec.init_amount)} ・ 月${yenH(rec.monthly_amount)}${paySumHTML(prim, today)}</div>
       ${ended ? '' : prodStepperHTML(rec).replace('detail-section stage-box', 'ord-stage').replace('<div class="detail-section-title">// 受注後の進み具合', '<div class="ord-sub">受注後の進み具合')}
       ${payTilesHTML(prim, today)}
-      ${splitWarnHTML(rec, ended)}${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}${ended ? '' : splitBtnHTML(rec, '') + paydayBtnHTML(rec, '', prim)}</div>` : ''}
+      ${termHTML(rec, '')}
+      ${splitWarnHTML(rec, ended)}${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}${ended ? '' : splitBtnHTML(rec, '') + paydayBtnHTML(rec, '', prim) + termBtnHTML(rec, '')}</div>` : ''}
     </div>`);
   }
   addOrdersOf(rec).forEach(o => {
     const op = pays.filter(p => p.addOrder && p.dealId === o.dealId);
     const aoEnded = ended && !aoAfterEnd(rec, o), off = aoEnded || !!o.cancelled_date;
     const monthly = Number(o.monthly_amount) > 0;
-    const aoBtn = (!monthly && !aoAfterEnd(rec, o)) || aoEnded ? '' : o.cancelled_date
+    // 月額の無い契約も、終わりがあるので解約できる
+    const aoBtn = aoEnded ? '' : o.cancelled_date
       ? `<button class="qa unpay" data-act="ao-uncancel" data-key="${esc(o.dealId)}">↩ この契約の解約を取消（${esc(fmtDate(o.cancelled_date))}解約）</button><button type="button" class="qa" data-stage="ao-date" data-to="${esc(o.dealId)}">✏ 解約日を直す</button>`
       : `<button class="qa unpay" data-act="ao-cancel" data-key="${esc(o.dealId)}">⏹ この契約${monthly ? `（月${yenH(o.monthly_amount)}）` : ''}を解約</button>`;
     cards.push(`<div class="ord-card${off ? ' ord-end' : ''}">
@@ -11193,7 +11234,8 @@ function contractCardsHTML(rec, pays, today) {
       <div class="ord-meta">${o.orderDate ? esc(fmtDate(o.orderDate)) + '受注 ・ ' : ''}初期${yenH(o.init_amount)} ・ 月${yenH(o.monthly_amount)}${paySumHTML(op, today)}</div>
       ${aoStepperHTML(rec, o)}
       ${payTilesHTML(op, today)}
-      ${splitWarnHTML(o, off)}${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${off ? '' : splitBtnHTML(o, o.dealId)}${paydayBtnHTML(o, o.dealId, op)}${aoBtn}</div>` : ''}
+      ${termHTML(rec, o.dealId)}
+      ${splitWarnHTML(o, off)}${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${off ? '' : splitBtnHTML(o, o.dealId)}${paydayBtnHTML(o, o.dealId, op)}${termBtnHTML(rec, o.dealId)}${aoBtn}</div>` : ''}
     </div>`);
   });
   const old = state.deals.filter(d => d.customerId === rec.id && d.dealPhase === 'changed');
@@ -11315,6 +11357,7 @@ async function stageAction(kind, to) {
     return;
   }
   if (kind === 'split') { openSplitFlow(rec, to || ''); return; }
+  if (kind === 'term') { openTermFlow(rec, to || ''); return; }
   if (kind === 'payday') { openPaydayFlow(rec, to || ''); return; }
   if (kind === 'charge-add') { openChargeFlow(rec, ''); return; }
   if (kind === 'charge-edit') { openChargeFlow(rec, to); return; }
@@ -11373,6 +11416,44 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function evenParts(total, n) { const b = Math.floor(total / n); return Array.from({ length: n }, (_, i) => i === n - 1 ? total - b * (n - 1) : b); }
 const yenInput = v => { const t = String(v == null ? '' : v).normalize('NFKC').replace(/[,，¥\s円]/g, ''); return /^\d{1,9}$/.test(t) ? Number(t) : NaN; };
 const SPLIT_LIMIT = 24;
+// 初期費用だけの契約の、解約の予定（配信開始・契約スタートから何か月、または日付）
+function openTermFlow(rec, dealId) {
+  const pick = r => dealId ? addOrdersOf(r).find(o => o.dealId === dealId) : r, o0 = pick(rec); if (!o0) return;
+  const t0 = o0.term && typeof o0.term === 'object' ? o0.term : {}, ads = hasSnsAd(rec), sig = stableJson(o0.term || null), had = termOf(rec, o0).set;
+  const html = `<p class="stage-note"><b>${esc(rec.name)}</b>${dealId ? `（${esc(addOrderLabel(o0))}）` : ''}　月額なし・初期費用 <b>${yenH(o0.init_amount)}</b><br>自動では解約しません。30日前から、ホームと会社名の横に出ます。</p>
+    <div class="form-group"><label for="tm-how">決め方</label><select id="tm-how">${ads ? '<option value="ad">配信開始から何か月</option>' : ''}<option value="start">契約スタートから何か月</option><option value="date">日付で決める</option></select></div>
+    <div class="form-group" id="tm-m-box" style="margin-top:10px;"><label for="tm-m">何か月</label><input id="tm-m" type="number" inputmode="numeric" min="1" max="120" step="1" placeholder="例 10"></div>
+    <div class="form-group" id="tm-d-box" style="margin-top:10px;"><label for="tm-d">解約の予定日（この日まで契約）</label><input id="tm-d" type="date"></div>
+    <div class="stage-note" id="tm-prev" role="status" style="margin-top:12px; font-weight:700;"></div>
+    ${had ? '<div class="quick-actions" style="margin-top:8px;"><button type="button" class="qa unpay" id="tm-off">予定を消す</button></div>' : ''}`;
+  const $ = id => document.getElementById(id);
+  const val = () => { const how = $('tm-how').value; if (how === 'date') return adbParse($('tm-d').value) ? { date: $('tm-d').value } : null; const m = Number($('tm-m').value); return Number.isInteger(m) && m >= 1 && m <= 120 ? { from: how, months: m } : null; };
+  const save = async (term, text) => {
+    const cur = state.records.find(r => r.id === rec.id), co = cur && pick(cur);
+    if (!co || stableJson(co.term || null) !== sig || !onceContracts(cur).some(c => c.dealId === dealId)) { alert('開いている間に、ほかの人が契約を変えました。もう一度開いてください（まだ保存していません）'); return true; }
+    const n = { ...co }; if (term) n.term = term; else delete n.term;
+    return await saveStage(cur, dealId ? { ...cur, addOrders: addOrdersOf(cur).map(o => o.dealId === dealId ? n : o) } : n, text);
+  };
+  const tag = dealId ? `（${addOrderLabel(o0)}）` : '';
+  openFlow('📅 解約の予定', html, 'この予定にする', async () => {
+    const t = val(); if (!t) { alert($('tm-how').value === 'date' ? '解約の予定日を入れてください' : '何か月かを、1〜120の数字で入れてください'); return false; }
+    const v = termOf(rec, { ...o0, term: t });
+    if (v.end && v.end < todayStr() && !confirm(`${fmtDate(v.end)} は過ぎた日です。このままでよいですか？`)) return false;
+    return await save(t, `📅 解約の予定${tag}: ${v.end ? fmtDate(v.end) : v.wait + '待ち'}${v.months ? `（${v.how === 'ad' ? '配信開始' : '契約スタート'}から${v.months}か月）` : ''}`);
+  });
+  const draw = () => {
+    const d = $('tm-how').value === 'date'; $('tm-m-box').style.display = d ? 'none' : ''; $('tm-d-box').style.display = d ? '' : 'none';
+    const t = val(), v = t && termOf(rec, { ...o0, term: t });
+    $('tm-prev').textContent = !v ? '' : v.end ? `${fmtDate(v.end)} まで` : v.early ? `${v.early}です。日付を直すか、「日付で決める」にしてください` : `${v.wait}が入ったら、そこから${v.months}か月で決まります`;
+  };
+  $('tm-how').value = t0.date ? 'date' : t0.months ? (t0.from === 'ad' && ads ? 'ad' : 'start') : ads && (dealId ? splitProducts(o0.product) : primaryProductsOf(rec)).some(n => /SNS/i.test(String(n).normalize('NFKC'))) ? 'ad' : 'start';
+  $('tm-m').value = t0.months || ''; $('tm-d').value = t0.date || termOf(rec, o0).end || '';
+  ['tm-how', 'tm-m', 'tm-d'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, draw))); draw();
+  if ($('tm-off')) $('tm-off').addEventListener('click', async () => {
+    const ok = document.getElementById('flowOk'); if (ok.disabled || !confirm('解約の予定を消しますか？')) return;
+    ok.disabled = true; const mine = flowOnOk; try { if (await save(null, `📅 解約の予定を消しました${tag}`) !== false && flowOnOk === mine) closeFlow(); } finally { ok.disabled = false; }
+  });
+}
 // 月額の支払い日: 「この月から毎月この日」か「この月だけ」。契約スタートや編集で期限を作り直しても、ここで決めた日が優先される
 function openPaydayFlow(rec, dealId) {
   const pick = r => dealId ? addOrdersOf(r).find(o => o.dealId === dealId) : r;
@@ -11778,7 +11859,7 @@ async function detailQuickAction(act, key) {
     const o = addOrdersOf(rec).find(x => x.dealId === key);
     if (!o) return;
     if (act === 'ao-cancel') {
-      if (!confirm(`追加受注「${o.dealName || ''}」${Number(o.monthly_amount) > 0 ? `（月${yenT(o.monthly_amount)}）` : ''}を今日付けで解約しますか？\n\n・次回以降の請求は出なくなります\n・入金済みの記録と、最低3ヶ月分の請求は残ります\n・取引先や他の受注には影響しません`)) return;
+      if (!confirm(`追加受注「${o.dealName || ''}」${Number(o.monthly_amount) > 0 ? `（月${yenT(o.monthly_amount)}）` : ''}を今日付けで解約しますか？\n\n${Number(o.monthly_amount) > 0 ? '・次回以降の請求は出なくなります\n・入金済みの記録と、最低3ヶ月分の請求は残ります' : '・入金済みの記録と、まだ入金されていない初期費用の請求は残ります'}\n・取引先や他の受注には影響しません`)) return;
       updated.addOrders = addOrdersOf(rec).map(x => x.dealId === key ? { ...x, cancelled_date: todayStr() } : x);
       activityText = `⏹ 追加受注「${o.dealName || ''}」を解約`;
     } else {
@@ -11878,7 +11959,7 @@ document.getElementById('detailCloneBtn').addEventListener('click', () => {
   delete cloned.init_paid_date;
   delete cloned.addOrders;
   delete cloned.works;
-  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isPaydayField(k)) delete cloned[k]; });
+  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isPaydayField(k) || k === 'term') delete cloned[k]; });
   delete cloned.primaryDealId;
   delete cloned.m1_paid_date;
   delete cloned.m2_paid_date;
@@ -12953,7 +13034,7 @@ async function restoreFromAutoBackup(b) {
 }
 document.getElementById('exportCsvBtn').addEventListener('click', () => {
   const escCsv = v => { const s = String(v == null ? '' : v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const header = ['ID','屋号','会社','燃え度','広告配信開始','広告配信停止','電話','メール','URL','フェーズ','プラン','契約開始','初期費用(税込)','初期入金日','月費(税込)','m1期限','m1入金','m2期限','m2入金','m3期限','m3入金','合計受領(税込)','タグ','メモ','解約日','解約理由','登録','更新'];
+  const header = ['ID','屋号','会社','燃え度','広告配信開始','広告配信停止','電話','メール','URL','フェーズ','プラン','契約開始','初期費用(税込)','初期入金日','月費(税込)','m1期限','m1入金','m2期限','m2入金','m3期限','m3入金','合計受領(税込)','タグ','メモ','解約日','解約理由','登録','更新','解約の予定'];
   const rows = state.records.map(r => [
     r.id, r.name, coLabel(coOf(r)), heatOf(r), r.ad_start || '', r.ad_stop || '', r.tel, r.email, r.url, phaseInfo(r.phase).label, (PLAN_TYPES[r.planType] || {}).label || '',
     r.contract_start, r.init_amount, initPaidDate(r), r.monthly_amount,
@@ -12961,7 +13042,7 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
     totalReceived(r),
     (r.tags || []).join('|'), r.memo,
     r.cancel_date, CANCEL_REASONS[r.cancel_reason] || r.cancel_reason || '',
-    r.createdAt, r.updatedAt
+    r.createdAt, r.updatedAt, onceContracts(r).map(c => c.term.end).filter(Boolean).join('|')
   ]);
   const csv = '\uFEFF' + [header, ...rows].map(row => row.map(escCsv).join(',')).join('\r\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });

@@ -216,6 +216,40 @@ export function keepAfterEnd(base, rec) {
 }
 // 解約した取引先でも、今動いている契約（解約の後に取った受注）
 export const liveAfterEnd = rec => addOrdersOf(rec).filter(o => !o.cancelled_date && aoAfterEnd(rec, o));
+// ---- 解約の予定（月額の無い契約） ---- 買い切りは無いので、初期費用だけの契約にも終わりを決めておく。
+// term = { from: 'ad'（配信開始から）|'start'（契約スタートから）, months } か { date }。取引先（1件目）か追加受注に持つ
+export function termOf(rec, o) {
+  const t = o && o.term && typeof o.term === 'object' ? o.term : null, date = t ? dayOr(t.date) : '';
+  if (date) return { set: true, how: 'date', months: 0, end: date, wait: '' };
+  const months = t && Number.isInteger(t.months) && t.months >= 1 && t.months <= 120 ? t.months : 0;
+  if (!months) return { set: false, how: '', months: 0, end: '', wait: '' };
+  const ad = t.from === 'ad', stage = o.prodStage || '';
+  // 受注より前の配信日は、前の契約の物（再契約）なので数えない
+  const adStart = dayOr(rec.ad_start), since = dayOr(o.orderDate), base = ad ? (adStart && since && adStart < since ? '' : adStart) : stage && stage !== 'started' ? '' : dayOr((o.prodStageDates && o.prodStageDates.started) || o.contract_start || o.orderDate);
+  return { set: true, how: ad ? 'ad' : 'start', months, end: base ? adbCycleEnd(base, months) : '', wait: base ? '' : ad ? 'この契約の配信開始日' : '契約スタート', early: ad && !base && adStart ? `配信開始日（${adbMd(adStart)}）が受注日（${adbMd(since)}）より前` : '' };
+}
+const primaryMonthly = r => !!(PLAN_TYPES[r.planType] || PLAN_TYPES.none).hasMonthly && Number(r.monthly_amount) > 0;
+// 今動いている契約のうち、月額の無い物（初期費用だけ）。o は取引先そのもの（1件目）か追加受注
+export function onceContracts(rec) {
+  if (!rec || recKind(rec) === 'lead') return [];
+  const active = !!PHASE_MAP[rec.phase] && PHASE_MAP[rec.phase].group === 'active', out = [];
+  if (active && !primaryMonthly(rec) && Number(rec.init_amount) > 0) out.push({ dealId: '', o: rec, term: termOf(rec, rec) });
+  addOrdersOf(rec).forEach(o => { if (!o.cancelled_date && (active || aoAfterEnd(rec, o)) && !(Number(o.monthly_amount) > 0) && Number(o.init_amount) > 0) out.push({ dealId: o.dealId, o, term: termOf(rec, o) }); });
+  return out;
+}
+// 動いている月額が1つも無い（初期費用だけで続いている）会社か
+export function onceOnly(rec) {
+  const active = !!PHASE_MAP[rec.phase] && PHASE_MAP[rec.phase].group === 'active';
+  return onceContracts(rec).length > 0 && !(active && primaryMonthly(rec)) && !addOrdersOf(rec).some(o => !o.cancelled_date && (active || aoAfterEnd(rec, o)) && Number(o.monthly_amount) > 0);
+}
+// 解約の予定の見せ方: over=過ぎた / soon=30日以内 / ok / wait=数え始めがまだ / none=未入力
+export function termView(t, today) {
+  if (!t.set) return { k: 'none', t: '解約の予定 未入力' };
+  if (t.early) return { k: 'none', t: `解約の予定が決まりません: ${t.early}` };
+  if (!t.end) return { k: 'wait', t: `解約の予定 ${t.wait}から${t.months}か月（${t.wait}待ち）` };
+  const [y, m, d] = t.end.split('-').map(Number), left = Math.round((Date.UTC(y, m - 1, d) - Date.UTC(...today.split('-').map((v, i) => i === 1 ? v - 1 : +v))) / 864e5), day = `${y}/${m}/${d}`;
+  return left < 0 ? { k: 'over', left, t: `解約の予定（${day}）を過ぎている` } : { k: left <= 30 ? 'soon' : 'ok', left, t: `解約の予定 ${day}${left <= 30 ? left ? `（あと${left}日）` : '（今日）' : ''}` };
+}
 // 追加受注の進み具合（1件目と同じ6段階。v37より前の追加受注は段階の記録が無いので、入金の様子から決める）
 export function aoStageOf(rec, o) {
   if (!rec || !o || o.cancelled_date || ((rec.phase === 'cancelled' || rec.phase === 'lost') && !aoAfterEnd(rec, o))) return '';
@@ -382,6 +416,11 @@ export function adbInfo(r, today) {
   const run0 = n >= 1 ? adbRunOf(r, n) : null;
   const run = run0 && !adbCheckRunDates(start, n, run0) ? run0 : null;   // 期間から外れた記録は今月の分に数えない
   const cancelled = r.phase === 'cancelled' && snsClosed(r);
+  // 初期費用だけの会社: SNS広告の契約の、解約の予定（2つ以上ある時は、急ぐ物から）
+  const once = onceOnly(r), cs = once ? onceContracts(r) : [], sns = cs.filter(c => isSns(c.o)), RANK = { over: 0, soon: 1, none: 2, wait: 3, ok: 4 };
+  const terms = (sns.length ? sns : cs).map(c => ({ term: c.term, tv: termView(c.term, today) })).sort((a, b) => RANK[a.tv.k] - RANK[b.tv.k] || (a.term.end || '9999').localeCompare(b.term.end || '9999'));
+  const term = terms.length ? terms[0].term : null, tv = terms.length ? terms[0].tv : null;
+  const adEnd = terms.length && terms.every(t => t.term.end) ? terms.map(t => t.term.end).sort().pop() : '';   // 配信を続けてよい最後の日
   const pay = adbPayInfo(r, today);
   const issues = [];
   if (r.ad_start && !start) issues.push('配信開始日の形が正しくない（顧客ページで直してください）');
@@ -390,19 +429,22 @@ export function adbInfo(r, today) {
   if (pay.overdue.length) issues.push(`未入金 ${pay.overdue.length}件（期限 ${adbMd(pay.overdue[0].due)}）`);
   // 継続中は次の1件しか請求に出ないので、最後の月費の入金から日が空いていたら知らせる
   if (pay.monthly && !cancelled && st === 'on' && pay.lastBase && String(pay.lastBase.paid) < adbAddDays(today, -40) && !pay.overdue.length && !(paydaysOf(r).length && pay.next)) issues.push(`最後の入金（${adbMd(pay.lastBase.paid)}）から1か月以上たっている`);
-  if (st === 'on' && n >= 1 && !run && !run0) issues.push(`${n}か月目の配信がまだ記録されていない`);
+  if (tv && tv.k === 'over' && st !== 'off') issues.push(`${tv.t}。解約するか、予定を直してください`);
+  if (st === 'on' && n >= 1 && !run && !run0 && !(adEnd && cy.from > adEnd)) issues.push(`${n}か月目の配信がまだ記録されていない`);
   if (run && run.budget > ADB_CAP) issues.push('上限超え');
   // 開始日を直した後などで、記録がその月の期間から外れていたら知らせる
   const outside = start ? adbRunMonths(r).filter(k => { const v = adbRunOf(r, k); return v.from < adbCycleStart(start, k) || v.to > adbCycleEnd(start, k); }) : [];
   if (outside.length) issues.push(`${outside.join('・')}か月目の記録が期間から外れている（配信開始日が変わった？）`);
   let group = 'on';
-  if (issues.length) group = 'todo';
+  if (once && st !== 'off' && !cancelled) group = 'once';   // 月額の無い会社は別枠
+  else if (issues.length) group = 'todo';
   else if (st === 'before') group = 'wait';
   else if (st === 'off') group = 'stop';
-  return { st, start, cy, n, run, cancelled, pay, issues, group, used: run ? run.budget : 0 };
+  return { st, start, cy, n, run, cancelled, pay, issues, group, once, term, termView: tv, adEnd, used: run ? run.budget : 0 };
 }
 export const ADB_GROUPS = [
   ['todo', '⚠️ 対応が必要', '入金・配信の記録・停止日を確かめてください'],
+  ['once', '🎁 初期費用だけ（月額なし）', '月額の無い契約です。解約の予定日まで配信します'],
   ['on', '● 配信中', ''],
   ['wait', '配信まだ', ''],
   ['stop', '停止・解約', ''],
