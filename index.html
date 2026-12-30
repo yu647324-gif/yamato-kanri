@@ -745,6 +745,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   }
+#incomeFeeRow[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -839,7 +840,9 @@
       <form class="add-form" id="incomeForm" novalidate>
         <div class="field"><label class="field-label" for="incomeDate">日付</label><input type="date" id="incomeDate" required /></div>
         <div class="field"><label class="field-label" for="incomeCompany">企業 / 取引先</label><input type="text" id="incomeCompany" list="companyList" placeholder="例: 株式会社サンプル" required maxlength="100" /><datalist id="companyList"></datalist></div>
-        <div class="field"><label class="field-label" for="incomeAmount">金額(円)</label><input type="number" id="incomeAmount" min="1" step="1" placeholder="0" required inputmode="numeric" /></div>
+        <div class="field"><label class="field-label" for="incomeAmount" id="incomeAmountLabel">金額(円)</label><input type="number" id="incomeAmount" min="1" step="1" placeholder="0" required inputmode="numeric" /></div>
+        <div class="field"><label class="field-label" for="incomeMethod">入金の方法</label><select id="incomeMethod"><option value="">振込・現金など（引かない）</option><option value="Stripe">Stripe（手数料3.96%を引く）</option></select></div>
+        <div class="field mem-field" id="incomeFeeRow" hidden><div class="crm-hint" id="incomeFee" role="status"></div></div>
         <div class="field"><label class="field-label" for="incomeNote">メモ</label><input type="text" id="incomeNote" placeholder="(任意)" maxlength="200" /></div>
         <div class="field mem-field"><span class="field-label">関係者（この入金を分ける人）</span><div class="mem-pick" id="incomeMembers"></div></div>
         <button type="submit" class="add-btn" id="incomeSubmitBtn">+ 追加</button>
@@ -1217,7 +1220,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   recKind, paymentsOf, adStateOf, adbInfo, ADB_CAP, CONTRACT_PHASES, makeNameLinker, matchPayments, acctEmailsOf, adbStateChip, adbOverdueText
-} from './shared/adcore.js?v=2';
+} from './shared/adcore.js?v=3';
 
 'use strict';
 window.__bootOk();
@@ -3598,19 +3601,22 @@ function crmLookalike(m, incomes, p) {
   const DAYS = 25, day = t => Math.round(Date.parse(String(t).slice(0, 10) + 'T00:00:00Z') / 864e5), d0 = day(p.paid);
   const hit = (sum, total) => total > 0 && (Math.abs(sum - total) <= 3 || Math.abs(sum - total * (1 - STRIPE_FEE)) <= 3);
   const near = t => Math.abs(day(t) - d0) <= DAYS;
-  const free = incomes.filter(r => !r.crmKey && near(r.date)).map(r => ({ r, ids: m.link(r.company).ids }));
+  // CRMで入金を取り消した・分け直したためにつなぎが切れた記録も候補に入れる（同じお金をもう一度記帳させない）。同じ会社なら日が離れていても見る
+  const live = new Set(m.payments.map(q => q.key)), cut = r => !!r.crmKey && !live.has(r.crmKey), cutHere = r => cut(r) && String(r.crmKey).startsWith(p.rid + '|');
+  const free = incomes.filter(r => (!r.crmKey && near(r.date)) || cutHere(r)).map(r => ({ r, ids: cutHere(r) ? [p.rid] : m.link(r.company).ids }));
   const mine = free.filter(x => x.ids.includes(p.rid)).map(x => x.r), byDay = (a, b) => Math.abs(day(a.date) - d0) - Math.abs(day(b.date) - d0);
   // 1件だけで同じ額。ほかの会社の入金と分かる物は出さない
   const one = [...mine, ...free.filter(x => !x.ids.length).map(x => x.r).sort(byDay)].find(r => hit(Number(r.amount), p.amount));
   if (one) return { type: 'one', recs: [one] };
   const combos = (list, max) => { let out = [[]]; for (const x of list.slice(0, 10)) out = out.concat(out.filter(c => c.length < max).map(c => [...c, x])); return out.filter(c => c.length); };
   const done = new Set(incomes.map(r => r.crmKey).filter(Boolean));
-  const packs = combos(m.payments.filter(q => q.rid === p.rid && q.key !== p.key && !done.has(q.key) && near(q.paid)), 4);
-  for (const r of mine) if (packs.some(c => hit(Number(r.amount), c.reduce((a, q) => a + q.amount, p.amount)))) return { type: 'pack', recs: [r] };
+  const packsOf = far => combos(m.payments.filter(q => q.rid === p.rid && q.key !== p.key && !done.has(q.key) && (far || near(q.paid))), 4);
+  const packs = packsOf(false), packsFar = mine.some(cut) ? packsOf(true) : packs;
+  for (const r of mine) if ((cut(r) ? packsFar : packs).some(c => hit(Number(r.amount), c.reduce((a, q) => a + q.amount, p.amount)))) return { type: 'pack', recs: [r] };
   const parts = combos(mine, 3).find(c => c.length > 1 && hit(c.reduce((a, r) => a + Number(r.amount), 0), p.amount));
   return parts ? { type: 'parts', recs: parts } : null;
 }
-const crmLookText = x => `${{ one: '同じ金額の入金がもうあります', pack: 'ほかの月とまとめて、もう記帳されていそうです', parts: '分けて、もう記帳されていそうです' }[x.type]}：${x.recs.map(r => `${ymdLabel(r.date)} ${r.company} ¥${fmt(r.amount)}`).join(' と ')}`;
+const crmLookText = x => `${{ one: '同じ金額の入金がもうあります', pack: 'ほかの入金とまとめて、もう記帳されていそうです', parts: '分けて、もう記帳されていそうです' }[x.type]}：${x.recs.map(r => `${ymdLabel(r.date)} ${r.company} ¥${fmt(r.amount)}`).join(' と ')}`;
 function crmPayRows(m, incomes) {
   const dismissed = new Set(state.crmDismiss), cutoff = addDaysStr(todayStr(), -90);
   const live = new Map(m.payments.map(p => [p.key, p])), byKey = new Map(), orphans = [];
@@ -3658,7 +3664,7 @@ function renderCrmPayBox() {
       <div class="crm-r2">${p.dupName ? `<span class="crm-hint">同じ名前の会社が2つ以上あります（契約 ${escapeHtml(p.contract || '日付なし')}）</span><br>` : ''}${escapeHtml(p.kind)} ・ CRMの入金日 ${ymdLabel(p.paid)}${rec ? `<br><span class="crm-hint">たぶん記帳済み：${ymdLabel(rec.date)} ${escapeHtml(rec.company)} ¥${fmt(rec.amount)}</span>` : ''}${look ? `<br><span class="crm-hint">⚠️ ${escapeHtml(crmLookText(look))}</span>` : ''}</div>
       <div class="crm-ops">
         ${rec ? `<button type="button" class="add-btn" data-crm-link="${k}" data-rid="${escapeHtml(rec.id)}" data-from="${escapeHtml(rec.crmKey || '')}">この入金と同じ</button>` : ''}
-        ${look && look.type === 'one' ? `<button type="button" class="add-btn" data-crm-link="${k}" data-rid="${escapeHtml(look.recs[0].id)}" data-from="">この入金と同じ</button>` : ''}
+        ${look && look.type === 'one' ? `<button type="button" class="add-btn" data-crm-link="${k}" data-rid="${escapeHtml(look.recs[0].id)}" data-from="${escapeHtml(look.recs[0].crmKey || '')}">この入金と同じ</button>` : ''}
         <button type="button" class="${rec || look ? 'search-clear' : 'add-btn'}" data-crm-open="${k}">${rec || look ? '別の入金として記帳' : '記帳する'}</button>
         <button type="button" class="crm-txt" data-crm-dismiss="${k}">記帳しない</button>
       </div>
@@ -3711,7 +3717,16 @@ function renderCrmPayBox() {
   crmBindForm(m);
 }
 const crmNewDraft = p => ({ key: p.key, Date: p.paid, Method: '振込', Amount: String(p.amount), touched: false, edited: false, dated: false, base: { amount: p.amount, paid: p.paid }, note: '' });
-const crmNet = (p, method) => String(method === 'Stripe' ? Math.round(p.amount * (1 - STRIPE_FEE)) : p.amount);
+// 手入力の入金: Stripe を選んだら、お客さんが払った額から手数料を引いて記帳する
+const stripeNet = gross => Math.round(gross * (1 - STRIPE_FEE));
+function incomeFeeView() {
+  const on = document.getElementById('incomeMethod').value === 'Stripe', g = Number(document.getElementById('incomeAmount').value);
+  document.getElementById('incomeAmountLabel').textContent = on ? 'お客さんが払った額(円・引く前)' : '金額(円)';
+  document.getElementById('incomeFeeRow').hidden = !on;
+  document.getElementById('incomeFee').textContent = !on ? '' : Number.isInteger(g) && g > 0 ? `手数料 ¥${fmt(g - stripeNet(g))} を引いて、¥${fmt(stripeNet(g))} で記帳します` : 'お客さんが払った額を入れると、手数料を引いた額で記帳します';
+}
+['incomeMethod', 'incomeAmount'].forEach(id => { ['input', 'change'].forEach(ev => document.getElementById(id).addEventListener(ev, incomeFeeView)); });
+const crmNet = (p, method) => String(method === 'Stripe' ? stripeNet(p.amount) : p.amount);
 function crmFormHtml(p) {
   const d = crmDraft && crmDraft.key === p.key ? crmDraft : (crmDraft = crmNewDraft(p));
   if (d.base.amount !== p.amount || d.base.paid !== p.paid) {   // 開いている間にCRMが変わった
@@ -4010,6 +4025,9 @@ document.getElementById('incomeForm').addEventListener('submit', async (e) => {
   if (!isValidDateStr(dateVal)) { alert('日付を正しく入力してください'); return; }
   if (!companyVal) { alert('企業/取引先を入力してください'); return; }
   if (!Number.isFinite(amountVal) || amountVal <= 0) { alert('金額(1円以上)を入力してください'); return; }
+  if (document.getElementById('incomeMethod').value === 'Stripe' && (!Number.isInteger(amountVal) || amountVal > 999999999)) { alert('お客さんが払った額を、円の整数で入れてください'); return; }
+  const viaStripe = document.getElementById('incomeMethod').value === 'Stripe', gross = Math.round(amountVal), net = viaStripe ? stripeNet(gross) : gross;
+  if (net <= 0) { alert('手数料を引くと0円になります。金額を確かめてください'); return; }
   const membersVal = pickerValue(document.getElementById('incomeMembers'));
   if (!membersVal.length && !confirmNoMembers('income')) return;
 
@@ -4017,8 +4035,8 @@ document.getElementById('incomeForm').addEventListener('submit', async (e) => {
     id: uid(),
     date: dateVal,
     company: companyVal.slice(0, 200),
-    amount: Math.round(amountVal),
-    note: noteVal.slice(0, 500),
+    amount: net,
+    note: `${noteVal}${viaStripe ? `${noteVal ? ' ' : ''}（Stripe・請求 ¥${fmt(gross)}）` : ''}`.slice(0, 500),
     members: membersVal
   };
 
@@ -4027,7 +4045,7 @@ document.getElementById('incomeForm').addEventListener('submit', async (e) => {
   showLoading(true);
   try {
     await addIncome(rec);
-    document.getElementById('incomeForm').reset();
+    document.getElementById('incomeForm').reset(); incomeFeeView();
     document.getElementById('incomeDate').value = todayStr();
     if (state.view === 'month' && monthOf(rec.date) !== state.selectedMonth) {
       state.selectedMonth = monthOf(rec.date);

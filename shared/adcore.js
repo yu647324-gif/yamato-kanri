@@ -70,6 +70,44 @@ export function waitingStart(rec) {
     && !!PHASE_MAP[rec.phase] && PHASE_MAP[rec.phase].group === 'active';
 }
 export function addOrdersOf(rec) { return Array.isArray(rec && rec.addOrders) ? rec.addOrders.filter(o => o && o.dealId) : []; }
+// ---- 初期費用の分割 ----
+// 1回分ずつ split_<id> = { amount, due, paid_date, n } の項目で持つ（配列にしない: 同時に2人が別の回を入金済みにしても、片方が消えないように）。
+// 1件目は取引先に、追加受注はその受注（addOrders の1件）に付ける。「全部入金されたか」は保存せず、毎回ここで計算する。
+const PART_KEY = /^split_([a-z0-9]{1,24})$/, CHARGE_KEY = /^charge_([a-z0-9]{1,24})$/;
+const yenInt = v => { const x = Math.round(Number(v)); return Number.isSafeInteger(x) && x > 0 ? x : 0; };
+const dayOr = v => (typeof v === 'string' && adbParse(v.slice(0, 10)) ? v.slice(0, 10) : '');   // 実在する日付だけ
+export function splitPartsOf(o) {
+  return Object.keys(o || {}).map(k => { const m = PART_KEY.exec(k), p = o[k]; return m && p && typeof p === 'object' && yenInt(p.amount) ? { id: m[1], amount: yenInt(p.amount), due: dayOr(p.due), paid_date: dayOr(p.paid_date), n: Number(p.n) || 0 } : null; })
+    .filter(Boolean).sort((x, y) => x.n - y.n || (x.id < y.id ? -1 : 1));
+}
+// 初期費用と分割の合計の差（プラス: まだ分けていない残り / マイナス: 分けすぎ）
+export function splitGap(o) { return Math.round(Number(o && o.init_amount) || 0) - splitPartsOf(o).reduce((s, p) => s + p.amount, 0); }
+// 初期費用が全部入金された日（まだなら ''）。分割の時は最後の回の入金日
+export function initPaidDate(o) {
+  const ps = splitPartsOf(o);
+  if (!ps.length) return (o && o.init_paid_date) || '';
+  if (splitGap(o) > 0 || ps.some(p => !p.paid_date)) return '';
+  return ps.map(p => p.paid_date).sort().pop();
+}
+// 初期費用の入金の行（分割なし=1行、分割あり=回数分＋まだ分けていない残り）。key は init / init~<id> / init~rest
+function initPayRows(o, keyBase, suffix, extra) {
+  const ps = splitPartsOf(o), total = Number(o.init_amount) || 0;
+  if (!ps.length) return total > 0 ? [{ kind: `初期費用${suffix}`, amount: total, due: o.init_due || '', paid: o.init_paid_date || '', isPaid: !!o.init_paid_date, key: keyBase, monthIndex: 0, ...extra }] : [];
+  const rows = ps.map((p, i) => ({ kind: `初期費用 ${i + 1}/${ps.length}回目${suffix}`, amount: p.amount, due: p.due, paid: p.paid_date, isPaid: !!p.paid_date, key: `${keyBase}~${p.id}`, monthIndex: 0, split: true, ...extra }));
+  const gap = splitGap(o);
+  if (gap > 0) rows.push({ kind: `初期費用 残り${suffix}`, amount: gap, due: '', paid: '', isPaid: false, key: `${keyBase}~rest`, monthIndex: 0, split: true, ...extra });
+  return rows;
+}
+// ---- 違約金・その他の請求 ---- 取引先に charge_<id> = { type, label, amount, due, paid_date, memo, n } で持つ。解約した後も請求が残る
+export const CHARGE_TYPES = { penalty: '違約金', initrest: '初期費用の残り', extra: '追加作業', other: 'その他' };
+export function chargesOf(rec) {
+  return Object.keys(rec || {}).map(k => { const m = CHARGE_KEY.exec(k), x = rec[k]; return m && x && typeof x === 'object' && yenInt(x.amount)
+    ? { ...x, id: m[1], type: CHARGE_TYPES[x.type] ? x.type : 'other', label: ((typeof x.label === 'string' && x.label) || CHARGE_TYPES[x.type] || 'その他の請求').slice(0, 60), amount: yenInt(x.amount), due: dayOr(x.due), paid_date: dayOr(x.paid_date), n: Number(x.n) || 0 } : null; })
+    .filter(Boolean).sort((x, y) => x.n - y.n || (x.id < y.id ? -1 : 1));
+}
+function chargePayments(rec) {
+  return chargesOf(rec).map(x => ({ kind: x.label, amount: x.amount, due: x.due, paid: x.paid_date, isPaid: !!x.paid_date, key: `c:${x.id}`, monthIndex: 0, charge: true, chargeId: x.id }));
+}
 export function paidMonthsFrom(obj, from) {
   return Object.keys(obj || {}).map(k => /^m(\d+)_paid_date$/.exec(k)).filter(m => m && Number(m[1]) >= from && obj[m[0]]).map(m => Number(m[1])).sort((a, b) => a - b);
 }
@@ -84,10 +122,7 @@ export function addOrderPayments(rec) {
   addOrdersOf(rec).forEach(o => {
     const label = addOrderLabel(o);
     const start = o.contract_start || o.orderDate || todayStr();
-    if (Number(o.init_amount) > 0) list.push({
-      kind: `初期費用（${label}）`, amount: Number(o.init_amount) || 0, due: o.init_due || '',
-      paid: o.init_paid_date || '', isPaid: !!o.init_paid_date, key: `x:${o.dealId}:init`, monthIndex: 0, addOrder: true, dealId: o.dealId
-    });
+    list.push(...initPayRows(o, `x:${o.dealId}:init`, `（${label}）`, { addOrder: true, dealId: o.dealId }));
     if (Number(o.monthly_amount) > 0) {
       const amt = Number(o.monthly_amount) || 0;
       const item = (m, paid) => ({
@@ -115,9 +150,9 @@ export function aoStageOf(rec, o) {
   if (PROD_MANUAL.includes(o.prodStage)) return o.prodStage;
   const init = Number(o.init_amount) > 0, monthly = Number(o.monthly_amount) > 0;
   if (!o.prodStage) {
-    if (paidMonthsFrom(o, 1).length || (monthly && !init) || (!monthly && init && o.init_paid_date) || (monthly && o.m1_due && o.m1_due <= todayStr())) return 'started';
+    if (paidMonthsFrom(o, 1).length || (monthly && !init) || (!monthly && init && initPaidDate(o)) || (monthly && o.m1_due && o.m1_due <= todayStr())) return 'started';
   }
-  return init && !o.init_paid_date ? 'order' : 'init_paid';
+  return init && !initPaidDate(o) ? 'order' : 'init_paid';
 }
 export function aoWaitingStart(rec, o) { return !!o && o.prodStage && o.prodStage !== 'started' && !!aoStageOf(rec, o) && aoStageOf(rec, o) !== 'started'; }
 export function paymentsOf(rec) {
@@ -125,17 +160,8 @@ export function paymentsOf(rec) {
   const plan = PLAN_TYPES[rec.planType] || PLAN_TYPES['none'];
   const start = rec.contract_start || rec.createdAt?.slice(0,10) || todayStr();
 
-  if (plan.hasInit && rec.init_amount > 0) {
-    list.push({
-      kind: '初期費用',
-      amount: Number(rec.init_amount) || 0,
-      due: rec.init_due || '',
-      paid: rec.init_paid_date || '',
-      isPaid: !!rec.init_paid_date,
-      key: 'init',
-      monthIndex: 0
-    });
-  }
+  // 分割で入金済みの回は、プランを変えても消さない（お金の記録）
+  { const rows = initPayRows(rec, 'init', '', {}); list.push(...(plan.hasInit ? rows : rows.filter(p => p.split && p.isPaid))); }
   if (plan.hasMonthly && rec.monthly_amount > 0) {
     [1, 2, 3].forEach(m => {
       const dueField = `m${m}_due`;
@@ -181,7 +207,8 @@ export function paymentsOf(rec) {
   // 解約・失注の案件は「これから払われる予定」ではないので未入金から外す（入金済みの履歴は残す）
   const primary = (rec.phase === 'cancelled' || rec.phase === 'lost') ? list.filter(p => p.isPaid) : list;
   // 追加受注は商談ごとに独立（取引先のフェーズに引きずられない）
-  return primary.concat(addOrderPayments(rec));
+  // 違約金・その他の請求は、解約した後も残す
+  return primary.concat(addOrderPayments(rec), chargePayments(rec));
 }
 // SNS広告を契約しているか（最初の受注・追加受注のどちらでも）
 export function hasSnsAd(r) {
@@ -264,7 +291,7 @@ export function adbPayInfo(r, today) {
   const paid = pays.filter(p => p.isPaid && p.paid).sort((a, b) => S(b.paid).localeCompare(S(a.paid)));
   const upcoming = pays.filter(p => !p.isPaid && p.due && S(p.due) >= today).sort((a, b) => S(a.due).localeCompare(S(b.due)));
   const plan = PLAN_TYPES[r.planType] || PLAN_TYPES.none;
-  return { overdue, last: paid[0] || null, next: upcoming[0] || null, monthly: !!plan.hasMonthly && Number(r.monthly_amount) > 0 };
+  return { overdue, last: paid[0] || null, lastBase: paid.find(p => !p.split && !p.charge) || null, next: upcoming[0] || null, monthly: !!plan.hasMonthly && Number(r.monthly_amount) > 0 };
 }
 // 1社の今の状態をまとめる
 export function adbInfo(r, today) {
@@ -282,7 +309,7 @@ export function adbInfo(r, today) {
   if (st === 'nostop') issues.push(cancelled ? '解約したのに配信停止日が入っていない' : 'SNS広告の受注が無くなったのに配信停止日が入っていない');
   if (pay.overdue.length) issues.push(`未入金 ${pay.overdue.length}件（期限 ${adbMd(pay.overdue[0].due)}）`);
   // 継続中は次の1件しか請求に出ないので、最後の月費の入金から日が空いていたら知らせる
-  if (pay.monthly && !cancelled && st === 'on' && pay.last && String(pay.last.paid) < adbAddDays(today, -40) && !pay.overdue.length) issues.push(`最後の入金（${adbMd(pay.last.paid)}）から1か月以上たっている`);
+  if (pay.monthly && !cancelled && st === 'on' && pay.lastBase && String(pay.lastBase.paid) < adbAddDays(today, -40) && !pay.overdue.length) issues.push(`最後の入金（${adbMd(pay.lastBase.paid)}）から1か月以上たっている`);
   if (st === 'on' && n >= 1 && !run && !run0) issues.push(`${n}か月目の配信がまだ記録されていない`);
   if (run && run.budget > ADB_CAP) issues.push('上限超え');
   // 開始日を直した後などで、記録がその月の期間から外れていたら知らせる
