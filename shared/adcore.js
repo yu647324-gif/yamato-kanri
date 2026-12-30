@@ -108,6 +108,48 @@ export function chargesOf(rec) {
 function chargePayments(rec) {
   return chargesOf(rec).map(x => ({ kind: x.label, amount: x.amount, due: x.due, paid: x.paid_date, isPaid: !!x.paid_date, key: `c:${x.id}`, monthIndex: 0, charge: true, chargeId: x.id }));
 }
+// ---- 月額の支払い日の指定 ---- payday_<月> = { date, once, eom, base }。once: その月だけ / なし: その月から毎月同じ日（eom: 毎月末）。
+// base = { date, eom }: 「この月だけ」にする前に、その月から毎月と決めてあった日（次の月からはこちらで数える）。
+// from: 指定した時にまだ払われていなかった最初の月（4ヶ月目以降）。先の月だけ指定しても、その月を一覧から飛ばさないため
+const PAYDAY_KEY = /^payday_(\d{1,3})$/;
+export function paydaysOf(o) {
+  return Object.keys(o || {}).map(k => { const m = PAYDAY_KEY.exec(k), x = o[k]; return m && Number(m[1]) >= 1 && x && typeof x === 'object' && dayOr(x.date) ? { m: Number(m[1]), date: dayOr(x.date), once: x.once === true, eom: x.eom === true, base: x.once === true && x.base && typeof x.base === 'object' && dayOr(x.base.date) ? { date: dayOr(x.base.date), eom: x.base.eom === true } : null, from: Number.isInteger(x.from) && x.from >= 4 && x.from < Number(m[1]) ? x.from : Number(m[1]) } : null; }).filter(Boolean).sort((a, b) => a.m - b.m);
+}
+// k ヶ月目の、指定した支払い日（指定が無ければ ''）
+export function paydayDue(o, k) {
+  const list = paydaysOf(o), own = list.find(x => x.m === k);
+  if (own) return own.date;
+  const last = list.filter(x => (!x.once || x.base) && x.m < k).pop();
+  if (!last) return '';
+  const a = { m: last.m, ...(last.base || last) };
+  if (!a.eom) return adbCycleStart(a.date, k - a.m + 1);
+  const d = adbCycleStart(`${a.date.slice(0, 8)}01`, k - a.m + 1), q = adbParse(d);
+  return q ? adbStr(q.y, q.m, adbDim(q.y, q.m)) : '';
+}
+// 4ヶ月目以降の、次に払ってもらう月。支払い日を指定した契約は、まだ払われていない最初の月（期限が過ぎても次の月に飛ばさない）と、
+// その月を先に延ばした間に期限が来る月も出す（請求が隠れないように）
+function nextMonthsOf(o, elapsed, start) {
+  const ds = paydaysOf(o), unpaid = n => { while (o[`m${n}_paid_date`] && n < 600) n++; return n; };
+  if (!ds.length) return [unpaid(Math.max(4, elapsed + 1))];
+  const due = k => paydayDue(o, k) || addMonths(start, k), first = unpaid(Math.max(4, Math.min(...ds.map(x => x.from), elapsed + 1))), out = [first];
+  return out.concat(monthsUntil(o, start, first + 1, [todayStr(), due(first)].sort().pop()));
+}
+// from ヶ月目から後で、until までに期限が来る未入金の月（途中に先へ延ばした月があっても、その後ろを見落とさない）
+function monthsUntil(o, start, from, until) {
+  const lastSet = Math.max(0, ...paydaysOf(o).map(x => x.m)), out = [];
+  for (let k = from; k < 600 && out.length < 60; k++) {
+    const d = paydayDue(o, k) || addMonths(start, k); if (!d) break;
+    if (d > until) { if (k > lastSet) break; continue; }
+    if (!o[`m${k}_paid_date`]) out.push(k);
+  }
+  return out;
+}
+// 1〜3ヶ月目を4ヶ月目以降の期限より後に延ばした時、その間に期限が来る月も出す（3ヶ月目の入金前でも請求が隠れないように）
+function monthsPast3(o, start) {
+  const ds = paydaysOf(o); if (!ds.length) return [];
+  const late = [1, 2, 3].filter(m => !o[`m${m}_paid_date`]).map(m => paydayDue(o, m)).filter(Boolean).sort().pop();
+  return late ? monthsUntil(o, start, 4, late) : [];
+}
 export function paidMonthsFrom(obj, from) {
   return Object.keys(obj || {}).map(k => /^m(\d+)_paid_date$/.exec(k)).filter(m => m && Number(m[1]) >= from && obj[m[0]]).map(m => Number(m[1])).sort((a, b) => a - b);
 }
@@ -126,7 +168,7 @@ export function addOrderPayments(rec) {
     if (Number(o.monthly_amount) > 0) {
       const amt = Number(o.monthly_amount) || 0;
       const item = (m, paid) => ({
-        kind: `${m}ヶ月目（${label}）`, amount: amt, due: !paid && aoWaitingStart(rec, o) ? '' : (o[`m${m}_due`] || addMonths(start, m)), waitStart: !paid && aoWaitingStart(rec, o),
+        kind: `${m}ヶ月目（${label}）`, amount: amt, due: paydayDue(o, m) || (!paid && aoWaitingStart(rec, o) ? '' : (o[`m${m}_due`] || addMonths(start, m))), waitStart: !paid && aoWaitingStart(rec, o) && !paydayDue(o, m),
         paid: paid || '', isPaid: !!paid, key: `x:${o.dealId}:m${m}`, monthIndex: m, addOrder: true, dealId: o.dealId
       });
       // 最低契約の3ヶ月（解約していても請求は残す）。ただし契約スタート前に解約した受注は月額が始まっていないので、未入金の月は出さない
@@ -136,10 +178,8 @@ export function addOrderPayments(rec) {
       paidMonthsFrom(o, 4).forEach(m => list.push(item(m, o[`m${m}_paid_date`])));
       // 解約していなければ、3ヶ月目の入金後は毎月の次回請求を出す（1件目の「継続中」と同じ考え方）
       if (!o.cancelled_date && o.m3_paid_date) {
-        let nextM = Math.max(4, monthsSince(start) + 1);
-        while (o[`m${nextM}_paid_date`] && nextM < 600) nextM++;
-        list.push(item(nextM, ''));
-      }
+        nextMonthsOf(o, monthsSince(start), start).forEach(m => list.push(item(m, '')));
+      } else if (!o.cancelled_date && !neverStarted && !aoWaitingStart(rec, o)) monthsPast3(o, start).forEach(m => list.push(item(m, '')));
     }
   });
   return list;
@@ -166,8 +206,8 @@ export function paymentsOf(rec) {
     [1, 2, 3].forEach(m => {
       const dueField = `m${m}_due`;
       const paidField = `m${m}_paid_date`;
-      const waiting = waitingStart(rec) && !rec[paidField];
-      const due = waiting ? '' : (rec[dueField] || addMonths(start, m));
+      const set = paydayDue(rec, m), waiting = waitingStart(rec) && !rec[paidField] && !set;
+      const due = set ? set : waiting ? '' : (rec[dueField] || addMonths(start, m));
       list.push({
         kind: `${m}ヶ月目`,
         amount: Number(rec.monthly_amount) || 0,
@@ -183,26 +223,25 @@ export function paymentsOf(rec) {
     const extraPaid = Object.keys(rec).map(k => /^m(\d+)_paid_date$/.exec(k)).filter(m => m && Number(m[1]) >= 4 && rec[m[0]])
       .map(m => Number(m[1])).sort((a, b) => a - b);
     extraPaid.forEach(n => list.push({
-      kind: `${n}ヶ月目`, amount: Number(rec.monthly_amount) || 0, due: rec[`m${n}_due`] || addMonths(start, n),
+      kind: `${n}ヶ月目`, amount: Number(rec.monthly_amount) || 0, due: paydayDue(rec, n) || rec[`m${n}_due`] || addMonths(start, n),
       paid: rec[`m${n}_paid_date`], isPaid: true, key: `m${n}`, monthIndex: n
     }));
+    const nextRow = nextM => ({
+        kind: `${nextM}ヶ月目`,
+        amount: Number(rec.monthly_amount) || 0,
+        due: paydayDue(rec, nextM) || addMonths(start, nextM),
+        paid: '',
+        isPaid: false,
+        key: `m${nextM}`,
+        monthIndex: nextM
+    });
     // 3ヶ月目の入金が済んだら、解約を押すまで毎月の次回請求を出す（継続意思確認は不要）
     if (rec.phase === 'continuing' || (rec.m3_paid_date && rec.phase !== 'cancelled' && rec.phase !== 'lost')) {
       const startMonth = new Date(start);
       const today = new Date();
       const monthsElapsed = (today.getFullYear() - startMonth.getFullYear()) * 12 + (today.getMonth() - startMonth.getMonth());
-      let nextM = Math.max(4, monthsElapsed + 1);
-      while (rec[`m${nextM}_paid_date`] && nextM < 600) nextM++;
-      list.push({
-        kind: `${nextM}ヶ月目`,
-        amount: Number(rec.monthly_amount) || 0,
-        due: addMonths(start, nextM),
-        paid: '',
-        isPaid: false,
-        key: `m${nextM}`,
-        monthIndex: nextM
-      });
-    }
+      [...new Set([...nextMonthsOf(rec, monthsElapsed, start), ...monthsPast3(rec, start)])].sort((a, b) => a - b).forEach(nextM => list.push(nextRow(nextM)));
+    } else if (!waitingStart(rec)) monthsPast3(rec, start).forEach(n => list.push(nextRow(n)));
   }
   // 解約・失注の案件は「これから払われる予定」ではないので未入金から外す（入金済みの履歴は残す）
   const primary = (rec.phase === 'cancelled' || rec.phase === 'lost') ? list.filter(p => p.isPaid) : list;
@@ -309,7 +348,7 @@ export function adbInfo(r, today) {
   if (st === 'nostop') issues.push(cancelled ? '解約したのに配信停止日が入っていない' : 'SNS広告の受注が無くなったのに配信停止日が入っていない');
   if (pay.overdue.length) issues.push(`未入金 ${pay.overdue.length}件（期限 ${adbMd(pay.overdue[0].due)}）`);
   // 継続中は次の1件しか請求に出ないので、最後の月費の入金から日が空いていたら知らせる
-  if (pay.monthly && !cancelled && st === 'on' && pay.lastBase && String(pay.lastBase.paid) < adbAddDays(today, -40) && !pay.overdue.length) issues.push(`最後の入金（${adbMd(pay.lastBase.paid)}）から1か月以上たっている`);
+  if (pay.monthly && !cancelled && st === 'on' && pay.lastBase && String(pay.lastBase.paid) < adbAddDays(today, -40) && !pay.overdue.length && !(paydaysOf(r).length && pay.next)) issues.push(`最後の入金（${adbMd(pay.lastBase.paid)}）から1か月以上たっている`);
   if (st === 'on' && n >= 1 && !run && !run0) issues.push(`${n}か月目の配信がまだ記録されていない`);
   if (run && run.budget > ADB_CAP) issues.push('上限超え');
   // 開始日を直した後などで、記録がその月の期間から外れていたら知らせる

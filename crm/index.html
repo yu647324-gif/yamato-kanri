@@ -1185,6 +1185,7 @@ a.ext, a.tel-link { color: var(--accent); }
 .chg-row .quick-actions { margin: 0; }
 .chg-row .status.paid { color: var(--green); } .chg-row .status.overdue { color: var(--red); font-weight: 700; }
 #flowBody label.chk { min-height: 44px; }
+#flowBody select { -webkit-appearance: none; appearance: none; background: linear-gradient(45deg, transparent 50%, var(--text2) 50%) no-repeat right 20px center / 6px 6px, linear-gradient(-45deg, transparent 50%, var(--text2) 50%) no-repeat right 14px center / 6px 6px, var(--bg); color: var(--text); padding-right: 36px; }
 .stage-note { font-size: 12px; color: var(--text2); line-height: 1.7; margin: 4px 0 8px; }
 .stage-badge { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 100px; background: var(--accent-dim); color: var(--accent); margin-left: 6px; white-space: nowrap; vertical-align: middle; }
 label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center; font-size: 14px; min-height: 40px; font-family: inherit; letter-spacing: 0; text-transform: none; color: var(--text); }
@@ -1259,7 +1260,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v43</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v44</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -2366,6 +2367,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         <div class="form-group collapse" id="grp-monthly-day">
           <label for="f-monthly-day">毎月の請求日(1-28)</label>
           <input type="number" id="f-monthly-day" min="1" max="28" step="1" placeholder="例: 1" inputmode="numeric" />
+          <div class="tax-hint" id="f-payday-note" hidden>取引先ページの「📅 月額の支払い日」で指定した日が優先されます</div>
         </div>
 
         <div class="form-group full">
@@ -3054,8 +3056,8 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   PHASES, PHASE_MAP, recKind, inferKind, todayStr, addMonths, fmtDate, PROD_STAGES, PROD_STAGE_KEYS, PROD_MANUAL, PLAN_TYPES, waitingStart, addOrdersOf, addOrderLabel, aoStageOf, aoWaitingStart, paymentsOf, hasSnsAd, adStateOf, ADB_CAP, adbMd, adbCycleStart, adbCycleEnd, adbRunOf, adbRunMonths, adbCheckRunDates, adbCheckRun, adbInfo, ADB_GROUPS, adbParse, makeNameLinker, acctEmailsOf, isAdRecord, adbStateChip, adbOverdueText,
-  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES
-} from '../shared/adcore.js?v=3';
+  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays
+} from '../shared/adcore.js?v=4';
 
 'use strict';
 window.__bootOk();
@@ -3064,7 +3066,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 43;
+const APP_VERSION = 44;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -3407,7 +3409,7 @@ function healthScore(rec) {
   ];
   if (typeof rec.phase === 'string' && rec.phase.endsWith('_unpaid')) {
     const c = checks.find(c => c.phase === rec.phase);
-    const due = !c ? '' : c.phase === 'init_unpaid' && splitPartsOf(rec).length ? splitPartsOf(rec).filter(p => !p.paid_date && p.due).map(p => p.due).sort()[0] : rec[c.dueField];
+    const due = !c ? '' : c.phase === 'init_unpaid' && splitPartsOf(rec).length ? splitPartsOf(rec).filter(p => !p.paid_date && p.due).map(p => p.due).sort()[0] : (/^m(\d)_/.test(c.phase) && paydayDue(rec, Number(c.phase[1]))) || rec[c.dueField];
     if (due) {
       const overdue = daysBetween(new Date(due), today);
       if (overdue > 14) score -= 50;
@@ -3473,6 +3475,8 @@ function withPaidDate(rec, key, date) {
 }
 // 分割の項目を外す・写す（受注を置き換える・繰り上げる・コピーする時）
 const isSplitField = k => /^split_[a-z0-9]{1,24}$/.test(k), isChargeField = k => /^charge_[a-z0-9]{1,24}$/.test(k);
+const isPaydayField = k => /^payday_\d{1,3}$/.test(k);
+function dropPayday(o) { Object.keys(o).forEach(k => { if (isPaydayField(k)) delete o[k]; }); return o; }
 function dropSplit(o) { Object.keys(o).forEach(k => { if (isSplitField(k)) delete o[k]; }); return o; }
 const isAddOrderKey = key => String(key).startsWith('x:');
 // 入金を記録した時に、取引先のフェーズを動かしてよいか（追加受注・違約金は動かさない。分割は、全部入金された時だけ）
@@ -3485,7 +3489,8 @@ function phaseAfterPay(rec, updated, key) {
   if (rec.phase === 'init_unpaid' || rec.phase === 'order') { if (!n || !initRequired(updated) || initPaidDate(updated)) updated.phase = 'init_paid'; }
   else if (n && rec.phase === `m${n}_unpaid`) updated.phase = `m${n}_paid`;
   // 3ヶ月目以降の月費が入ったら「4ヶ月目以降継続」に（解約を押すまで続く）
-  if (n >= 3 && Number(rec.monthly_amount) > 0 && rec.phase !== 'cancelled' && rec.phase !== 'lost') { updated.phase = 'continuing'; updated.m3_confirmed = true; }
+  // （支払い日をずらして4ヶ月目が先に入った時は、3ヶ月目が入るまで進めない）
+  if ((n === 3 || (n > 3 && updated.m3_paid_date)) && Number(rec.monthly_amount) > 0 && rec.phase !== 'cancelled' && rec.phase !== 'lost') { updated.phase = 'continuing'; updated.m3_confirmed = true; }
 }
 // 入金取消でフェーズも1段戻す（その入金で進んだフェーズの時だけ。1件目の受注のみ）
 const UNPAY_PHASE = { init: ['init_paid', 'init_unpaid'], m1: ['m1_paid', 'm1_unpaid'], m2: ['m2_paid', 'm2_unpaid'], m3: ['m3_paid', 'm3_unpaid'] };
@@ -3514,7 +3519,7 @@ function promoteAddOrder(upd) {
     m2_due: o.m2_due || '', m2_paid_date: o.m2_paid_date || '',
     m3_due: o.m3_due || '', m3_paid_date: o.m3_paid_date || ''
   });
-  dropSplit(upd); Object.keys(o).forEach(k => { if (isSplitField(k)) upd[k] = o[k]; });   // 初期費用の分割も、その受注のものを移す
+  dropPayday(dropSplit(upd)); Object.keys(o).forEach(k => { if (isSplitField(k) || isPaydayField(k)) upd[k] = o[k]; });   // 初期費用の分割も、その受注のものを移す
   // 4ヶ月目以降の入金・期限も一緒に移す（消すと入金合計が減る）
   Object.keys(upd).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4) delete upd[k]; });
   Object.keys(o).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4 && o[k]) upd[k] = o[k]; });
@@ -3744,7 +3749,7 @@ function unlinkDealsFromOrders(upd, dealIds) {
       upd.primaryDealId = '';
       if (addOrdersOf(upd).length) { promoteAddOrder(upd); done.push(id); return; }
       ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start', 'orderDate'].forEach(k => { upd[k] = ''; });
-      upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropSplit(upd);
+      upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
       if (upd.phase === 'order' || upd.phase === 'init_unpaid') upd.phase = 'appo';
       done.push(id);
     }
@@ -4548,10 +4553,10 @@ async function saveRecord(rec) {
     } catch { /* 読めない時は知らせを待つ */ }
   }
 }
-const MONEY_CONFLICT = 'ほかの人が先に、この取引先の入金か金額を変えました。この入力はまだ取引先に反映されていません。画面を閉じて開き直し、入金を確かめてからもう一度入れてください';
+const MONEY_CONFLICT = 'ほかの人が先に、この取引先の入金・金額・支払い日のどれかを変えました。この入力はまだ取引先に反映されていません。画面を閉じて開き直し、入金を確かめてからもう一度入れてください';
 // お金に関わる項目だけを { 名前: 値 } に並べる（1件目・追加受注・違約金。解約したかも含む）
 function moneyMap(r) {
-  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
+  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isPaydayField(k) || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
   put(r, ''); if (r && r.phase === 'cancelled') out.cancelled = '1';
   addOrdersOf(r).forEach(o => { out[`x:${o.dealId}`] = '1'; put(o, `x:${o.dealId}:`); });
   return out;
@@ -4649,6 +4654,7 @@ function auditLabel(k) {
   let m = /^m(\d+)_(paid_date|due)$/.exec(k);
   if (m) return `${m[1]}ヶ月目の${m[2] === 'due' ? '期限' : '入金日'}`;
   if (k === 'auto_cancelled_at') return '自動解約した日時';
+  if (isPaydayField(k)) return `${k.slice(7)}ヶ月目の支払い日`;
   if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求';
   { const ar = /^ad_run_(\d+)$/.exec(k); if (ar) return `${ar[1]}か月目の配信記録`; }
   if (/^auto_cancel/.test(k)) return '自動解約（' + k.replace(/^auto_cancel(led)?_?/, '') + '）';
@@ -4679,6 +4685,7 @@ function auditValue(k, v) {
   if (isEmptyVal(v)) return '（空）';
   if (k === 'phase') return (PHASE_MAP[v] && PHASE_MAP[v].label) || String(v);
   if (/^ad_run_\d+$/.test(k) && v && typeof v === 'object') return `${v.from || ''}〜${v.to || ''} ¥${Number(v.budget || 0).toLocaleString()}${v.note ? ' ' + String(v.note).slice(0, 40) : ''}`;
+  if (isPaydayField(k) && v && typeof v === 'object') return `${v.date || ''}${v.once ? '（この月だけ）' : v.eom ? 'から毎月末' : 'から毎月'}`;
   if ((isSplitField(k) || isChargeField(k)) && v && typeof v === 'object') return `${v.label ? String(v.label).slice(0, 40) + ' ' : ''}¥${Number(v.amount || 0).toLocaleString()}${v.due ? ' 期限' + v.due : ''}${v.paid_date ? ' 入金' + v.paid_date : ' 未入金'}`;
   if (k === 'company') return coLabel(v) || String(v);
   if (k === 'dealPhase') return (DEAL_PHASE_MAP[v] && DEAL_PHASE_MAP[v].label) || String(v);
@@ -6735,7 +6742,7 @@ const PAID_PHASES = ['init_paid', 'm1_paid', 'm2_paid', 'm3_paid', 'continuing']
 function hasAnyPayment(r) {
   return primaryHasPayment(r) || PAID_PHASES.includes(r.phase) || addOrdersOf(r).some(addOrderHasPayment) || chargesOf(r).some(x => x.paid_date);
 }
-const firstSplitDue = r => splitPartsOf(r).filter(p => !p.paid_date && p.due).map(p => p.due).sort()[0] || '';   // 分割の、まだ払われていない最初の期限
+const firstSplitDue = r => splitPartsOf(r).filter(p => !p.paid_date && p.due).map(p => p.due).sort()[0] || (initRequired(r) ? '' : paydayDue(r, 1));   // 人が決めた最初の期限（分割の、まだ払われていない最初の回。月額だけの契約は1ヶ月目の支払い日）
 function autoCancelTargets(today) {
   const t = today || todayStr();
   return state.records.filter(r => {
@@ -6789,7 +6796,7 @@ async function runAutoCancel() {
       if (fromStart) od = st;
       const sd = firstSplitDue(r), fromSplit = !!sd && sd > od;
       if (fromSplit) od = sd;
-      const baseLabel = fromSplit ? '分割の最初の期限' : fromStart ? '契約スタート日' : '受注日';
+      const baseLabel = fromSplit ? (splitPartsOf(r).length ? '分割の最初の期限' : '指定した支払い日') : fromStart ? '契約スタート日' : '受注日';
       const act = Array.isArray(r.activity) ? [...r.activity] : [];
       act.unshift({ at: isoNow(), type: 'system', text: `⛔ 自動キャンセル: ${baseLabel}(${fmtDate(od)})から${AUTO_CANCEL_MONTHS}ヶ月入金なし` });
       await saveRecord({
@@ -6801,7 +6808,7 @@ async function runAutoCancel() {
       // 決まったIDで投稿するので、2台同時に動いても投稿は1件にしかならない
       await saveChatterPost({
         id: 'autocancel_' + r.id, type: 'cancel', author: 'システム',
-        text: `⛔ 自動キャンセル\n\n【屋号】${r.name}\n【電話番号】${r.tel || r.mobile || '—'}\n【${baseLabel}】${fmtDate(od)}\n${fromSplit ? '分割の最初の期限' : fromStart ? '契約スタート' : '受注'}から${AUTO_CANCEL_MONTHS}ヶ月間、入金が1回もなかったため自動でキャンセル扱いにしました。\n間違いの場合は取引先ページの「↩ 解約を取り消す」で戻せます（以後、自動キャンセルはされません）。`,
+        text: `⛔ 自動キャンセル\n\n【屋号】${r.name}\n【電話番号】${r.tel || r.mobile || '—'}\n【${baseLabel}】${fmtDate(od)}\n${fromSplit ? (splitPartsOf(r).length ? '分割の最初の期限' : '指定した支払い日') : fromStart ? '契約スタート' : '受注'}から${AUTO_CANCEL_MONTHS}ヶ月間、入金が1回もなかったため自動でキャンセル扱いにしました。\n間違いの場合は取引先ページの「↩ 解約を取り消す」で戻せます（以後、自動キャンセルはされません）。`,
         recordId: r.id, recordName: r.name, likes: [], comments: [],
         createdAt: isoNow(), createdMs: Date.now()
       });
@@ -7771,7 +7778,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           replacedPrimary = true;
           upd.primaryDealId = '';
           ['init_due', 'init_paid_date', 'm1_due', 'm1_paid_date', 'm2_due', 'm2_paid_date', 'm3_due', 'm3_paid_date', 'contract_start'].forEach(k => { upd[k] = ''; });
-          upd.init_amount = 0; upd.monthly_amount = 0; upd.taxIn = false; dropSplit(upd);
+          upd.init_amount = 0; upd.monthly_amount = 0; upd.taxIn = false; dropPayday(dropSplit(upd));
         }
         act.unshift({ at: isoNow(), type: 'system', text: `🔁 契約変更: 「${replaceDeal.dealName}」(初期${yenQ(replaceDeal.amount_init, !!replaceDeal.taxChecked)}/月${yenQ(replaceDeal.amount_monthly, !!replaceDeal.taxChecked)}) → 「${dealName}」(初期${yenQ(init, !!deal.taxChecked)}/月${yenQ(monthly, !!deal.taxChecked)}) (${sales})` });
       }
@@ -7899,7 +7906,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           upd.phase = 'appo'; upd.orderDate = ''; upd.primaryDealId = '';
           // 入金予定（金額・期限）も消す。残すと商談中なのに「未入金」が出続ける
           ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start'].forEach(k => { upd[k] = ''; });
-          upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropSplit(upd);
+          upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPayday(dropSplit(upd));
           delete upd.prodStage; delete upd.prodStageDates;   // 受注後の進み具合も消す（受注し直したら最初から）
           act.unshift({ at: isoNow(), type: 'system', text: `↩ 受注を取り消し → 商談中に戻しました (${sales})` });
         } else if (prevWin && !existingAdd && hasAnyPayment(customer)) {
@@ -10814,6 +10821,7 @@ document.getElementById('leadDeleteBtn').addEventListener('click', async () => {
 // ============== DETAIL MODAL ==============
 // 編集画面: 分割している時は、期限と入金日を「分割を直す」で入れてもらう
 function setSplitForm(rec) {
+  document.getElementById('f-payday-note').hidden = !(rec && paydaysOf(rec).length);
   const parts = !!rec && splitPartsOf(rec).length > 0, moved = !!rec && rec.phase === 'cancelled' && chargesOf(rec).some(x => x.type === 'initrest'), on = parts || moved;
   ['f-init-due', 'f-init-paid'].forEach(id => { const e = document.getElementById(id); e.dataset.split = on ? '1' : ''; e.readOnly = on; e.style.opacity = on ? '.5' : ''; e.style.pointerEvents = on ? 'none' : ''; e.tabIndex = on ? -1 : 0; });
   let n = document.getElementById('f-split-note');
@@ -11047,7 +11055,7 @@ function prodStepperHTML(rec) {
   btns += `<button type="button" class="qa cancel" data-stage="midcancel">⏹ 中途解約</button>`;
   const hint = cur === 'order' && initRequired(rec) ? '<div class="stage-note">初期費用の入金を記録すると「初期費用入金」に自動で進みます。</div>'
     : cur === 'started' && legacy ? '<div class="stage-note">この機能より前からの契約なので「契約スタート済み」として表示しています。</div>'
-    : waitingStart(rec) && Number(rec.monthly_amount) > 0 ? '<div class="stage-note">月額の入金期限は「契約スタート」を押した日から作ります。</div>' : '';
+    : waitingStart(rec) && Number(rec.monthly_amount) > 0 ? `<div class="stage-note">月額の入金期限は「契約スタート」を押した日から作ります${paydaysOf(rec).length ? '（支払い日を指定した月は、その日のまま）' : ''}。</div>` : '';
   return `<div class="detail-section stage-box">
     <div class="detail-section-title">// 受注後の進み具合　<span class="stage-now">いま：${esc(prodLabel(cur))}</span></div>
     <ol class="stage-list">${steps}</ol>
@@ -11085,7 +11093,7 @@ function aoStepperHTML(rec, o) {
   if (next) btns += `<button type="button" class="qa paid" data-stage="ao-go" data-to="${id}|${esc(next.key === 'init_paid' ? 'hearing' : next.key)}">▶ ${esc(next.key === 'init_paid' ? '（入金待ちのまま）制作ヒアリングへ' : next.label + 'へ進める')}</button>`;
   if (o.prodStage && PROD_MANUAL.includes(cur)) btns += `<button type="button" class="qa unpay" data-stage="ao-back" data-to="${id}">◀ 1つ戻す</button>`;
   const hint = !o.prodStage && cur === 'started' ? '<div class="stage-note">この機能より前からの契約なので「契約スタート済み」として表示しています。</div>'
-    : aoWaitingStart(rec, o) && Number(o.monthly_amount) > 0 ? '<div class="stage-note">月額の入金期限は「契約スタート」を押した日から作ります。</div>' : '';
+    : aoWaitingStart(rec, o) && Number(o.monthly_amount) > 0 ? `<div class="stage-note">月額の入金期限は「契約スタート」を押した日から作ります${paydaysOf(o).length ? '（支払い日を指定した月は、その日のまま）' : ''}。</div>` : '';
   return `<div class="ord-stage"><div class="ord-sub">受注後の進み具合　<span class="stage-now">いま：${esc(prodLabel(cur))}</span></div><ol class="stage-list">${stepsHTML(cur, dateOf, Number(o.init_amount) > 0, !!initPaidDate(o))}</ol>${hint}<div class="quick-actions">${btns}</div></div>`;
 }
 function payTilesHTML(list, today) {
@@ -11113,6 +11121,11 @@ function paySumHTML(list, today) {
 function splitBtnHTML(o, dealId) {
   if (!splitPartsOf(o).length && !(Number(o.init_amount) > 0) || (initPaidDate(o) && splitGap(o) >= 0)) return '';
   return `<button type="button" class="qa" data-stage="split" data-to="${esc(dealId)}">${splitPartsOf(o).length ? '✏ 分割を直す' : '➗ 初期費用を分割する'}</button>`;
+}
+// 月額の支払い日を変えるボタン（未入金の月がある時だけ）
+function paydayBtnHTML(o, dealId, list) {
+  if (!list.some(p => p.monthIndex > 0 && !p.isPaid)) return '';
+  return `<button type="button" class="qa" data-stage="payday" data-to="${esc(dealId)}">📅 月額の支払い日を${paydaysOf(o).some(x => !x.once || x.base || !o[`m${x.m}_paid_date`]) ? '直す（指定あり）' : '変える'}</button>`;
 }
 function splitWarnHTML(o, ended) {
   if (ended || !splitPartsOf(o).length) return '';
@@ -11146,7 +11159,7 @@ function contractCardsHTML(rec, pays, today) {
       <div class="ord-meta">${rec.orderDate ? esc(fmtDate(rec.orderDate)) + '受注 ・ ' : ''}初期${yenH(rec.init_amount)} ・ 月${yenH(rec.monthly_amount)}${paySumHTML(prim, today)}</div>
       ${ended ? '' : prodStepperHTML(rec).replace('detail-section stage-box', 'ord-stage').replace('<div class="detail-section-title">// 受注後の進み具合', '<div class="ord-sub">受注後の進み具合')}
       ${payTilesHTML(prim, today)}
-      ${splitWarnHTML(rec, ended)}${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}${ended ? '' : splitBtnHTML(rec, '')}</div>` : ''}
+      ${splitWarnHTML(rec, ended)}${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}${ended ? '' : splitBtnHTML(rec, '') + paydayBtnHTML(rec, '', prim)}</div>` : ''}
     </div>`);
   }
   addOrdersOf(rec).forEach(o => {
@@ -11161,7 +11174,7 @@ function contractCardsHTML(rec, pays, today) {
       <div class="ord-meta">${o.orderDate ? esc(fmtDate(o.orderDate)) + '受注 ・ ' : ''}初期${yenH(o.init_amount)} ・ 月${yenH(o.monthly_amount)}${paySumHTML(op, today)}</div>
       ${aoStepperHTML(rec, o)}
       ${payTilesHTML(op, today)}
-      ${splitWarnHTML(o, off)}${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${off ? '' : splitBtnHTML(o, o.dealId)}${aoBtn}</div>` : ''}
+      ${splitWarnHTML(o, off)}${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${off ? '' : splitBtnHTML(o, o.dealId)}${paydayBtnHTML(o, o.dealId, op)}${aoBtn}</div>` : ''}
     </div>`);
   });
   const old = state.deals.filter(d => d.customerId === rec.id && d.dealPhase === 'changed');
@@ -11193,7 +11206,7 @@ async function aoStageAction(kind, to) {
   if (kind !== 'ao-go' || !PROD_MANUAL.includes(stage) || PROD_STAGE_KEYS.indexOf(stage) <= PROD_STAGE_KEYS.indexOf(cur)) return;
   const monthly = Number(o.monthly_amount) > 0 && stage === 'started';
   const warn = stage === 'hearing' && Number(o.init_amount) > 0 && !initPaidDate(o) ? `<p class="stage-note" style="color:var(--red);">⚠ 初期費用（${yenH(o.init_amount)}）はまだ入金されていません。このまま進めることもできます。</p>` : '';
-  openFlow(`▶ 追加（${label}）を${prodLabel(stage)}に進める`, `${warn}<div class="form-group"><label for="flow-ao-date">${esc(prodLabel(stage))}の日付</label><input type="date" id="flow-ao-date" value="${esc(todayStr())}"></div>${monthly ? '<p class="stage-note">この日から月額（1〜3ヶ月目）の入金期限を作ります（入金済みの月は変えません）。</p>' : ''}`, `${prodLabel(stage)}にする`, async () => {
+  openFlow(`▶ 追加（${label}）を${prodLabel(stage)}に進める`, `${warn}<div class="form-group"><label for="flow-ao-date">${esc(prodLabel(stage))}の日付</label><input type="date" id="flow-ao-date" value="${esc(todayStr())}"></div>${monthly ? `<p class="stage-note">この日から月額（1〜3ヶ月目）の入金期限を作ります（入金済みの月${paydaysOf(o).length ? 'と、支払い日を指定した月' : ''}は変えません）。</p>` : ''}`, `${prodLabel(stage)}にする`, async () => {
     const d = document.getElementById('flow-ao-date').value;
     if (!DATE_RE.test(d)) { alert('日付を入れてください'); return false; }
     if (d > todayStr() && !confirm(`${fmtDate(d)} は未来の日付です。このまま記録しますか？`)) return false;
@@ -11283,6 +11296,7 @@ async function stageAction(kind, to) {
     return;
   }
   if (kind === 'split') { openSplitFlow(rec, to || ''); return; }
+  if (kind === 'payday') { openPaydayFlow(rec, to || ''); return; }
   if (kind === 'charge-add') { openChargeFlow(rec, ''); return; }
   if (kind === 'charge-edit') { openChargeFlow(rec, to); return; }
   if (kind === 'midcancel') { openMidCancelFlow(rec); return; }
@@ -11327,8 +11341,8 @@ function openStartFlow(rec) {
     if (!el) return;
     if (!monthly) { el.textContent = 'この契約に月額はありません。'; return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { el.textContent = ''; return; }
-    const dues = monthlyDues(d, rec.monthly_day);
-    el.innerHTML = '月額の入金期限をこの日から作ります（入金済みの月は変えません）：<br>' + [1, 2, 3].map(m => `${m}ヶ月目 ${rec[`m${m}_paid_date`] ? '入金済み' : esc(fmtDate(dues[m - 1]))}`).join(' ／ ');
+    const dues = monthlyDues(d, rec.monthly_day).map((x, i) => paydayDue(rec, i + 1) || x);
+    el.innerHTML = `月額の入金期限をこの日から作ります（入金済みの月${paydaysOf(rec).length ? 'と、支払い日を指定した月' : ''}は変えません）：<br>` + [1, 2, 3].map(m => `${m}ヶ月目 ${rec[`m${m}_paid_date`] ? '入金済み' : esc(fmtDate(dues[m - 1]))}`).join(' ／ ');
   };
   document.getElementById('flow-start-date').addEventListener('input', prev);
   document.getElementById('flow-start-date').addEventListener('change', prev);
@@ -11340,6 +11354,88 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function evenParts(total, n) { const b = Math.floor(total / n); return Array.from({ length: n }, (_, i) => i === n - 1 ? total - b * (n - 1) : b); }
 const yenInput = v => { const t = String(v == null ? '' : v).normalize('NFKC').replace(/[,，¥\s円]/g, ''); return /^\d{1,9}$/.test(t) ? Number(t) : NaN; };
 const SPLIT_LIMIT = 24;
+// 月額の支払い日: 「この月から毎月この日」か「この月だけ」。契約スタートや編集で期限を作り直しても、ここで決めた日が優先される
+function openPaydayFlow(rec, dealId) {
+  const pick = r => dealId ? addOrdersOf(r).find(o => o.dealId === dealId) : r;
+  const monthsOf = r => paymentsOf(r).filter(p => (dealId ? p.dealId === dealId : !p.addOrder) && !p.charge && p.monthIndex > 0 && !p.isPaid);
+  const o0 = pick(rec); if (!o0) return;
+  const startOf = o => (dealId ? o.contract_start || o.orderDate : o.contract_start || String(o.createdAt || '').slice(0, 10)) || todayStr();
+  // 選べる月: 一覧に出ている未入金の月と、4ヶ月目以降で一覧から飛んだ未入金の月（3つ前まで。「今月分だけ遅れる」時に要る）
+  const choices = r => {
+    const o = pick(r), list = monthsOf(r); if (!o || !list.length) return list;
+    const top = list[list.length - 1], add = [];
+    for (let k = top.monthIndex - 1; k >= 4 && add.length < 3 && !o[`m${k}_paid_date`]; k--) if (!list.some(p => p.monthIndex === k)) add.push({ monthIndex: k, due: paydayDue(o, k) || addMonths(startOf(o), k), hiddenMonth: true });
+    // 先の月だけ指定してある時も、その月を選べる（やめられる）ように
+    paydaysOf(o).forEach(x => { if (x.m >= 4 && !o[`m${x.m}_paid_date`] && ![...list, ...add].some(p => p.monthIndex === x.m)) add.push({ monthIndex: x.m, due: x.date }); });
+    // 次の1か月も選べるように（「来月から毎月25日」の時に、今月分を変えてしまわない）
+    if (!o.cancelled_date) { const k = Math.max(...[...list, ...add].map(p => p.monthIndex)) + 1, w = list.some(p => p.waitStart); if (!o[`m${k}_paid_date`]) add.push({ monthIndex: k, due: paydayDue(o, k) || (w ? '' : addMonths(startOf(o), k)) }); }
+    return [...list, ...add].sort((a, b) => a.monthIndex - b.monthIndex);
+  };
+  const rows = choices(rec); if (!rows.length) { alert('まだ入金されていない月額がありません'); return; }
+  const set0 = paydaysOf(o0), sig = o => stableJson(paydaysOf(o));
+  const html = `<p class="stage-note"><b>${esc(rec.name)}</b>${dealId ? `（${esc(addOrderLabel(o0))}）` : ''} の月額 <b>${yenH(o0.monthly_amount)}</b></p>
+    <div class="form-group"><label for="pd-m">どの月？</label><select id="pd-m">${rows.length > 1 ? '<option value="">選んでください</option>' : ''}${rows.map(p => `<option value="${p.monthIndex}">${p.monthIndex}ヶ月目 ${p.hiddenMonth ? `${esc(fmtDate(p.due))}分（未入金）` : p.due ? esc(fmtDate(p.due)) : '契約スタート待ち'}</option>`).join('')}</select></div>
+    <div class="form-group" style="margin-top:10px;"><label for="pd-d">その月の支払い日</label><input type="date" id="pd-d"></div>
+    <div class="form-group" style="margin-top:10px;"><label for="pd-k">次の月からは？</label><select id="pd-k"><option value="">選んでください</option><option value="once">今のまま</option><option value="all">毎月この日</option><option value="eom">毎月末</option></select></div>
+    <div class="stage-note" id="pd-prev" role="status" style="margin-top:12px;"></div>
+    ${set0.length ? '<div class="quick-actions" style="margin-top:8px;"><button type="button" class="qa unpay" id="pd-one" hidden>この月の指定をやめる</button><button type="button" class="qa unpay" id="pd-off">指定を全部やめる</button></div>' : ''}`;
+  const $ = id => document.getElementById(id);
+  // 毎月末を選んだ時は、その月の支払い日も月末にする
+  const val = () => { const how = $('pd-k').value, q = adbParse($('pd-d').value), eom = how === 'eom'; return { m: Number($('pd-m').value), how, ok: !!q, once: how === 'once', eom, d: !q ? '' : eom ? adbAddDays(adbCycleStart(`${$('pd-d').value.slice(0, 8)}01`, 2), -1) : $('pd-d').value }; };
+  // この入力を当てた後の契約。毎月の時は、その月より後の前の指定を置き換える。この月だけの時は、前に決めた「毎月」の日を base に残す
+  const make = (o, v) => {
+    const n = { ...o }, was = paydaysOf(o).find(x => x.m === v.m);
+    if (!v.once) { Object.keys(n).forEach(k => { if (isPaydayField(k) && Number(k.slice(7)) >= v.m) delete n[k]; }); n[`payday_${v.m}`] = { date: v.d, once: false, eom: v.eom }; return n; }
+    const base = !was ? null : was.once ? was.base : { date: was.date, eom: was.eom };
+    n[`payday_${v.m}`] = { date: v.d, once: true, eom: false, ...(base ? { base } : {}) };
+    return n;
+  };
+  // 先の月だけを指定した時、今出ている未入金の月（4ヶ月目以降）が、日が経って一覧から飛ばないように、その月を from に残す（指定をやめれば一緒に消える）
+  const pin = (r, n, v) => { const p = monthsOf(r).find(x => x.monthIndex >= 4 && x.monthIndex < v.m); if (p) n[`payday_${v.m}`].from = p.monthIndex; return n; };
+  const put = (r, n) => dealId ? { ...r, addOrders: addOrdersOf(r).map(o => o.dealId === dealId ? n : o) } : n;
+  const save = async (fn, text) => {
+    const cur = state.records.find(r => r.id === rec.id), co = cur && pick(cur);
+    if (!co || sig(co) !== sig(o0) || (dealId ? co.cancelled_date !== o0.cancelled_date : cur.phase !== rec.phase)) { alert('開いている間に、ほかの人が契約を変えました。もう一度開いてください（まだ保存していません）'); return true; }
+    return await saveStage(cur, put(cur, fn(co)), text);
+  };
+  openFlow('📅 月額の支払い日', html, 'この日にする', async () => {
+    const v = val();
+    if (!v.m) { alert('どの月かを選んでください'); return false; }
+    if (!v.ok) { alert('支払い日を入れてください'); return false; }
+    if (!v.how) { alert('「次の月からは？」を選んでください\n\n・今のまま … この月だけ変える\n・毎月この日 … 次の月からも同じ日にする\n・毎月末 … 次の月からも月末にする'); return false; }
+    const cur = state.records.find(r => r.id === rec.id);
+    if (!cur || !choices(cur).some(p => p.monthIndex === v.m)) { alert('その月は、もう入金済みか、なくなっています。もう一度開いてください（まだ保存していません）'); return true; }
+    const co = pick(cur), prevDue = v.m > 1 ? (choices(cur).concat(paymentsOf(cur).filter(p => (dealId ? p.dealId === dealId : !p.addOrder) && !p.charge)).find(p => p.monthIndex === v.m - 1) || {}).due : '';
+    if (prevDue && v.d <= prevDue && !confirm(`${fmtDate(v.d)} は、${v.m - 1}ヶ月目（${fmtDate(prevDue)}）より前か同じ日です。このままでよいですか？`)) return false;
+    if (v.d > addMonths(todayStr(), 12) && !confirm(`${fmtDate(v.d)} は1年以上先です。このままでよいですか？`)) return false;
+    if (v.d < todayStr() && !confirm(`${fmtDate(v.d)} は過ぎた日です。期限切れとして出ます。このままでよいですか？`)) return false;
+    return await save(o => pin(cur, make(o, v), v), `📅 月額の支払い日${dealId ? `（${addOrderLabel(co)}）` : ''}: ${v.m}ヶ月目を${fmtDate(v.d)}に${v.once ? '（この月だけ）' : v.eom ? '（次の月からも毎月末）' : '（次の月からも毎月同じ日）'}`);
+  });
+  const draw = () => {
+    const v = val(), one = $('pd-one'); if (one) one.hidden = !set0.some(x => x.m === v.m);
+    if (!v.m || !v.ok || !v.how) { $('pd-prev').textContent = '3つとも入れると、これからの予定が出ます'; return; }
+    // 決定した後の契約を実際に計算して、その日を出す（保存した後と必ず同じになるように）
+    const n = pin(rec, make(o0, v), v), after = monthsOf(put(rec, n)), wait = after.some(p => p.waitStart);
+    const at = k => { const p = after.find(x => x.monthIndex === k); return p ? p.due : paydayDue(n, k) || (wait ? '' : addMonths(startOf(n), k)); };
+    const ks = []; for (let k = v.m; ks.length < 4; k++) if (!n[`m${k}_paid_date`]) ks.push(k);
+    $('pd-prev').innerHTML = '決定した後の予定:<br>' + ks.map(k => `<b>${k}ヶ月目</b> ${at(k) ? esc(fmtDate(at(k))) : '契約スタート待ち'}`).join('<br>');
+  };
+  const fill = () => { const p = rows.find(x => x.monthIndex === Number($('pd-m').value)); $('pd-d').value = p && p.due ? p.due : ''; $('pd-k').value = ''; draw(); };
+  $('pd-m').addEventListener('change', fill); ['pd-d', 'pd-k'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, draw)));
+  $('pd-k').addEventListener('change', () => { const v = val(); if (v.eom && v.d) { $('pd-d').value = v.d; draw(); } });
+  const tag = dealId ? `（${addOrderLabel(o0)}）` : '';
+  const undo = (id, ask, fn, text) => { if ($(id)) $(id).addEventListener('click', async () => {
+    const ok = document.getElementById('flowOk'), m = Number($('pd-m').value); if (ok.disabled) return;
+    const left = new Set(monthsOf(put(rec, fn({ ...o0 }, m))).map(p => p.monthIndex)), gone = monthsOf(rec).filter(p => !left.has(p.monthIndex));
+    if (!confirm(ask(m) + (gone.length ? `\n\n⚠ まだ入金されていない ${gone.map(p => `${p.monthIndex}ヶ月目（${fmtDate(p.due)}）`).join('・')} が、一覧に出なくなります。` : ''))) return;
+    ok.disabled = true; const mine = flowOnOk;
+    try { if (await save(o => fn({ ...o }, m), text(m)) !== false && flowOnOk === mine) closeFlow(); } finally { ok.disabled = false; }
+  }); };
+  // 1つだけやめる: 「この月だけ」の前に毎月の日を決めてあった時は、その日に戻す
+  undo('pd-one', m => `${m}ヶ月目の指定${set0.some(x => x.m === m && !x.once) ? `（${m}ヶ月目から毎月の日）` : ''}をやめますか？`, (o, m) => { const x = paydaysOf(o).find(y => y.m === m); delete o[`payday_${m}`]; if (x && x.base) o[`payday_${m}`] = { date: x.base.date, once: false, eom: x.base.eom, ...(x.from < m ? { from: x.from } : {}) }; return o; }, m => `📅 ${tag}${m}ヶ月目の支払い日の指定をやめました`);
+  undo('pd-off', () => 'この契約の支払い日の指定を全部やめて、指定する前の期限に戻しますか？', o => dropPayday(o), () => `📅 ${tag}月額の支払い日の指定を全部やめました`);
+  fill();
+}
 function openSplitFlow(rec, dealId) {
   const target = r => dealId ? addOrdersOf(r).find(o => o.dealId === dealId) : r;
   const o0 = target(rec); if (!o0) return;
@@ -11541,7 +11637,7 @@ function openStageDatesFlow(rec) {
   const reached = PROD_MANUAL.slice(0, PROD_MANUAL.indexOf(cur0) + 1);
   const dates = rec.prodStageDates && typeof rec.prodStageDates === 'object' ? rec.prodStageDates : {};
   const html = reached.map(k => `<div class="form-group" style="margin-top:8px;"><label for="flow-sd-${k}">${esc(prodLabel(k))}</label><input type="date" id="flow-sd-${k}" value="${esc(dates[k] || '')}"></div>`).join('')
-    + (reached.includes('started') && Number(rec.monthly_amount) > 0 ? '<p class="stage-note" style="margin-top:10px;">※ 契約スタート日を変えると、まだ入金されていない月額の期限もその日から作り直します。</p>' : '');
+    + (reached.includes('started') && Number(rec.monthly_amount) > 0 ? `<p class="stage-note" style="margin-top:10px;">※ 契約スタート日を変えると、まだ入金されていない月額の期限もその日から作り直します${paydaysOf(rec).length ? '（支払い日を指定した月は変わりません）' : ''}。</p>` : '');
   openFlow('✏ 進み具合の日付を直す', html, '直す', async () => {
     const cur = state.records.find(r => r.id === rec.id) || rec;
     if (prodStageOf(cur) !== cur0) { alert('他の人が先に進み具合を変えました。画面を確認してください'); return true; }
@@ -11763,7 +11859,7 @@ document.getElementById('detailCloneBtn').addEventListener('click', () => {
   delete cloned.init_paid_date;
   delete cloned.addOrders;
   delete cloned.works;
-  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k)) delete cloned[k]; });
+  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isPaydayField(k)) delete cloned[k]; });
   delete cloned.primaryDealId;
   delete cloned.m1_paid_date;
   delete cloned.m2_paid_date;
@@ -12842,7 +12938,7 @@ document.getElementById('exportCsvBtn').addEventListener('click', () => {
   const rows = state.records.map(r => [
     r.id, r.name, coLabel(coOf(r)), heatOf(r), r.ad_start || '', r.ad_stop || '', r.tel, r.email, r.url, phaseInfo(r.phase).label, (PLAN_TYPES[r.planType] || {}).label || '',
     r.contract_start, r.init_amount, initPaidDate(r), r.monthly_amount,
-    r.m1_due, r.m1_paid_date, r.m2_due, r.m2_paid_date, r.m3_due, r.m3_paid_date,
+    paydayDue(r, 1) || r.m1_due, r.m1_paid_date, paydayDue(r, 2) || r.m2_due, r.m2_paid_date, paydayDue(r, 3) || r.m3_due, r.m3_paid_date,
     totalReceived(r),
     (r.tags || []).join('|'), r.memo,
     r.cancel_date, CANCEL_REASONS[r.cancel_reason] || r.cancel_reason || '',
