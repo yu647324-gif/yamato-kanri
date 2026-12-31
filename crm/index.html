@@ -1328,7 +1328,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v50</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v51</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -3166,7 +3166,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 50;
+const APP_VERSION = 51;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -4457,6 +4457,16 @@ function plSame(o, live, id) {
   if (act.length) out.push(`まだ払えるURLが${act.length}本あります（${act.slice(0, 3).map(what).join('、')}）。額を直す時は、先に履歴から前の物を無効にしてください`);
   return out;
 }
+// CRMの外（Stripeの画面など）で作った月額や、入金済みの初期費用は、URLの履歴に無い。CRMの入金から知らせる
+function plPaid(o) {
+  const rec = o.rid && state.records.find(r => r.id === o.rid), out = []; if (!rec) return out;
+  // 終わった契約の入金では知らせない。解約・失注の後に取り直した契約（追加受注）は見る
+  const end = ['cancelled', 'lost'].includes(rec.phase), on = new Set(addOrdersOf(rec).filter(a => !a.cancelled_date && (!end || aoAfterEnd(rec, a))).map(a => a.dealId));
+  const ps = paymentsOf(rec).filter(p => !p.charge && (p.addOrder ? on.has(p.dealId) || (!p.monthIndex && !p.isPaid) : !end)), ms = ps.filter(p => p.monthIndex > 0 && p.isPaid), is = ps.filter(p => !(p.monthIndex > 0)), rest = is.filter(p => !p.isPaid).reduce((t, p) => t + p.amount, 0);
+  if (o.type !== 'init' && ms.length) out.push(`CRMでは、月額がもう${ms.length}回入金済みです。カードの月額がもう動いていれば、二重に引き落とされます。初期費用だけの時は「初期費用のみ」を選んでください。分からない時は、Stripeの画面で確かめてください`);
+  if (o.type !== 'month' && is.some(p => p.isPaid) && o.init > rest) out.push(rest ? `CRMで残っている初期費用は ${plYen(rest)} です。それより大きい額になっています` : 'CRMでは、初期費用がもう全部入金済みです');
+  return out;
+}
 const plFirst = o => (o.type !== 'month' ? o.init : 0) + (o.type !== 'init' && !o.delay ? o.month : 0);
 // お客様に送る案内文
 function plMail(x) {
@@ -4544,7 +4554,7 @@ async function plConfirm() {
   const sig = stableJson([o, pl.live]); { const w = plWaits()[sig]; if (w && Date.now() - Date.parse(w.at) < 43200000) Object.assign(pl, { sig, id: w.id, at: w.at }); else if (sig !== pl.sig || !pl.id || !(Date.now() - Date.parse(pl.at) < 43200000)) Object.assign(pl, { sig, id: plId(), at: new Date().toISOString() }); }
   const id = pl.id, at = pl.at, live = pl.live, row = (k, v) => `<div class="detail-row"><div class="label">${k}</div><div class="value">${v}</div></div>`;
   const rec = o.rid && state.records.find(x => x.id === o.rid), plan = live ? prePayPlan(rec, o) : {}, other = rec && prePayOK(rec) ? PRE_PAY.filter(([k]) => prePayOf(rec, k) && prePayOf(rec, k) !== 'card' && (o.type === 'both' || (o.type === 'init') === (k === 'pre_pay_init'))) : [];
-  const same = plSame(o, live, id), mine = pl.list.find(x => x.id === id);
+  const same = [...plPaid(o), ...plSame(o, live, id)], mine = pl.list.find(x => x.id === id);
   openFlow('この内容で発行しますか？', `${live ? '' : '<div class="pl-note bad">テスト用です。本物のお金は動きません</div>'}${mine ? '<div class="pl-note">前に発行できています。押すと、同じURLを出します（2本にはなりません）</div>' : ''}${same.map(t => `<div class="pl-note bad">⚠ ${esc(t)}</div>`).join('')}
     ${row('お客様', `<b>${esc([o.company, o.honor].filter(Boolean).join(' '))}</b>${rec ? plWarn(rec) : ''}<br><span style="font-size:12px;">${rec ? `CRMの会社につながります${Object.keys(plan).length ? `。受注前の支払い方法（${PRE_PAY.filter(([k]) => k in plan).map(x => x[2]).join('・')}）はクレカになります` : ''}` : 'CRMの会社にはつながりません'}</span>${other.length ? `<br><span style="color:var(--red); font-size:12px;">支払いの予定は、${other.map(([k, , t]) => `${t}が「${esc(payWay(prePayOf(rec, k)).label)}」`).join('、')}になっています</span>` : ''}`)}${row('料金タイプ', PL_TYPES[o.type])}${o.type !== 'month' ? row('初期費用', `<b>${plYen(o.init)}</b>（税込）`) : ''}${o.type !== 'init' ? row('月額', `<b>${plYen(o.month)}</b>（税込）／${PL_EVERY[o.every]}`) + row('継続課金の開始', o.delay ? `${PL_DELAY[o.delay]}<br><span style="color:var(--red); font-size:12px;">決済画面に「無料トライアル」と出ます</span>` : '同時に始める') : ''}
     ${row('最初に払う額', `<b style="font-size:18px;">${plYen(plFirst(o))}</b>`)}${row('商品名', [o.type !== 'month' ? plItem(o, '初期費用') : '', o.type !== 'init' ? plItem(o, '月額費') : ''].filter(Boolean).map(esc).join('<br>'))}${row('ロゴ', PL_LOGOS[o.logo] + (o.logo === 'url' ? `<br><span style="font-size:12px; overflow-wrap:anywhere;">${esc(o.image)}</span>` : ''))}${row('1回で閉じる', o.once ? (o.type === 'init' ? 'はい（分割の時は、回ごとに発行してください）' : 'はい（URLだけ閉じます。月額は自動で引き落とされ続けます）') : o.type === 'init' ? 'いいえ（何回でも払えます）' : '<b style="color:var(--red);">いいえ。払うたびに、新しい月額がもう1本始まります</b>')}`, '発行する', async () => {
