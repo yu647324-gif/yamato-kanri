@@ -4321,7 +4321,7 @@ function openPayWhoFlow(rec) {
 
 // ============== 支払いURL発行（StripeのPayment Link） ==============
 // Stripeを呼ぶのはサーバー（Netlify）だけ。ここからは、ログイン証と入力した内容を送る
-const PAYLINK_API = '';   // サーバーの場所。空の間はどこにも送らない
+const PAYLINK_API = 'https://crm-pay-api-k7m2x9.netlify.app/api/paylink';   // サーバーの場所。空にするとどこにも送らない
 // 履歴はStripeのリンク自身が持つ（CRMのデータベースには置かない。書き換えて別のURLを混ぜられないように）
 const PAYLINK_OPEN = false;   // 入金管理にボタンを出すか（OKが出るまでは、管理者が #/paylink を直接開いた時だけ）
 const PL_TYPES = { init: '初期費用のみ', both: '初期費用＋月額', month: '月額のみ' }, PL_LOGOS = { yamato: '大和通信', kizuna: '絆design', none: 'なし', url: '画像URL' };
