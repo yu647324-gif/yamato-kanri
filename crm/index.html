@@ -88,7 +88,7 @@ setTimeout(function () { if (!document.documentElement.classList.contains('gone'
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body {
   font-family: 'Noto Sans JP', sans-serif; background: var(--bg); color: var(--text);
-  min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+  min-height: 100vh; min-height: 100dvh; overflow-x: hidden; overflow-x: clip;   /* hidden だけだと position: sticky が効かない */
   -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
 input, select, textarea { font-size: 16px; font-family: inherit; color: inherit; }
@@ -156,7 +156,7 @@ button { font-family: inherit; cursor: pointer; }
 .app.active { display: flex; }
 
 /* HEADER */
-.header { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0; min-height: 52px; padding: 0 16px; position: sticky; top: 0; z-index: 200; flex-wrap: wrap; }
+.header { background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0; min-height: 52px; padding: 0 16px; position: relative; z-index: 200; flex-wrap: wrap; }
 .header-brand { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 3px; color: var(--accent); text-transform: uppercase; padding-right: 16px; border-right: 1px solid var(--border); white-space: nowrap; flex-shrink: 0; }
 .header-brand .sub { color: var(--text3); font-size: 9px; display: block; margin-top: 1px; }
 .header-brand #brandLogo { height: 28px; width: auto; max-width: 64px; object-fit: contain; float: left; margin: 0 8px 0 0; border-radius: 3px; background: #fff; padding: 1px; }
@@ -387,6 +387,18 @@ button { font-family: inherit; cursor: pointer; }
 .adb-hrow .adb-link { grid-row: 1 / span 2; grid-column: 2; }
 .adb-link { background: none; border: 0; color: var(--accent); text-decoration: underline; font-size: 13px; min-height: 44px; min-width: 44px; cursor: pointer; }
 .adb-acc { margin-top: 8px; font-size: 13px; overflow-wrap: anywhere; }
+.pw-chip { display: inline-block; padding: 2px 10px; border-radius: 12px; border: 1px solid var(--border2); background: var(--surface2); font-size: 12px; font-weight: 700; overflow-wrap: anywhere; max-width: 100%; vertical-align: middle; } .pw-nb { display: inline-block; } .pw-chip.auto { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); } .pw-chip.none { color: var(--red); border-color: var(--red); background: none; font-weight: 400; }
+.pw-line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 8px 0; font-size: 13px; line-height: 1.7; } .pw-k { color: var(--text2); font-size: 12px; margin-right: 8px; } .pw-t { margin-left: 8px; } .rec-left .pw-line { margin: 0; } .rec-left .pw-t { display: block; margin: 2px 0 0; } .pw-edit { background: none; border: 0; padding: 6px 0; min-height: 32px; color: var(--accent); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.pw-set, .pw-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; } .pw-name { flex: 1 1 120px; font-weight: 700; overflow-wrap: anywhere; } .pw-set.off .pw-name { color: var(--text3); font-weight: 400; } .pw-set select, .pw-add input, .pw-add select { min-height: 40px; padding: 8px 10px; font-size: 16px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; appearance: none; -webkit-appearance: none; } .pw-add input { flex: 1 1 140px; min-width: 0; }
+.pw-set2 { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; } .pw-set2 legend { font-size: 13px; font-weight: 700; margin-bottom: 6px; padding: 0; } .pw-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; } .pw-pick label { position: relative; cursor: pointer; } .pw-pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.pw-pick span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 8px; border: 1px solid var(--border2); border-radius: 8px; font-size: 20px; text-align: center; } .pw-pick b { font-size: 14px; overflow-wrap: anywhere; } .pw-pick small { font-size: 11px; color: var(--text2); } .pw-pick input:checked + span { border: 2px solid var(--accent); background: var(--accent-dim); } .pw-pick input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stp-body { padding: 12px 14px; } .stp-card { border: 1px solid var(--border2); border-radius: 8px; padding: 12px; margin-bottom: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.stp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; } .stp-top > :first-child { min-width: 0; }
+.stp-tag { display: inline-block; margin: 4px 0; padding: 1px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--green); border: 1px solid var(--green); } .stp-tag.bad { color: var(--red); border-color: var(--red); }
+.stp-opt { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; cursor: pointer; } .stp-opt.on { border-color: var(--accent); background: var(--accent-dim); } .stp-opt input { width: 20px; height: 20px; flex: none; }
+.stp-lab { display: block; margin-top: 10px; font-size: 12px; color: var(--text2); } .stp-lab select, .stp-link input, .stp-link select { width: 100%; min-height: 44px; margin-top: 2px; padding: 8px; font-size: 16px; box-sizing: border-box; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
+.stp-card .quick-actions { margin-top: 12px; } .stp-go:disabled { opacity: .5; } #stpMore > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; } .stp-past { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--border); font-size: 13px; overflow-wrap: anywhere; } .stp-past .quick-actions { flex: none; margin: 0; } .stp-lab select, .stp-link select { appearance: none; -webkit-appearance: none; }
+.stp-link { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; margin-top: 6px; }
 .adb-import { border: 1px solid var(--border2); border-radius: 6px; padding: 4px 12px; margin-top: 10px; font-size: 13px; }
 .adb-import > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 700; }
 .adb-imp { border-top: 1px solid var(--border); padding: 10px 0; line-height: 1.6; overflow-wrap: anywhere; }
@@ -916,11 +928,40 @@ tbody tr:last-child td { border-bottom: none; }
 .rec-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text2); min-height: 44px; padding: 6px 14px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; }
 .rec-tab.active { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
 .rec-tab .warn { display: inline-block; min-width: 20px; margin-left: 5px; padding: 0 5px; border-radius: 10px; background: #dc2626; color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
-@media (max-width: 700px) { .rec-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .rec-tab { position: relative; padding: 6px 2px; font-size: 12px; } .rec-tab .ic { display: block; font-size: 18px; line-height: 1.3; } .rec-tab .warn { position: absolute; top: 2px; right: 4px; } }
-@media (max-width: 360px) { .rec-tab { font-size: 11px; letter-spacing: -.5px; } .rf-sum { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rf-sum > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; } .rf-sum b { margin: 0; } }
+/* 左に基本情報をずっと出し、右だけ切り替える */
+.rec-body { display: grid; grid-template-columns: minmax(300px, 26%) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 14px; }
+.rec-right { min-width: 0; } .rec-right .rec-tabs { margin-top: 0; }
+.rec-left { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 6px 16px 16px; position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
+#recordWrap[data-tab="base"] .rec-main:not(:has([data-sec~="base"])) { display: none; }
+.rec-left .detail-row { grid-template-columns: 78px minmax(0, 1fr); gap: 10px; } .rec-left .detail-row .value { overflow-wrap: anywhere; min-width: 0; }
+.rec-left-btn, .t-short, .t-sp { display: none; }
+@media (min-width: 1000px) { .rec-right .rec-tabs { position: sticky; top: 0; z-index: 90; margin: 0 0 8px; padding: 10px 0 8px; margin-top: -10px; background: var(--bg); } }
+@media (min-width: 1000px) and (max-width: 1449px) { .rec-right .rec-tab { padding: 6px 9px; font-size: 13px; } .rec-right .rec-tabs { gap: 5px; } }
+#recordWrap .rec-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1500px) { #recordWrap:is([data-tab="base"], [data-tab="pay"], [data-tab="log"], [data-tab="all"]) .rec-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+@media (max-width: 999px) {
+  .rec-body { display: flex; flex-direction: column; align-items: stretch; gap: 10px; } .rec-right { display: contents; }
+  .rec-body .rec-tabs { order: 1; } .rec-body .rec-left { order: 2; } .rec-body .rec-grid { order: 3; }
+  .t-pc { display: none; } .t-sp { display: inline; }
+  .rec-left { position: static; max-height: none; overflow: visible; padding: 0 14px; }
+  .rec-left-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0; background: none; border: 0; color: var(--text); font: inherit; font-size: 14px; font-weight: 700; text-align: left; cursor: pointer; }
+  .rl-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); font-weight: 400; font-size: 12px; }
+  .rec-left #recBase { display: none; } .rec-left.open #recBase, #recordWrap[data-tab="base"] #recBase, #recordWrap[data-tab="all"] #recBase { display: block; padding-bottom: 14px; }
+  #recordWrap[data-tab="base"] .rec-left-btn, #recordWrap[data-tab="all"] .rec-left-btn { display: none; }
+  /* 切り替えは上に固定（下にどれだけ動かしても、すぐ別のページへ移れる） */
+  .rec-body .rec-tabs { position: sticky; top: 0; z-index: 90; margin: 0 -10px; padding: 6px 10px; background: var(--bg); border-bottom: 1px solid var(--border); }
+}
+@media (max-width: 700px) {
+  .rec-body .rec-tabs { display: flex; flex-wrap: nowrap; gap: 3px; overflow-x: auto; scrollbar-width: none; } .rec-tabs::-webkit-scrollbar { display: none; }
+  .rec-tab { position: relative; flex: 1 0 44px; min-height: 50px; padding: 4px 0; font-size: 11px; } .rec-tab .ic { display: block; font-size: 17px; line-height: 1.3; } .rec-tab .warn { position: absolute; top: 0; right: 0; min-width: 17px; padding: 0 4px; font-size: 11px; line-height: 17px; }
+  .t-long { display: none; } .t-short { display: block; }
+}
+@media (max-width: 999px) and (max-height: 480px) { .rec-body .rec-tabs { position: static; } }
+@media print { .rec-body .rec-left { position: static; max-height: none; overflow: visible; } .rec-body .rec-right .rec-tabs { position: static; } }
+@media (max-width: 360px) { .rf-sum { grid-template-columns: minmax(0, 1fr); gap: 4px; } .rf-sum > div { display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; } .rf-sum b { margin: 0; } }
 @media (max-width: 700px) { #recordWrap:not([data-tab="base"]):not([data-tab="all"]) .ng-banner { padding: 8px 12px; } #recordWrap:not([data-tab="base"]):not([data-tab="all"]) .ng-banner button { display: none; } }
 /* 基本・全部のほかは、上の見出しを小さくして中身をすぐ見せる */
-#recordWrap:not([data-tab="base"]):not([data-tab="all"]) :is(.rec-flags, .rec-actions > :not(#detailClose)) { display: none; }
+@media (max-width: 999px) { #recordWrap:not([data-tab="base"]):not([data-tab="all"]) :is(.rec-flags, .rec-actions > :not(#detailClose)) { display: none; } }
 .rec-tab .cnt { font-size: 11px; color: var(--text3); margin-left: 4px; font-weight: 400; }
 /* 制作物 */
 .works-form { display: grid; grid-template-columns: minmax(0, 140px) minmax(0, 1fr); gap: 8px; margin: 10px 0 14px; }
@@ -1085,7 +1126,7 @@ a.ext, a.tel-link { color: var(--accent); }
 .acc-btn + .acc-btn { margin-left: 12px; }
 [data-bk-restore] { margin-left: 12px; }
 @media (max-width: 900px), (pointer: coarse) {
-  #chText, #chSearch, .ch-comment-input input, #chAuthorSel, #paymentsFilter, #activeFilter, #activeSort,
+  #chText, #chSearch, .ch-comment-input input, #chAuthorSel, #paymentsFilter, #payWayFilter, #activeFilter, #activeSort,
   .ct-form input, .ct-form select { font-size: 16px !important; }
   #chAuthorSel { min-height: 40px; }
   .btn-action, .acc-btn, .qa { min-height: 44px !important; }
@@ -1277,7 +1318,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v47</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v48</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1538,10 +1579,18 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
             </div>
           </div>
         </div>
-        <div class="rec-tabs" id="recTabs"></div>
-        <div class="rec-grid">
-          <div class="rec-main" id="detailWrap"><div id="detailBody"></div></div>
-          <div class="rec-side" id="recordSide"></div>
+        <div class="rec-body">
+          <aside class="rec-left" id="recLeft" aria-label="基本情報">
+            <button type="button" class="rec-left-btn" id="recLeftBtn" aria-expanded="false" aria-controls="recBase"></button>
+            <div id="recBase"></div>
+          </aside>
+          <div class="rec-right">
+            <div class="rec-tabs" id="recTabs"></div>
+            <div class="rec-grid">
+              <div class="rec-main" id="detailWrap"><div id="detailBody"></div></div>
+              <div class="rec-side" id="recordSide"></div>
+            </div>
+          </div>
         </div>
         <div style="margin-top:14px;"><button class="btn-action" id="detailCloseBtn">← 一覧へ戻る</button></div>
       </div>
@@ -1804,10 +1853,13 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
       </div>
 
+      <div id="stripeBox"></div>
+
       <div class="panel">
         <div class="panel-head">
           <div class="panel-title"><span class="mono">// FILTER</span>請求一覧</div>
           <div class="panel-meta">
+            <select id="payWayFilter" aria-label="支払い方法で絞る" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 10px; font-size:12px; border-radius:2px;"></select>
             <select id="paymentsFilter" style="background:var(--bg); border:1px solid var(--border); color:var(--text); padding:6px 10px; font-size:12px; border-radius:2px; font-family:'JetBrains Mono', monospace;">
               <option value="unpaid">未入金のみ</option>
               <option value="overdue">期限超過のみ</option>
@@ -1823,6 +1875,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
             <thead>
               <tr>
                 <th style="width:100px;">種別</th>
+                <th>支払い方法</th>
                 <th>屋号</th>
                 <th>期限</th>
                 <th>状態</th>
@@ -2183,6 +2236,15 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
               style="width:80px; background:var(--bg); border:1px solid var(--border); color:var(--text); padding:9px 12px; border-radius:2px; min-height:38px;" />
             <button class="btn-action primary" id="addToolBtn">＋ 追加</button>
           </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><span class="mono">// PAYMENT</span>支払い方法</div></div>
+        <div style="padding: 16px 18px;">
+          <p style="font-size: 12px; color: var(--text2); line-height: 1.8; margin-bottom: 12px;">契約ごとに選べる支払い方法です。「使わない」にしても、前に選んだ契約の表示は残ります。</p>
+          <div id="payWayList" style="margin-bottom:12px;"></div>
+          <div class="pw-add"><input type="text" id="payWayNew" placeholder="例: コンビニ払い" maxlength="20" aria-label="足す支払い方法の名前" /><select id="payWayNewAuto" aria-label="払われ方"><option value="">お客さんが振り込む・渡す</option><option value="1">自動で引き落とし</option></select><button type="button" class="btn-action primary" id="payWayAdd">＋ 追加</button></div>
         </div>
       </div>
 
@@ -3080,8 +3142,9 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   PHASES, PHASE_MAP, recKind, inferKind, todayStr, addMonths, fmtDate, PROD_STAGES, PROD_STAGE_KEYS, PROD_MANUAL, PLAN_TYPES, waitingStart, addOrdersOf, addOrderLabel, aoStageOf, aoWaitingStart, paymentsOf, hasSnsAd, adStateOf, ADB_CAP, adbMd, adbCycleStart, adbCycleEnd, adbRunOf, adbRunMonths, adbCheckRunDates, adbCheckRun, adbInfo, ADB_GROUPS, adbParse, makeNameLinker, acctEmailsOf, isAdRecord, adbStateChip, adbOverdueText,
-  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd, termOf, termView, onceContracts, refundsOf, REFUND_METHODS
-} from '../shared/adcore.js?v=7';
+  splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd, termOf, termView, onceContracts, refundsOf, REFUND_METHODS,
+  STRIPE_START, stripeWho, stripeOptions, stripeLinksOf, payEmailsOf, normMail, splitNet, payDealOf, PAY_WAYS_DEFAULT, payWayOf, payWayKey, payDayInfo
+} from '../shared/adcore.js?v=8';
 
 'use strict';
 window.__bootOk();
@@ -3090,7 +3153,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 47;
+const APP_VERSION = 48;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -3319,6 +3382,7 @@ const state = {
   productAdmin: [],   // 管理画面がある商材の名前（設定の商材マスタで付け外し）
   tools: [],
   contractFolder: '',
+  payWays: null,
   chatterSearch: '',
   metaUnsub: null,
   me: '',
@@ -3517,7 +3581,7 @@ function withPaidDate(rec, key, date) {
 const isSplitField = k => /^split_[a-z0-9]{1,24}$/.test(k), isChargeField = k => /^charge_[a-z0-9]{1,24}$/.test(k), isRefundField = k => /^refund_[a-z0-9]{1,24}$/.test(k);
 const isPaydayField = k => /^payday_\d{1,3}$/.test(k);
 function dropPayday(o) { Object.keys(o).forEach(k => { if (isPaydayField(k)) delete o[k]; }); return o; }
-const dropPlan = o => { dropPayday(dropSplit(o)); delete o.term; return o; };   // 契約に付いた決め事（分割・支払い日・解約の予定）を外す
+const dropPlan = o => { dropPayday(dropSplit(o)); delete o.term; delete o.pay_way_init; delete o.pay_way_m; return o; };   // 契約に付いた決め事（分割・支払い日・解約の予定）を外す
 function dropSplit(o) { Object.keys(o).forEach(k => { if (isSplitField(k)) delete o[k]; }); return o; }
 const isAddOrderKey = key => String(key).startsWith('x:');
 // 入金を記録した時に、取引先のフェーズを動かしてよいか（追加受注・違約金は動かさない。分割は、全部入金された時だけ）
@@ -3560,7 +3624,7 @@ function promoteAddOrder(upd) {
     m2_due: o.m2_due || '', m2_paid_date: o.m2_paid_date || '',
     m3_due: o.m3_due || '', m3_paid_date: o.m3_paid_date || ''
   });
-  dropPlan(upd); Object.keys(o).forEach(k => { if (isSplitField(k) || isPaydayField(k) || k === 'term') upd[k] = o[k]; });   // 初期費用の分割も、その受注のものを移す
+  dropPlan(upd); Object.keys(o).forEach(k => { if (isSplitField(k) || isPaydayField(k) || k === 'term' || /^pay_way_(init|m)$/.test(k)) upd[k] = o[k]; });   // 初期費用の分割も、その受注のものを移す
   // 4ヶ月目以降の入金・期限も一緒に移す（消すと入金合計が減る）
   Object.keys(upd).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4) delete upd[k]; });
   Object.keys(o).forEach(k => { const m = /^m(\d+)_(paid_date|due)$/.exec(k); if (m && Number(m[1]) >= 4 && o[k]) upd[k] = o[k]; });
@@ -3604,6 +3668,8 @@ function setRecTab(k) {
   state.recTab = REC_SECS.includes(k) ? k : 'base'; state.recTabFor = state.detailId;
   if (currentRoute.type === 'account' || currentRoute.type === 'lead') { currentRoute = { ...currentRoute, sec: state.recTab }; try { history.replaceState(null, '', routeHash(currentRoute)); } catch {} }
   renderRecordPage();
+  // 下まで動かしてから切り替えた時は、中身の頭から見せる
+  const t = document.getElementById('recTabs'), bd = document.querySelector('.rec-body'); if (t && bd && t.getBoundingClientRect().top <= 1 && bd.getBoundingClientRect().top < 0) window.scrollBy(0, bd.getBoundingClientRect().top);
 }
 function renderRecTabs(rec) {
   const el = document.getElementById('recTabs');
@@ -3613,9 +3679,12 @@ function renderRecTabs(rec) {
   document.getElementById('recordWrap').dataset.tab = tab;
   const late = paymentsOf(rec).filter(p => !p.isPaid && p.due && p.due < today).length + onceContracts(rec).filter(c => ['over', 'soon'].includes(termView(c.term, today).k)).length;
   const back = refundsOf(rec).filter(x => !x.done_date).length, warn = { pay: late, end: back };
-  const label = { base: ['📋', '基本'], pay: ['💰', '契約・入金'], ad: ['📢', '広告配信'], end: ['⏹', '解約・返金'], log: ['💬', 'やり取り'], works: ['🎬', `制作<span class="cnt">${n}</span>`], history: ['🕘', '変更履歴'], all: ['📚', '全部'] };
-  el.innerHTML = secs.map(k => `<button type="button" class="rec-tab${tab === k ? ' active' : ''}" data-rtab="${k}" aria-pressed="${tab === k}"><span class="ic">${label[k][0]}</span> ${label[k][1]}${warn[k] ? `<span class="warn">${warn[k]}</span>` : ''}</button>`).join('');
+  // [絵, 名前, スマホの短い名前]。基本情報はパソコンでは左にずっと出ているので、1つ目は商談とTODO
+  const label = { base: ['📋', '<span class="t-pc">商談・TODO</span><span class="t-sp">基本</span>', '基本'], pay: ['💰', '契約・入金', '入金'], ad: ['📢', '広告配信', '広告'], end: ['⏹', '解約・返金', '解約'], log: ['💬', 'やり取り', '連絡'], works: ['🎬', `制作<span class="cnt">${n}</span>`, '制作'], history: ['🕘', '変更履歴', '履歴'], all: ['📚', '全部', '全部'] };
+  el.innerHTML = secs.map(k => `<button type="button" class="rec-tab${tab === k ? ' active' : ''}" data-rtab="${k}" aria-pressed="${tab === k}"><span class="ic">${label[k][0]}</span><span class="t-long"> ${label[k][1]}</span><span class="t-short">${label[k][2]}</span>${warn[k] ? `<span class="warn">${warn[k]}</span>` : ''}</button>`).join('');
   el.querySelectorAll('[data-rtab]').forEach(b => b.addEventListener('click', () => { state.workEditId = null; setRecTab(b.dataset.rtab); }));
+  { const c = el.querySelector('.active'); if (c && el.scrollWidth > el.clientWidth) el.scrollLeft = c.offsetLeft - el.clientWidth / 2 + c.offsetWidth / 2; }
+  renderRecLeft(rec);
   if (tab === 'works') renderWorksPanel(rec);
   if (tab === 'history') {
     const body = document.getElementById('detailBody');
@@ -3624,6 +3693,14 @@ function renderRecTabs(rec) {
       body.innerHTML = `<div class="detail-section"><div class="detail-section-title">// 変更履歴（いつ・誰が・何を変えたか）</div><div id="histBox" data-for="${esc(rec.id)}">${historyHTML(state.histList)}</div></div>`;
     }
   } else if (state.histFor === rec.id) stopHistoryWatch();
+}
+// スマホ: 基本情報は1行の帯に畳む。押すと、どのページでもその場で開く（基本のページではいつも開いている）
+function renderRecLeft(rec) {
+  const box = document.getElementById('recLeft'), btn = document.getElementById('recLeftBtn'); if (!box || !btn) return;
+  const open = state.recLeftOpen === true;
+  box.classList.toggle('open', open); btn.setAttribute('aria-expanded', open);
+  btn.innerHTML = `<span>📋 基本情報</span><span class="rl-sum">${esc([rec.rep_name, (PLAN_TYPES[rec.planType] || {}).label].filter(Boolean).join(' ・ '))}</span><span aria-hidden="true">${open ? '▲' : '▼'}</span>`;
+  btn.onclick = () => { state.recLeftOpen = !open; renderRecLeft(rec); };
 }
 function renderWorksPanel(rec) {
   const body = document.getElementById('detailBody');
@@ -3980,6 +4057,257 @@ function adbImportHtml(list) {
         <div class="adb-ops"><button type="button" class="btn-action primary" data-imp-ok="${esc(c.id)}" data-plan="${esc(plan ? stableJson(plan.set) : '')}"${plan ? '' : ' disabled'}>${plan && !plan.tx.length ? '確かめた（一覧から外す）' : plan ? 'この内容で取り込む' : '先に会社を選んでください'}</button>${plan && !plan.tx.length ? '' : `<button type="button" class="btn-action" data-imp-skip="${esc(c.id)}">取り込まない</button>`}</div></div>`;
     }).join('')}${again}</details>`;
 }
+// ============== Stripeの入金（crm_stripe） ==============
+// 裏側のプログラムがStripeを読んで1件ずつ書く。CRMが書くのは state / link / refundSeen だけ
+const STRIPE_COLL = 'crm_stripe', STRIPE_STATUS_ID = '_status';
+const stp = { unsub: null, unsub2: null, uid: '', list: [], status: null, pick: {}, busy: false, err: '', more: false };
+const stripeMini = 'font-size:12px; color:var(--text2);';
+function stripeStop() { [stp.unsub, stp.unsub2].forEach(f => { if (f) { try { f(); } catch {} } }); Object.assign(stp, { unsub: null, unsub2: null, uid: '', list: [], status: null, pick: {}, err: '' }); }
+function stripeOk() { return !!(state.appEntered && state.authUser && state.loginMethod === 'google' && iCanPay()); }
+const stripeInt = v => Number.isSafeInteger(v) && v >= 0 ? v : 0;
+function stripeRow(id, d) {
+  const day = String(d.paidDate || '');
+  if (!/^(ch|py)_[A-Za-z0-9_]{4,80}$/.test(id) || !adbParse(day) || day < STRIPE_START || !(stripeInt(d.amount) > 0)) return null;
+  const t = v => typeof v === 'string' ? v.slice(0, 200) : '', l = d.link && typeof d.link === 'object' ? d.link : null;
+  return { id, cus: t(d.cus), biz: t(d.biz), email: t(d.email), card: t(d.card), amount: d.amount, net: Number.isSafeInteger(d.net) ? d.net : null, refunded: stripeInt(d.refunded), disputed: d.disputed === true, paidDate: day, paidAt: t(d.paidAt),
+    state: d.state === 'done' || d.state === 'skip' ? d.state : '', refundSeen: stripeInt(d.refundSeen), disputeSeen: d.disputeSeen === true,
+    link: l ? { rid: t(l.rid), keys: Array.isArray(l.keys) ? l.keys.filter(k => typeof k === 'string') : [], name: t(l.name), label: t(l.label), at: t(l.at), by: t(l.by) } : null };
+}
+function stripeInit() {
+  if (!stripeOk() || !state.db) { if (stp.unsub) { stripeStop(); renderStripeBox(); } return; }
+  const uid = state.authUser.uid || state.authUser.email;
+  if (stp.unsub && stp.uid === uid) return;
+  stripeStop(); stp.uid = uid;
+  const redraw = () => { stripeBadge(); if (currentRoute.type === 'tab' && document.querySelector('.nav-tab.active')?.dataset.tab === 'payments') renderStripeBox(); };
+  const fail = e => { console.warn('stripe', e); stp.err = '読めませんでした'; redraw(); };
+  stp.unsub = onSnapshot(query(collection(state.db, STRIPE_COLL), where('paidDate', '>=', STRIPE_START)), snap => { stp.err = ''; stp.list = snap.docs.map(d => stripeRow(d.id, d.data())).filter(Boolean).sort((a, b) => (b.paidAt || b.paidDate).localeCompare(a.paidAt || a.paidDate)); redraw(); }, fail);
+  stp.unsub2 = onSnapshot(doc(state.db, STRIPE_COLL, STRIPE_STATUS_ID), d => { stp.status = d.exists() ? d.data() : null; redraw(); }, fail);
+}
+const stripeRefundNew = c => c.refunded > c.refundSeen || (c.disputed && !c.disputeSeen);
+const stripeOpen = () => stp.list.filter(c => !c.state), stripeAlerts = () => stp.list.filter(c => c.state === 'done' && stripeRefundNew(c));
+function stripeBadge() { try { updateBadges(); } catch {} }
+// もう別のStripe入金につないだ請求（会社ごと）
+// CRMで入金を取り消した請求は、もう一度選べるようにする（返金の後の払い直し）
+function stripeUsed(rid, except) {
+  const u = new Set(), r = state.records.find(x => x.id === rid), paid = new Set(r ? paymentsOf(r).filter(p => p.isPaid).map(p => p.key) : []);
+  stp.list.forEach(c => { if (c.id !== except && c.state === 'done' && c.link && c.link.rid === rid) c.link.keys.forEach(k => { if (paid.has(k)) u.add(k); }); }); return u;
+}
+// 画面に出す中身を決める（選んだ会社・請求は stp.pick に持つ）
+function stripePlan(c) {
+  const who = stripeWho(c, state.records), pk = stp.pick[c.id] || {}, sure = who.length === 1 && who[0].known;
+  const rid = pk.rid !== undefined ? pk.rid : sure ? who[0].rid : '', rec = rid ? state.records.find(r => r.id === rid) : null;
+  const w = who.find(x => x.rid === rid), deal = w && w.known && !pk.rid ? w.dealId : null;
+  let o = rec ? stripeOptions(rec, c, deal, stripeUsed(rid, c.id)) : { opts: [], pick: '' };
+  let off = false; if (rec && deal !== null && !o.opts.some(x => !x.diff)) { o = { ...stripeOptions(rec, c, null, stripeUsed(rid, c.id)), pick: '' }; off = true; }   // 覚えた契約に当てはまる請求が無い時は、会社の全部から
+  const opt = o.opts.find(x => x.id === (pk.opt !== undefined ? pk.opt : o.pick)) || null;
+  const mail = normMail(c.email), mailNew = !!(rec && mail && EMAIL_RE.test(mail) && normMail(rec.email) !== mail && !payEmailsOf(rec).includes(mail));
+  const mine = rec && c.cus ? stripeLinksOf(rec).find(l => l.cus === c.cus) : null, others = c.cus ? state.records.filter(r => r.id !== rid && stripeLinksOf(r).some(l => l.cus === c.cus)) : [];
+  const known = !!mine && !others.length && (!opt || mine.dealId === payDealOf(opt.keys[0]));   // 会社か契約が覚えた物と違う時は、覚え直す
+  return { who, sure, rid, rec, opts: o.opts, both: !!o.both, off, others, opt, mailNew, canLearn: !!(rec && c.cus && !known), learn: pk.learn !== undefined ? pk.learn : true, mail: pk.mail === true };
+}
+// 画面に出した中身の印。押した時に変わっていたら、入れずに出し直す
+const stripeSig = p => p.rec && p.opt ? stableJson([p.rid, p.opt.id, p.opt.linked, p.opt.total, p.canLearn, p.mailNew, p.others.map(r => r.id)]) : '';
+const stripeAgo = at => { const m = Math.round((Date.now() - Date.parse(at)) / 60000); return !Number.isFinite(m) ? '' : m < 60 ? `${Math.max(0, m)}分前` : m < 2880 ? `${Math.round(m / 60)}時間前` : `${Math.round(m / 1440)}日前`; };
+function stripeCardHTML(c) {
+  const p = stripePlan(c), money = `<b class="mono" style="font-size:16px; white-space:nowrap;">¥${c.amount.toLocaleString()}</b>`;
+  const who1 = [c.biz ? `お客さんが書いた会社名「${esc(c.biz)}」` : '', c.card ? `カードの名前 ${esc(c.card)}` : '', c.email ? esc(c.email) : ''].filter(Boolean).join('<br>');
+  const ended = r => r && (r.phase === 'cancelled' || r.phase === 'lost') ? `<span class="cancel-tag">${r.phase === 'lost' ? '失注' : '解約'}</span>` : '';
+  const head = (t, tag, bad) => `<div class="stp-top"><b>${t}</b>${money}</div><div style="${stripeMini}">${fmtDate(c.paidDate)} 入金 ・ 手取り ${c.net === null ? 'まだ分かりません' : '¥' + c.net.toLocaleString()}</div><span class="stp-tag${bad ? ' bad' : ''}">${tag}</span>`;
+  const skip = `<button type="button" class="qa" data-stp="skip" data-id="${esc(c.id)}">対象外</button>`;
+  if (stripeRefundNew(c)) return `<div class="stp-card">${head(p.rec ? esc(p.rec.name) : 'まだ入れていない入金', c.refunded ? `¥${c.refunded.toLocaleString()} 返金されています` : 'お客さんがカード会社に異議を出しています', true)}<div style="${stripeMini}">${who1}</div>
+    <div class="stage-note">${c.refunded >= c.amount ? '全額返金なので、入金には入れません。' : '中身を確かめてから入れてください。返金は、会社のページの「解約・返金」に記録できます。'}</div>
+    <div class="quick-actions"><button type="button" class="qa" data-stp="seen" data-id="${esc(c.id)}">${c.refunded >= c.amount ? '確かめた（対象外にする）' : '確かめた'}</button></div></div>`;
+  const recs = state.records.filter(r => recKind(r) !== 'lead').sort((x, y) => String(x.name).localeCompare(String(y.name), 'ja')), inWho = p.who.some(w => w.rid === p.rid);
+  const pickCo = p.sure && !(stp.pick[c.id] || {}).change ? '' : `<div class="stp-who">${p.who.map(w => { const r = state.records.find(x => x.id === w.rid); return `<label class="stp-opt${p.rid === w.rid ? ' on' : ''}"><input type="radio" name="stpco-${esc(c.id)}" value="${esc(w.rid)}"${p.rid === w.rid ? ' checked' : ''}><span>${esc(r.name)}${ended(r)}<br><span style="${stripeMini}">${esc(w.why.join('・'))}</span></span></label>`; }).join('')}
+    <label class="stp-lab">${p.who.length ? 'ほかの会社' : '会社を選んでください'}<select data-stpco="${esc(c.id)}"><option value="">${p.who.length ? '上から選ぶ / ほかの会社を探す' : '選んでください'}</option>${recs.map(r => `<option value="${esc(r.id)}"${!inWho && r.id === p.rid ? ' selected' : ''}>${esc(r.name || '(名前なし)')}${r.phase === 'cancelled' ? '（解約）' : ''}</option>`).join('')}</select></label></div>`;
+  const pickPay = !p.rec ? '' : !p.opts.length ? `<div class="stage-note" style="color:var(--red);">${p.rec.phase === 'cancelled' ? '解約した会社です。' : p.rec.phase === 'lost' ? '失注の会社です。' : ''}この会社には、当てはまる請求がCRMにありません。先に会社のページで契約か請求を足すか、「対象外」にしてください。</div>`
+    : `<label class="stp-lab">どの請求の入金か<select data-stppay="${esc(c.id)}"><option value="">選んでください</option>${p.opts.map(o => `<option value="${esc(o.id)}"${p.opt && p.opt.id === o.id ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></label>`;
+  const chk = (k, on, t) => `<label class="stp-opt"><input type="checkbox" data-stpchk="${k}" data-id="${esc(c.id)}"${on ? ' checked' : ''}><span>${t}</span></label>`;
+  const acct = iCanSeeAcct(), go = !p.opt ? '会社と請求を選んでください' : p.opt.linked ? 'つなぐだけ（増えません）' : acct ? '入金済みにして、会計ノートにも入れる' : '入金済みにする';
+  return `<div class="stp-card">${head(p.rec ? esc(p.rec.name) + ended(p.rec) + (p.opt ? `<span style="${stripeMini} font-weight:400;"> ${esc(p.opt.label)}</span>` : '') : 'どの会社ですか？', p.sure ? '前に確かめたお客さん' : c.cus ? '初めてのお客さん' : '顧客IDの無い入金', !p.sure)}
+    ${p.sure && !(stp.pick[c.id] || {}).change ? '' : `<div style="${stripeMini} overflow-wrap:anywhere;">${who1}</div>`}${pickCo}${pickPay}
+    ${p.opt && p.opt.diff ? `<div class="stage-note" style="color:var(--red);">⚠ CRMの請求 ¥${p.opt.total.toLocaleString()} と、入金 ¥${c.amount.toLocaleString()} の額が違います</div>` : ''}
+    ${p.both && !(stp.pick[c.id] || {}).opt ? '<div class="stage-note" style="color:var(--red);">同じ額で「もう入金済みの月」と「まだの月」があります。どちらのお金か選んでください</div>' : ''}${p.off ? '<div class="stage-note" style="color:var(--red);">前に覚えた契約には、この額の請求がありません。どの請求か選んでください</div>' : ''}
+    ${p.canLearn ? chk('learn', p.learn, p.others.length ? `この会社で覚え直す（「${esc(p.others[0].name)}」からは外す）` : 'このお客さんを覚える（次から候補に出る）') : ''}${p.mailNew ? chk('mail', p.mail, p.rec.email ? 'このメアドを「支払いに使うメアド」に足す' : 'このメアドをCRMのメールに入れる') : ''}
+    <div class="quick-actions"><button type="button" class="qa paid stp-go" data-stp="go" data-sig="${esc(stripeSig(p))}" data-id="${esc(c.id)}"${p.opt && (c.net !== null || p.opt.linked) ? '' : ' disabled'}>${c.net === null && p.opt && !p.opt.linked ? '手取りが分かるまで待ってください' : go}</button>${p.sure && !(stp.pick[c.id] || {}).change ? `<button type="button" class="qa" data-stp="change" data-id="${esc(c.id)}">会社を変える</button>` : ''}${skip}</div></div>`;
+}
+function renderStripeBox() {
+  const el = document.getElementById('stripeBox'); if (!el) return;
+  if (!stripeOk() || (!stp.list.length && !stp.status && !stp.err)) { el.innerHTML = ''; return; }
+  if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !stp.force) { stp.late = true; return; }   // 選んでいる途中で描き直さない（離れた時に描き直す）
+  stp.force = false; stp.late = false;
+  const open = stripeOpen(), al = stripeAlerts(), skip = stp.list.filter(c => c.state === 'skip'), done = stp.list.filter(c => c.state === 'done'), st = stp.status;
+  const old = st && st.at && Date.now() - Date.parse(st.at) > 3 * 3600000, bad = st && st.ok === false;
+  const past = (c, t, btn) => `<div class="stp-past"><span>${fmtDate(c.paidDate)} ¥${c.amount.toLocaleString()} ${t}</span><div class="quick-actions">${btn}</div></div>`;
+  el.innerHTML = `<div class="panel" id="stripePanel"><div class="panel-head"><div class="panel-title"><span class="mono">// STRIPE</span>Stripeの入金${open.length ? `（${open.length}件）` : ''}</div><div class="panel-meta" style="${stripeMini}">${st && st.at ? `${stripeAgo(st.at)}に確認` : ''}</div></div><div class="stp-body">
+    ${stp.err ? `<div class="stage-note" style="color:var(--red);">⚠ Stripeの入金を${esc(stp.err)}</div>` : ''}${bad || old ? `<div class="stage-note" style="color:var(--red);">⚠ Stripeから新しい入金を取れていません${old ? `（最後は${stripeAgo(st.at)}）` : ''}。${bad && st.msg ? esc(String(st.msg).slice(0, 200)) : ''}</div>` : ''}
+    ${al.map(c => `<div class="stp-card"><div class="stp-top"><b>${esc(c.link ? c.link.name : '')}</b><b class="mono">¥${c.amount.toLocaleString()}</b></div><span class="stp-tag bad">${c.refunded > c.refundSeen ? `入れた後に、¥${c.refunded.toLocaleString()} 返金されました` : 'お客さんがカード会社に異議を出しています'}</span><div class="stage-note">CRMと会計ノートは変えていません。返金は、会社のページの「解約・返金」と会計ノートの出金に入れてください。</div><div class="quick-actions">${c.link ? `<button type="button" class="qa" data-stp="open" data-id="${esc(c.id)}">会社を開く</button>` : ''}<button type="button" class="qa" data-stp="seen" data-id="${esc(c.id)}">確かめた</button></div></div>`).join('')}
+    ${open.length ? open.map(stripeCardHTML).join('') : al.length ? '' : '<div class="stage-note">まだ入れていない入金はありません</div>'}
+    ${done.length || skip.length ? `<details${stp.more ? ' open' : ''} id="stpMore"><summary>入れた ${done.length}件・対象外 ${skip.length}件</summary>${done.slice(0, 20).map(c => past(c, `${esc(c.link ? c.link.name : '')} ${esc(c.link ? c.link.label : '')}`, `<button type="button" class="qa" data-stp="redo" data-id="${esc(c.id)}">やり直す</button>`)).join('')}${skip.slice(0, 20).map(c => past(c, `対象外 ${esc(c.biz || c.card || '')}`, `<button type="button" class="qa" data-stp="unskip" data-id="${esc(c.id)}">戻す</button>`)).join('')}</details>` : ''}</div></div>`;
+  const redraw = () => { stp.force = true; renderStripeBox(); }, set = (id, o) => { stp.pick[id] = { ...(stp.pick[id] || {}), ...o }; redraw(); };
+  el.querySelectorAll('input[type=radio]').forEach(x => x.addEventListener('change', () => set(x.name.slice(6), { rid: x.value, opt: undefined, mail: false })));
+  el.querySelectorAll('[data-stpco]').forEach(x => x.addEventListener('change', () => set(x.dataset.stpco, { rid: x.value, opt: undefined, mail: false })));
+  el.querySelectorAll('[data-stppay]').forEach(x => x.addEventListener('change', () => set(x.dataset.stppay, { opt: x.value })));
+  el.querySelectorAll('[data-stpchk]').forEach(x => x.addEventListener('change', () => { stp.pick[x.dataset.id] = { ...(stp.pick[x.dataset.id] || {}), [x.dataset.stpchk]: x.checked }; }));
+  el.querySelectorAll('[data-stp]').forEach(b => b.addEventListener('click', () => stripeAct(b.dataset.stp, b.dataset.id, b.dataset.sig)));
+  el.querySelectorAll('select').forEach(x => x.addEventListener('blur', () => setTimeout(() => { if (stp.late) renderStripeBox(); }, 250)));
+  const more = document.getElementById('stpMore'); if (more) more.addEventListener('toggle', () => { stp.more = more.open; });
+}
+// 会計ノートに、もう同じ入金がありそうか（同じ会社か会社が分からない物・7日以内・同じ手取りか請求額）
+async function stripeLedgerLook(c, rec, keys) {
+  const snap = await withTimeout(getDocsFromServer(query(collection(state.db, ACCT_COLL), where('type', '==', 'income'))), 15000);
+  const xs = snap.docs.map(d => ({ ...d.data(), id: d.id })), link = makeNameLinker(state.records.filter(r => recKind(r) !== 'lead').map(r => ({ id: r.id, name: r.name })));
+  const full = new Set(keys.map(k => `${rec.id}|${k}`)), dn = s => Date.parse(String(s).slice(0, 10) + 'T00:00:00Z') / 864e5, d0 = dn(c.paidDate);
+  const paid = paymentsOf(rec).filter(p => p.isPaid), live = new Set(paid.map(p => `${rec.id}|${p.key}`)), booked = new Set(xs.map(r => r.crmKey).filter(Boolean));
+  const near = r => Math.abs(dn(r.date) - d0) <= 25, one = amt => [c.net, c.amount].some(x => x !== null && Math.abs(amt - x) <= 3);
+  // ほかの入金とまとめて1件で書いてある時（まだ記帳されていない、この会社の入金と足して同じ額）
+  const rest = paid.filter(p => !full.has(`${rec.id}|${p.key}`) && !booked.has(`${rec.id}|${p.key}`) && Math.abs(dn(p.paid) - d0) <= 25).slice(0, 8);
+  let sums = [0]; rest.forEach(p => { sums = sums.concat(sums.map(t => t + p.amount)); }); sums = sums.filter(t => t > 0);
+  const pack = amt => sums.some(t => Math.abs(amt - (t + c.amount)) <= 3 || Math.abs(amt - (t + c.amount) * 0.9604) <= 5);
+  return { have: new Set([...full].filter(k => xs.some(r => r.crmKey === k && (!r.stripeCh || r.stripeCh === c.id)))), looks: xs.filter(r => {
+    if (full.has(r.crmKey)) return false;   // 同じ請求の記帳は、もう入っている物として扱う
+    if (r.stripeCh === c.id) return true;
+    if (r.crmKey && (live.has(r.crmKey) || !String(r.crmKey).startsWith(rec.id + '|'))) return false;   // ほかの請求の入金と分かっている
+    const amt = Number(r.amount), ids = link(r.company).ids, mine = ids.includes(rec.id);
+    return near(r) && (one(amt) && (mine || !ids.length) || mine && pack(amt));
+  }) };
+}
+async function stripeRun(fn) {
+  if (stp.busy) return; stp.busy = true; showLoading(true);
+  try { await fn(); }
+  catch (e) { console.warn('stripe', e); const off = e && (e.offline || e.code === 'unavailable' || e.code === 'deadline-exceeded' || /timeout/i.test(e.message || '')); alert(e.userMessage || (e.conflict ? e.message : off ? '通信が切れました。入ったかどうかは、画面を開き直して確かめてください。もう一度押しても、二重には入りません' : e.offline ? e.message : '保存できませんでした: ' + (e.message || ''))); }
+  finally { stp.busy = false; showLoading(false); stp.force = true; renderStripeBox(); stripeBadge(); }
+}
+const stripeErr = m => Object.assign(new Error(m), { userMessage: m });
+// 印だけを変える（対象外・戻す・確かめた・やり直す）
+async function stripeMark(id, from, data) {
+  guardWrite();
+  await withTimeout(runTransaction(state.db, async tx => {
+    const ref = doc(state.db, STRIPE_COLL, id), s = await tx.get(ref), c = s.exists() ? stripeRow(id, s.data()) : null;
+    if (!c || c.state !== from) throw stripeErr('ほかの人が先に変えました。画面を確かめてください');
+    const v = typeof data === 'function' ? data(c) : data;
+    tx.set(ref, v, { mergeFields: Object.keys(v) });
+  }), 15000);
+}
+const stripeSeen = c => ({ refundSeen: c.refunded, disputeSeen: c.disputed, ...(!c.state && c.refunded >= c.amount ? { state: 'skip' } : {}) });
+async function stripeAct(kind, id, sig) {
+  const c = stp.list.find(x => x.id === id); if (!c || stp.busy) return;
+  if (!stripeOk()) { payDenied(); return; }
+  if (kind === 'change') { stp.pick[id] = { change: true, rid: '' }; stp.force = true; renderStripeBox(); return; }
+  if (kind === 'open') { openDetail(c.link.rid, 'end'); return; }
+  if (kind === 'skip') { if (confirm(`¥${c.amount.toLocaleString()} の入金を「対象外」にしますか？\nCRMにも会計ノートにも入れません。後で戻せます。`)) await stripeRun(() => stripeMark(id, '', { state: 'skip' })); return; }
+  if (kind === 'unskip') { await stripeRun(() => stripeMark(id, 'skip', { state: '' })); return; }
+  if (kind === 'seen') { await stripeRun(() => stripeMark(id, c.state, x => { if (x.refunded !== c.refunded) throw stripeErr('返金の額が変わりました。もう一度確かめてください'); return stripeSeen(x); })); return; }
+  if (kind === 'redo') {
+    const r = c.link && state.records.find(x => x.id === c.link.rid), paid = r ? paymentsOf(r).filter(p => p.isPaid && c.link.keys.includes(p.key)) : [];
+    if (!confirm(paid.length ? `この入金をもう一度選び直しますか？\n\n「${r.name}」の ${paid.map(p => p.kind).join('・')} は、CRMではまだ入金済みのままです。違う会社に入れていた時は、会社のページで「入金を取消」、会計ノートで記帳の削除もしてください。` : 'この入金をもう一度選び直しますか？')) return;
+    await stripeRun(() => stripeMark(id, 'done', { state: '', link: null })); return;
+  }
+  if (kind === 'go') {
+    if (sig !== stripeSig(stripePlan(c))) { stp.force = true; renderStripeBox(); alert('開いている間に、この会社の入金か契約が変わりました。\n新しい内容に出し直したので、確かめてからもう一度押してください（まだ入れていません）'); return; }
+    await stripeCommit(c);
+  }
+}
+async function stripeCommit(c) {
+  const p = stripePlan(c), rec = p.rec, opt = p.opt; if (!rec || !opt || stripeRefundNew(c)) return;
+  if (!opt.linked && c.net === null) return;
+  if (opt.diff && !confirm(`額が違います。\n\nCRMの請求 ¥${opt.total.toLocaleString()}\nStripeの入金 ¥${c.amount.toLocaleString()}\n\n「${rec.name}」の${opt.label.replace(/（額が違う）$/, '')}の入金にしてよいですか？`)) return;
+  await stripeRun(async () => {
+    guardWrite();
+    const acctOn = iCanSeeAcct() && !opt.linked, seen = acctOn ? await stripeLedgerLook(c, rec, opt.keys) : { have: new Set(), looks: [] }, looks = seen.looks, book = acctOn && !looks.length;
+    const pays = paymentsOf(rec), amtOf = k => { const x = pays.find(q => q.key === k); return x ? x.amount : opt.multi ? c.amount / opt.keys.length : c.amount; };
+    const kindOf = k => { const x = pays.find(q => q.key === k); return x ? x.kind : `${/m(\d+)$/.exec(k)[1]}ヶ月目`; };
+    let upd = { ...rec };
+    if (!opt.linked) {
+      opt.keys.forEach(k => { const before = upd; upd = withPaidDate(upd, k, c.paidDate); phaseAfterPay(before, upd, k); });
+      upd.activity = [{ at: isoNow(), type: 'payment', text: `💰 ${opt.keys.map(kindOf).join('・')} 入金完了（Stripe ${fmtDate(c.paidDate)}・¥${c.amount.toLocaleString()}）` }, ...(Array.isArray(rec.activity) ? rec.activity : [])].slice(0, 50);
+    }
+    // 分割の「残り」は、払うと印（key）が変わる。会計ノートには、書いた後の印で入れる
+    const had = new Set(pays.filter(q => q.isPaid).map(q => q.key)), fresh = opt.linked ? [] : paymentsOf(upd).filter(q => q.isPaid && !had.has(q.key)).map(q => q.key);
+    const fk = k => opt.linked || fresh.includes(k) ? k : fresh.find(x => !opt.keys.includes(x)) || k;
+    if (p.canLearn && p.learn) upd.stripe_links = { ...(rec.stripe_links && typeof rec.stripe_links === 'object' ? rec.stripe_links : {}), [c.cus]: { dealId: payDealOf(opt.keys[0]) } };
+    if (p.mailNew && p.mail) { if (rec.email) upd.pay_emails = [...payEmailsOf(rec), normMail(c.email)]; else upd.email = normMail(c.email); }
+    const sref = doc(state.db, STRIPE_COLL, c.id), nets = opt.linked ? [] : splitNet(c.net, opt.keys.map(amtOf)), company = String(rec.name || '').slice(0, 100).normalize('NFKC').replace(LEDGER_INVISIBLE, '').replace(/\s+/g, ' ').trim() || '(名前なし)';
+    const forget = p.canLearn && p.learn ? p.others : [];   // 前に違う会社で覚えていた分は、一緒に外す
+    let have = [], dismiss = null, ids = [], drop = [];
+    await withTimeout(saveRecord(upd, {
+      read: async (tx, S) => {
+        have = []; ids = []; dismiss = null; drop = [];
+        const s = await tx.get(sref), now = s.exists() ? stripeRow(c.id, s.data()) : null;
+        if (!now || now.state) throw stripeErr(now && now.state === 'done' ? 'この入金は、もう入っています' : 'この入金は、ほかの人が先に変えました。画面を確かめてください');
+        if (now.refunded !== c.refunded || now.disputed !== c.disputed || now.amount !== c.amount || (!opt.linked && now.net !== c.net)) throw stripeErr('Stripeの中身が変わりました（返金など）。もう一度確かめてください');
+        if (!S) throw stripeErr('この取引先は削除されています');
+        const sp = paymentsOf({ ...S, id: rec.id }), paid = k => sp.some(q => q.key === k && q.isPaid);
+        if (opt.linked ? !opt.keys.every(paid) : opt.keys.some(paid)) throw stripeErr('CRMの入金を、ほかの人が先に変えました。画面を確かめてください');
+        if (!opt.linked) opt.keys.forEach(k => { const x = sp.find(q => q.key === k); if (x ? x.amount !== amtOf(k) : !opt.multi) throw stripeErr('CRMの請求が変わりました。画面を確かめてください');
+          if (opt.multi) { const d = payDealOf(k), o = d ? addOrdersOf(S).find(y => y.dealId === d) : S; if (!o || o.cancelled_date || (!d && (S.phase === 'cancelled' || !(PLAN_TYPES[S.planType] || PLAN_TYPES.none).hasMonthly)) || Number(o.monthly_amount) !== amtOf(k)) throw stripeErr('CRMの契約が変わりました。画面を確かめてください'); } });
+        if (upd.email !== rec.email && S.email && normMail(S.email) !== normMail(upd.email)) throw stripeErr('この会社のメールを、ほかの人が先に入れました。画面を確かめてください');
+        for (const o of forget) { const r = doc(state.db, COLLECTION, o.id), v = await tx.get(r), l = v.exists() ? v.data().stripe_links : null; if (l && typeof l === 'object' && l[c.cus]) { const n = { ...l }; delete n[c.cus]; drop.push([r, n]); } }
+        if (!book) return;
+        for (const k of opt.keys) {
+          const key = `${rec.id}|${fk(k)}`, cl = await tx.get(doc(state.db, ACCT_COLL, crmClaimId(key))), rid = cl.exists() ? cl.data().rid : '';
+          const r = rid ? await tx.get(doc(state.db, ACCT_COLL, rid)) : null, own = await tx.get(doc(state.db, ACCT_COLL, crmPayId(key)));
+          const inc = x => !!x && x.exists() && x.data().type === 'income';
+          have.push(seen.have.has(key) || [r, own].some(x => inc(x) && x.data().crmKey === key && (!x.data().stripeCh || x.data().stripeCh === c.id)));
+          ids.push(inc(own) ? newLedgerId() : crmPayId(key));
+        }
+        const dref = doc(state.db, ACCT_COLL, 'config_crm_dismiss'), ds = await tx.get(dref); if (ds.exists() && Array.isArray(ds.data().list)) dismiss = { ref: dref, data: ds.data() };
+      },
+      write: tx => {
+        const link = { rid: rec.id, keys: opt.keys.map(fk), name: String(rec.name || '').slice(0, 200), label: opt.keys.map(kindOf).join('・').slice(0, 200), at: isoNow(), by: selfName() || '' };
+        tx.set(sref, { state: 'done', link }, { mergeFields: ['state', 'link'] });
+        drop.forEach(([r, n]) => { const d = withU(r, { stripe_links: n, updatedAt: isoNow() }); tx.set(r, d, { mergeFields: Object.keys(d) }); });
+        if (!book) return;
+        const keys = [];
+        opt.keys.forEach((k, i) => {
+          if (have[i]) return; const key = `${rec.id}|${fk(k)}`, amt = amtOf(k); keys.push(key);
+          tx.set(doc(state.db, ACCT_COLL, ids[i]), { type: 'income', date: c.paidDate, month: c.paidDate.slice(0, 7), company, amount: nets[i], note: `CRM ${kindOf(k)}（Stripe${nets[i] !== amt ? `・請求 ¥${amt.toLocaleString()}` : ''}）`.slice(0, 500), members: [], crmKey: key, crmAmount: amt, payMethod: 'Stripe', stripeCh: c.id, id: ids[i], updatedAt: serverTimestamp() });
+          tx.set(doc(state.db, ACCT_COLL, crmClaimId(key)), { type: 'crmlink', key, rid: ids[i] });
+        });
+        if (dismiss && dismiss.data.list.some(x => keys.includes(x))) tx.set(dismiss.ref, { ...dismiss.data, list: dismiss.data.list.filter(x => !keys.includes(x)) });
+      }
+    }), 25000);
+    delete stp.pick[c.id];
+    if (looks.length) alert(`CRMは入金済みにしました。\n\n会計ノートには入れていません。同じ入金がもうありそうです:\n${looks.slice(0, 3).map(r => `${fmtDate(r.date)} ${r.company || ''} ¥${Number(r.amount).toLocaleString()}`).join('\n')}\n\n会計ノートの「まだ記帳していない分」で「この入金と同じ」を押すと、つながります。`);
+    else toast(opt.linked ? `✓ ${rec.name} につなぎました` : have.some(Boolean) ? '✓ CRMを入金済みにしました（会計ノートにはもう入っています）' : book ? `✓ ${rec.name} の入金を、CRMと会計ノートに入れました` : `✓ ${rec.name} を入金済みにしました`);
+  });
+}
+// 会計ノートと同じ印の作り方（index.html の hash16 / crmClaimId / crmPayId と必ず同じにする）
+function ledgerHash(str) {
+  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
+  for (const ch of str) { const c = ch.codePointAt(0); h1 ^= c; h1 = Math.imul(h1, 0x01000193) >>> 0; h2 ^= c; h2 = Math.imul(h2, 0x5bd1e995) >>> 0; h2 = (h2 ^ (h2 >>> 15)) >>> 0; }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+const crmClaimId = key => 'crmlink_' + ledgerHash(key) + '_' + key.length.toString(36), crmPayId = key => 'crmpay_' + ledgerHash(key) + '_' + key.length.toString(36);
+const LEDGER_INVISIBLE = /[\p{Cf}\u034F\u115F\u1160\u3164\uFFA0\u180B-\u180F\uFE00-\uFE0F\u{E0100}-\u{E01EF}]|(?![\t\n\v\f\r])\p{Cc}/gu;   // index.html の INVISIBLE_RE と同じ
+const newLedgerId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+// 取引先ページ: 覚えた顧客IDと、支払いに使うメアド
+function payWhoHTML(rec) {
+  if (recKind(rec) === 'lead') return '';
+  const first = `1件目${rec.product ? '・' + String(rec.product).slice(0, 30) : ''}`, ls = stripeLinksOf(rec), ms = payEmailsOf(rec), nm = d => { const o = d && addOrdersOf(rec).find(x => x.dealId === d); return d ? o ? addOrderLabel(o) : '今は無い契約' : first; };
+  return `<div class="detail-section"><div class="detail-section-title">// Stripeの見分け</div>
+    <div class="stage-note" style="overflow-wrap:anywhere;">${ls.length ? ls.map(l => `お客さん <span class="mono">${esc(l.cus)}</span>（${esc(nm(l.dealId))}）`).join('<br>') : '覚えたお客さんはまだありません'}<br>支払いに使うメアド: ${ms.length ? esc(ms.join('、')) : 'なし'}</div>
+    <div class="quick-actions"><button type="button" class="qa" data-stage="pay-who">✏ 直す</button></div></div>`;
+}
+function openPayWhoFlow(rec) {
+  const ls = stripeLinksOf(rec), aos = addOrdersOf(rec), sig = stableJson([rec.stripe_links || null, rec.pay_emails || null]);
+  const row = l => `<div class="stp-link"><input type="text" class="pw-cus" aria-label="Stripeの顧客ID" placeholder="cus_…" maxlength="70" value="${esc(l.cus)}"><select class="pw-deal" aria-label="どの契約か"><option value="">1件目${rec.product ? '・' + esc(String(rec.product).slice(0, 30)) : ''}</option>${aos.map(o => `<option value="${esc(o.dealId)}"${o.dealId === l.dealId ? ' selected' : ''}>${esc(addOrderLabel(o))}</option>`).join('')}</select></div>`;
+  openFlow('✏ Stripeの見分け', `<p class="stage-note"><b>${esc(rec.name)}</b><br>間違えて覚えた時は、顧客IDを消してください。</p><div class="form-group"><label>Stripeの顧客ID</label><div id="pw-rows">${[...ls, { cus: '', dealId: '' }].map(row).join('')}</div><div class="quick-actions" style="margin-top:8px;"><button type="button" class="qa" id="pw-add">＋ 行を足す</button></div></div>
+    <div class="form-group" style="margin-top:12px;"><label for="pw-mail">支払いに使うメアド（1行に1つ）</label><textarea id="pw-mail" rows="3" maxlength="1000"></textarea></div>`, 'この内容にする', async () => {
+    const links = {}, bad = [];
+    document.querySelectorAll('#pw-rows .stp-link').forEach(d => { const v = d.querySelector('.pw-cus').value.normalize('NFKC').trim(); if (!v) return; if (!/^cus_[A-Za-z0-9]{4,60}$/.test(v) || links[v]) { bad.push(v); return; } links[v] = { dealId: d.querySelector('.pw-deal').value }; });
+    const ms = [...new Set(document.getElementById('pw-mail').value.split(/[\n,、\s]+/).map(normMail).filter(Boolean))]; ms.forEach(m => { if (!EMAIL_RE.test(m)) bad.push(m); });
+    if (bad.length) { alert(`書き方が違うか、同じ物が2つあります: ${bad.slice(0, 3).join('、')}`); return false; }
+    const other = Object.keys(links).map(k => state.records.find(r => r.id !== rec.id && stripeLinksOf(r).some(l => l.cus === k))).find(Boolean);
+    if (other && !confirm(`この顧客IDは「${other.name}」にも入っています。両方に入れると、次から会社を選ぶ必要があります。このままでよいですか？`)) return false;
+    const cur = state.records.find(r => r.id === rec.id); if (!cur) { alert('この取引先が見つかりません'); return true; }
+    if (stableJson([cur.stripe_links || null, cur.pay_emails || null]) !== sig) { alert('開いている間に、ほかの人が変えました。もう一度開いてください（まだ保存していません）'); return true; }
+    return await saveStage(cur, { ...cur, stripe_links: links, pay_emails: ms }, '✏ Stripeの見分けを直しました');
+  });
+  document.getElementById('pw-mail').value = payEmailsOf(rec).join('\n');
+  document.getElementById('pw-add').addEventListener('click', () => document.getElementById('pw-rows').insertAdjacentHTML('beforeend', row({ cus: '', dealId: '' })));
+}
+
 let adbImpOpen = false, adbImpBusy = false; const adbImpPick = {};
 function adbBindImport(el) {
   el.querySelector('[data-imp-again]')?.addEventListener('click', async () => {
@@ -4560,7 +4888,8 @@ function doLogout(fromAuth) {
 }
 
 // ============== FIRESTORE OPS ==============
-async function saveRecord(rec) {
+// extra = { read(tx, サーバーの値), write(tx) }: 取引先と一緒に、必ずまとめて書く物（Stripeの入金）
+async function saveRecord(rec, extra) {
   const ref = doc(state.db, COLLECTION, rec.id);
   // Firestore は undefined を許可しない。全フィールドをサニタイズ
   const clean = {};
@@ -4576,7 +4905,7 @@ async function saveRecord(rec) {
   const aos = !!base && Array.isArray(clean.addOrders) && stableJson(clean.addOrders) !== stableJson(base.addOrders || []);
   // フェーズか入金日を変える時も、ほかの人が先に解約した（戻した）のを消さないように確かめる
   const touch = !!base && [...new Set([...Object.keys(clean), ...Object.keys(base)])].some(k => (k === 'phase' || /_paid_date$/.test(k)) && !(isEmptyVal(clean[k]) && isEmptyVal(base[k])) && clean[k] !== base[k]);
-  if (!money && !aos && !touch) { await saveAudited(COLLECTION, ref, rec.id, clean, base); return; }
+  if (!money && !aos && !touch && !extra) { await saveAudited(COLLECTION, ref, rec.id, clean, base); return; }
   guardWrite();
   let logs = [], applied = false;
   try {
@@ -4585,6 +4914,7 @@ async function saveRecord(rec) {
       const sv = await tx.get(ref), S = sv.exists() ? sv.data() : null, c = { ...clean };
       const ended = x => !!x && x.phase === 'cancelled';
       if (S && ((money && moneyClash(base, S, c)) || (touch && ended(S) !== ended(base) && ended(S) !== ended(c)))) throw Object.assign(new Error(MONEY_CONFLICT), { conflict: true, userMessage: MONEY_CONFLICT });
+      if (extra) await extra.read(tx, S);
       const SA = S && Array.isArray(S.addOrders) ? S.addOrders : null;
       if (aos && SA && stableJson(SA) !== stableJson(base.addOrders || [])) c.addOrders = mergeAddOrders(base.addOrders || [], c.addOrders, SA);
       await saveAudited(COLLECTION, ref, rec.id, c, base, {
@@ -4592,6 +4922,7 @@ async function saveRecord(rec) {
         set: (r, data, opts) => { const d = withU(r, data), o = opts === undefined ? undefined : withUOpts(r, opts); applied = true; syncLocalApply(r, d, o); if (o === undefined) tx.set(r, d); else tx.set(r, d, o); },
         log: (...x) => { logs.push(x); }
       });
+      if (extra) extra.write(tx);
     });
   } catch (e) {
     if (applied) syncLocalRevert(ref);   // この保存で手元を書き換えた時だけ戻す（送り待ちの別の変更を消さない）
@@ -4614,7 +4945,7 @@ async function saveRecord(rec) {
 const MONEY_CONFLICT = 'ほかの人が先に、この取引先の入金・金額・支払い日のどれかを変えました。この入力はまだ取引先に反映されていません。画面を閉じて開き直し、入金を確かめてからもう一度入れてください';
 // お金に関わる項目だけを { 名前: 値 } に並べる（1件目・追加受注・違約金。解約したかも含む）
 function moneyMap(r) {
-  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isRefundField(k) || isPaydayField(k) || k === 'term' || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
+  const out = {}, put = (o, pre) => Object.keys(o || {}).forEach(k => { if ((isSplitField(k) || isChargeField(k) || isRefundField(k) || isPaydayField(k) || k === 'term' || k === 'stripe_links' || k === 'pay_emails' || k === 'init_amount' || k === 'init_paid_date') && !isEmptyVal(o[k])) out[pre + k] = stableJson(o[k]); });
   put(r, ''); if (r && r.phase === 'cancelled') out.cancelled = '1';
   addOrdersOf(r).forEach(o => { out[`x:${o.dealId}`] = '1'; put(o, `x:${o.dealId}:`); });
   return out;
@@ -4714,7 +5045,7 @@ function auditLabel(k) {
   if (k === 'auto_cancelled_at') return '自動解約した日時';
   if (k === 'term') return '解約の予定';
   if (isPaydayField(k)) return `${k.slice(7)}ヶ月目の支払い日`;
-  if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求'; if (isRefundField(k)) return '返金'; if (k === 'apoNg') return 'アポ禁';
+  if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求'; if (isRefundField(k)) return '返金'; if (k === 'apoNg') return 'アポ禁'; if (k === 'stripe_links') return 'Stripeの顧客ID'; if (k === 'pay_emails') return '支払いに使うメアド'; if (k === 'pay_way_init') return '初期費用の支払い方法'; if (k === 'pay_way_m') return '月額の支払い方法';
   { const ar = /^ad_run_(\d+)$/.exec(k); if (ar) return `${ar[1]}か月目の配信記録`; }
   if (/^auto_cancel/.test(k)) return '自動解約（' + k.replace(/^auto_cancel(led)?_?/, '') + '）';
   return String(k).slice(0, 40);
@@ -4744,6 +5075,9 @@ function auditValue(k, v) {
   if (isEmptyVal(v)) return '（空）';
   if (k === 'phase') return (PHASE_MAP[v] && PHASE_MAP[v].label) || String(v);
   if (/^ad_run_\d+$/.test(k) && v && typeof v === 'object') return `${v.from || ''}〜${v.to || ''} ¥${Number(v.budget || 0).toLocaleString()}${v.note ? ' ' + String(v.note).slice(0, 40) : ''}`;
+  if (k === 'stripe_links' && v && typeof v === 'object') return `${stripeLinksOf({ stripe_links: v }).length}件`;
+  if (/^pay_way_(init|m)$/.test(k) && v) return payWay(v).label;
+  if (k === 'pay_emails' && Array.isArray(v)) return v.join('、').slice(0, 200);
   if (k === 'apoNg' && v && typeof v === 'object') return v.on ? `アポ禁${v.reason ? '（' + String(v.reason).slice(0, 60) + '）' : ''}` : '解除';
   if (isRefundField(k) && v && typeof v === 'object') return `¥${Number(v.amount || 0).toLocaleString()} ${v.done_date ? v.done_date + ' 返金済み' : v.due ? '予定 ' + v.due : '日付なし'}`;
   if (k === 'term' && v && typeof v === 'object') return v.date || `${v.from === 'ad' ? '配信開始' : '契約スタート'}から${v.months}か月`;
@@ -5213,7 +5547,7 @@ function renderAll() {
 
   updateBadges();
 
-  try { acctInit(); } catch (e) { console.warn('acct', e); }
+  try { acctInit(); stripeInit(); } catch (e) { console.warn('acct', e); }
 
   // 会社/商談ページを開いている時は、そのページを描き直す
   if (currentRoute.type !== 'tab') { refreshOpenPage(); return; }
@@ -5318,7 +5652,7 @@ function updateBadges() {
   setB('dealBadge', cur === 'deals' ? 0 : newCount('deals'));
   setB('activeBadge', cur === 'active' ? 0 : newCount('active'));
   // 入金管理: 画面の「期限切れ」と同じ件数（入金されると減る）
-  setB('paymentsBadge', payBadgeCount());
+  setB('paymentsBadge', payBadgeCount() + (stripeOk() ? stripeOpen().length + stripeAlerts().length : 0));
   setB('chatterBadge', cur === 'chatter' ? 0 : chatUnreadCount());
   // Actions
 
@@ -6435,7 +6769,7 @@ function subscribeAccess() {
     if (!d.exists() && d.metadata && d.metadata.fromCache) return;
     const data = d.exists() ? d.data() : null;
     state.access = data; acct.denied = false;
-    try { acctInit(); } catch (e) { console.warn('acct', e); }
+    try { acctInit(); stripeInit(); } catch (e) { console.warn('acct', e); }
     payUiRefresh();
     if (state.loginMethod === 'google' && state.authUser) {
       const email = normEmail(state.authUser.email);
@@ -6487,6 +6821,7 @@ function subscribeMeta() {
       if (d.id === 'members') state.members = data.list;
       if (d.id === 'products') state.products = data.list;
       if (d.id === 'productAdmin') state.productAdmin = data.list.filter(x => typeof x === 'string').slice(0, 200);
+      if (d.id === 'payways') { state.payWays = data.list; renderSettingsPayWays(); if (state.recTabFor && currentRoute.type !== 'tab') refreshOpenPage(); }
       if (d.id === 'contractFolder') state.contractFolder = String(data.list[0] || '');
       if (d.id === 'tools') state.tools = data.list.filter(t => t && t.name).map(t => ({ name: String(t.name).slice(0, 30), cap: Math.max(1, Math.min(20, Number(t.cap) || 1)) }));
     });
@@ -6582,6 +6917,75 @@ function renderSettingsTools() {
     catch (e) { toast('失敗: ' + e.message, true); }
   }));
 }
+// ============== 支払い方法 ==============
+// 設定の一覧: [{ id, label, auto（自動で引き落とし）, off（使わない。前に選んだ契約の名前を残すため、消さずに隠す） }]
+const PAY_ICON = { card: '💳', bank: '🏦', debit: '🔁', cash: '💴' };
+const payWaysAll = (src = state.payWays) => { const l = (Array.isArray(src) ? src : []).filter(x => x && typeof x.id === 'string' && /^[a-z0-9]{1,24}$/.test(x.id) && typeof x.label === 'string' && x.label.trim()); return l.length ? l.map(x => ({ id: x.id, label: x.label.slice(0, 20), auto: x.auto === true, off: x.off === true })) : PAY_WAYS_DEFAULT; };
+const payWay = id => { const w = payWaysAll().find(x => x.id === id) || PAY_WAYS_DEFAULT.find(x => x.id === id); return w ? { ...w, icon: (Object.hasOwn(PAY_ICON, id) && PAY_ICON[id]) || (w.auto ? '🔁' : '💰') } : { id, label: '一覧に無い支払い方法', auto: false, icon: '❔' }; };
+const payWayChip = id => { const w = payWay(id); return `<span class="pw-chip${w.auto ? ' auto' : ''}">${w.icon} ${esc(w.label)}</span>`; };
+function renderSettingsPayWays() {
+  const el = document.getElementById('payWayList'); if (!el) return;
+  const all = payWaysAll();
+  el.innerHTML = all.map((w, i) => `<div class="pw-set${w.off ? ' off' : ''}"><span class="pw-name">${payWay(w.id).icon} ${esc(w.label)}${w.off ? '（使わない）' : ''}</span>
+      <select data-pwauto="${i}" aria-label="${esc(w.label)}の払われ方"><option value="1"${w.auto ? ' selected' : ''}>自動で引き落とし</option><option value=""${w.auto ? '' : ' selected'}>お客さんが振り込む・渡す</option></select>
+      <button type="button" class="btn-action" data-pwoff="${i}">${w.off ? '戻す' : '使わない'}</button></div>`).join('');
+  // 書く直前に一覧を読み直して、その1件だけ変える（同時に足した人の分を消さない）
+  const put = async (fn, msg) => {
+    try {
+      const ref = doc(state.db, META_COLLECTION, 'payways'); let next;
+      await withTimeout(runTransaction(state.db, async tx => { const d = await tx.get(ref); next = fn(payWaysAll(d.exists() ? d.data().list : [])); tx.set(ref, { list: next, updatedAt: isoNow(), _updatedServer: serverTimestamp() }); }), 20000);
+      state.payWays = next; renderSettingsPayWays(); toast('✓ ' + msg); return true;
+    } catch (e) { toast(e.userMsg || '保存できませんでした。電波を確認して、もう一度押してください', true); renderSettingsPayWays(); return false; }
+  };
+  const stop = t => { throw Object.assign(new Error(t), { userMsg: t }); };
+  el.querySelectorAll('[data-pwauto]').forEach(x => x.addEventListener('change', () => { const id = all[+x.dataset.pwauto].id, auto = !!x.value; put(l => l.map(w => w.id === id ? { ...w, auto } : w), '変えました'); }));
+  el.querySelectorAll('[data-pwoff]').forEach(b => b.addEventListener('click', () => { const w = all[+b.dataset.pwoff], off = !w.off; put(l => { const n = l.map(x => x.id === w.id ? { ...x, off } : x); if (!n.some(x => !x.off)) stop('支払い方法は、最低1つ必要です'); return n; }, off ? '選ぶ所に出なくしました（前に選んだ契約はそのまま）' : '戻しました'); }));
+  const add = document.getElementById('payWayAdd');
+  if (add) add.onclick = async () => {
+    const inp = document.getElementById('payWayNew'), label = inp.value.normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 20);
+    if (!label) { toast('支払い方法の名前を入れてください', true); return; }
+    if (add.disabled) return; add.disabled = true;
+    const id = 'w' + Math.floor(Date.now()).toString(36) + Math.random().toString(36).slice(2, 5), auto = !!document.getElementById('payWayNewAuto').value;
+    try { if (await put(l => l.some(w => normalText(w.label) === normalText(label)) ? stop('同じ名前の支払い方法がもうあります') : [...l, { id, label, auto, off: false }], `「${label}」を足しました`)) inp.value = ''; }
+    finally { add.disabled = false; }
+  };
+}
+// 契約ごとの支払い方法の1行。「💳 クレカ ・ 毎月28日に引き落とし（次は 1/28 ¥19,800）」
+function payWayParts(rec, dealId) {
+  const o = dealId ? addOrdersOf(rec).find(x => x.dealId === dealId) : rec; if (!o) return [];
+  const plan = PLAN_TYPES[o.planType] || PLAN_TYPES.none, monthly = Number(o.monthly_amount) > 0 && (dealId || plan.hasMonthly), init = Number(o.init_amount) > 0 && (dealId || plan.hasInit), out = [];
+  if (init) out.push({ f: 'pay_way_init', name: '初期費用', id: o.pay_way_init || '', tail: '' });
+  if (monthly) {
+    const w = o.pay_way_m ? payWay(o.pay_way_m) : null, d = payDayInfo(rec, dealId), verb = !w ? 'が支払い日' : w.auto ? 'に引き落とし' : 'までに支払い';
+    out.push({ f: 'pay_way_m', name: '月額', id: o.pay_way_m || '', tail: d ? `${d.day ? `毎月${d.day}${verb}・` : ''}${d.next < todayStr() ? '期限切れ' : '次は'} ${adbMd(d.next)} ¥${d.amount.toLocaleString()}` : '' });
+  }
+  return out;
+}
+function payWayHTML(rec, dealId, short) {
+  const ps = payWayParts(rec, dealId); if (!ps.length) return '';
+  return `<div class="pw-line">${ps.map(p => `<div>${ps.length > 1 || !short ? `<span class="pw-k">${p.name}</span>` : ''}${p.id ? payWayChip(p.id) : '<span class="pw-chip none">支払い方法 未入力</span>'}${p.tail ? `<span class="pw-t">${p.tail.split('・').map(t => `<span class="pw-nb">${esc(t)}</span>`).join('・')}</span>` : ''}</div>`).join('')}</div>`;
+}
+const payWayBtnHTML = (rec, dealId) => payWayParts(rec, dealId).length ? `<button type="button" class="qa" data-stage="payway" data-to="${esc(dealId)}">💳 支払い方法</button>` : '';
+// 左の基本情報に出す行（契約ごと）
+function payWayRowsHTML(rec) {
+  if (recKind(rec) === 'lead' || !inProgress(rec)) return '';
+  const act = PHASE_MAP[rec.phase] && PHASE_MAP[rec.phase].group === 'active';
+  const cs = [...(act ? [''] : []), ...addOrdersOf(rec).filter(o => !o.cancelled_date && (act || aoAfterEnd(rec, o))).map(o => o.dealId)].filter(d => payWayParts(rec, d).length);
+  return cs.map(d => `<div class="detail-row"><div class="label">支払い${cs.length > 1 ? `<br><span style="font-size:11px;">${esc(d ? addOrderLabel(addOrdersOf(rec).find(x => x.dealId === d)) : '1件目')}</span>` : ''}</div><div class="value">${payWayHTML(rec, d, true)}<button type="button" class="pw-edit" data-stage="payway" data-to="${esc(d)}">変える</button></div></div>`).join('');
+}
+function openPayWayFlow(rec, dealId) {
+  const pick = r => dealId ? addOrdersOf(r).find(o => o.dealId === dealId) : r, o0 = pick(rec); if (!o0) return;
+  const ps = payWayParts(rec, dealId), sig = o => stableJson([o.pay_way_init || '', o.pay_way_m || '', o.primaryDealId || '', o.orderDate || '', Number(o.init_amount) || 0, Number(o.monthly_amount) || 0]), s0 = sig(o0), ws = payWaysAll();
+  openFlow('💳 支払い方法', `<p class="stage-note"><b>${esc(rec.name)}</b>${dealId ? `（${esc(addOrderLabel(o0))}）` : ''}</p>${ps.map(p => `<fieldset class="pw-set2"><legend>${p.name}</legend><div class="pw-pick">${[...ws.filter(w => !w.off || w.id === p.id), ...(p.id && !ws.some(w => w.id === p.id) ? [payWay(p.id)] : [])].map(w => `<label><input type="radio" name="${p.f}" value="${esc(w.id)}"${w.id === p.id ? ' checked' : ''}><span>${payWay(w.id).icon}<b>${esc(w.label)}</b><small>${w.auto ? '自動で引き落とし' : 'お客さんが振り込む・渡す'}</small></span></label>`).join('')}<label><input type="radio" name="${p.f}" value=""${p.id ? '' : ' checked'}><span>－<b>未入力</b><small>まだ決まっていない</small></span></label></div></fieldset>`).join('')}
+    <div class="stage-note">選べる物は「設定」の「支払い方法」で足せます。引き落としの日は「月額の支払い日を変える」で変えられます。</div>`, 'この内容にする', async () => {
+    const cur = state.records.find(r => r.id === rec.id), co = cur && pick(cur);
+    if (!co || sig(co) !== s0) { alert('開いている間に、ほかの人が変えました。もう一度開いてください（まだ保存していません）'); return true; }
+    const n = { ...co }, tx = [];
+    ps.forEach(p => { const v = document.querySelector(`#flowBody input[name="${p.f}"]:checked`)?.value || ''; if (v) n[p.f] = v; else delete n[p.f]; tx.push(`${p.name} ${v ? payWay(v).label : '未入力'}`); });
+    if (sig(n) === s0) return true;
+    return await saveStage(cur, dealId ? { ...cur, addOrders: addOrdersOf(cur).map(o => o.dealId === dealId ? n : o) } : n, `💳 支払い方法${dealId ? `（${addOrderLabel(o0)}）` : ''}: ${tx.join('・')}`);
+  });
+}
 function renderSettingsContractFolder() {
   const now = document.getElementById('contractFolderNow');
   if (!now) return;
@@ -6592,6 +6996,7 @@ function renderSettingsContractFolder() {
 function renderSettingsMembers() {
   renderSettingsTools();
   renderSettingsContractFolder();
+  renderSettingsPayWays();
   const el = document.getElementById('memberList');
   if (!el) return;
   el.innerHTML = state.members.length
@@ -7940,7 +8345,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         if (!stayEnded && !(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active' && customer.phase !== 'order')) upd.phase = 'order';
         // 受注日は商談の「受注日・失注日」に合わせる（商談側で直したらダッシュボードにも反映）
         upd.orderDate = closeDate || customer.orderDate || startDay;
-        if (!stayEnded && !(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active')) delete upd.term;   // 前の契約の「解約の予定」を、新しい受注に付けない
+        if (!stayEnded && !(PHASE_MAP[customer.phase] && PHASE_MAP[customer.phase].group === 'active')) { delete upd.term; delete upd.pay_way_init; delete upd.pay_way_m; }   // 前の契約の「解約の予定」「支払い方法」を、新しい受注に付けない
         if (!stayEnded) { upd.lost_reason = ''; upd.lost_date = ''; upd.lost_detail = ''; }
         // 1件目の金額が税込で入った印は「取引先にまだ金額が無かった」時だけ
         // 1件目の金額はこの商談の金額で丸ごと置き換わるので、印も商談に合わせる
@@ -8979,6 +9384,7 @@ function renderRecordPage() {
   ['w-type', 'w-title', 'w-url', 'w-date', 'w-memo', 'w-product', 'w-admin-url', 'w-admin-id', 'w-admin-pass'].forEach(k => { const el = document.getElementById(k); if (el) state.workDraft[k] = el.value; });
   // 別の会社を開いたら「基本」に戻す
   if (state.recTabFor !== id) { state.recTab = 'base'; state.recTabFor = id; state.workEditId = null; }
+  if (state.recLeftFor !== id) { state.recLeftFor = id; state.recLeftOpen = false; const l = document.getElementById('recLeft'); if (l) l.scrollTop = 0; }
   buildDetailBody(id);
   if (draft) { const ta = document.getElementById('newActivityText'); if (ta) ta.value = draft; }
   renderRecTabs(rec);
@@ -9993,6 +10399,7 @@ function renderAllTable() {
 
 // ============== PAYMENTS VIEW ==============
 function renderPayments() {
+  renderStripeBox();
   const today = new Date(); today.setHours(0,0,0,0);
   const monthStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
   const nextMonth = new Date(today.getFullYear(), today.getMonth()+1, 1);
@@ -10014,6 +10421,9 @@ function renderPayments() {
   else if (f === 'overdue') list = list.filter(p => !p.isPaid && p.due && new Date(p.due) < today);
   else if (f === 'thismonth') list = list.filter(p => p.due && p.due.startsWith(monthStr) && !p.isPaid);
 
+  { const sel = document.getElementById('payWayFilter'), ws = payWaysAll(), key = ws.map(w => w.id + w.label).join('|');
+    if (sel && sel.dataset.key !== key) { const cur = state.payWayFilter || ''; sel.dataset.key = key; sel.innerHTML = '<option value="">支払い方法すべて</option>' + ws.map(w => `<option value="${esc(w.id)}">${payWay(w.id).icon} ${esc(w.label)}</option>`).join('') + '<option value="none">未入力</option>'; sel.value = cur; }
+    const w = state.payWayFilter; if (w) list = list.filter(p => payWayKey(p.key) && (payWayOf(p.record, p.key) || 'none') === w); }
   list.sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
 
   { const n = document.getElementById('payLockNote'); if (n) { n.hidden = iCanPay(); n.textContent = iCanPay() ? '' : `🔒 入金済みにできるのは ${payerNames()} さんだけです（金額・状況は見られます）`; } }
@@ -10037,7 +10447,7 @@ function renderPayments() {
   const page = list.slice(start, start + PAGE_SIZE);
   const tbody = document.getElementById('paymentsTable');
   if (!list.length) {
-    tbody.innerHTML = `<tr><td colspan="6"><div class="empty"><div class="empty-icon">∅</div><div class="empty-text">対象データなし</div></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7"><div class="empty"><div class="empty-icon">∅</div><div class="empty-text">対象データなし</div></div></td></tr>`;
     document.getElementById('paymentsPagination').innerHTML = '';
     return;
   }
@@ -10054,6 +10464,7 @@ function renderPayments() {
       : `<button class="btn-action primary" data-act="mark-paid" data-rec="${esc(p.record.id)}" data-key="${esc(p.key)}" style="padding:6px 10px; font-size:11px;">入金完了</button>`;
     return `<tr data-id="${esc(p.record.id)}">
       <td><span class="tag">${esc(p.kind)}</span></td>
+      <td class="pw-td">${payWayOf(p.record, p.key) ? payWayChip(payWayOf(p.record, p.key)) : '—'}</td>
       <td><strong${nameCls(p.record)}>${esc(p.record.name)}</strong>${nameTags(p.record)}</td>
       <td class="mono" style="${overdueStyle}">${p.due ? fmtDate(p.due) : '—'}</td>
       <td>${statusLabel}</td>
@@ -11096,10 +11507,11 @@ function buildDetailBody(id) {
   body.innerHTML = `
     <div data-sec="end">${rec.phase === 'cancelled' ? prodStepperHTML(rec) : inProgress(rec) && PHASE_MAP[rec.phase].group === 'active' ? `<div class="detail-section"><div class="detail-section-title">// 解約</div><div class="stage-note">今は契約中です。</div><div class="quick-actions"><button type="button" class="qa cancel" data-stage="midcancel">⏹ 中途解約</button></div></div>` : ''}
     ${refundsHTML(rec)}</div>
-    <div class="detail-section" data-sec="base">
+    <div class="detail-section" data-left>
       <div class="detail-section-title">// 基本情報</div>
       <div class="detail-row"><div class="label">フェーズ</div><div class="value">${phaseBadge(rec.phase)} <span class="health ${level}" style="margin-left:8px;"><span class="health-bar"><span class="fill" style="width:${score}%"></span></span>健康度 ${score}</span></div></div>
       <div class="detail-row"><div class="label">プラン</div><div class="value">${esc(plan.label)}</div></div>
+      ${payWayRowsHTML(rec)}
       <div class="detail-row"><div class="label">屋号</div><div class="value">${esc(rec.name)}</div></div>
       <div class="detail-row"><div class="label">電話</div><div class="value">${rec.tel ? `<a href="tel:${esc(rec.tel)}">${esc(rec.tel)}</a>` : '—'}</div></div>
       <div class="detail-row"><div class="label">メール</div><div class="value">${rec.email ? `<a href="mailto:${esc(rec.email)}">${esc(rec.email)}</a>` : '—'}</div></div>
@@ -11137,6 +11549,7 @@ function buildDetailBody(id) {
 
     <div data-sec="pay">${contractCardsHTML(rec, pays, today)}
     ${chargesHTML(rec, pays, today)}
+    ${payWhoHTML(rec)}
     ${kaishuHTML}
     ${splitHTML}</div>
     ${pays.length ? `<div class="detail-section" data-sec="pay">
@@ -11148,7 +11561,7 @@ function buildDetailBody(id) {
     ${quickActionsHTML ? `<div class="quick-actions">${quickActionsHTML}</div>` : ''}
     </div>` : ''}
 
-    ${rec.followupDate ? `<div class="detail-section" data-sec="base">
+    ${rec.followupDate ? `<div class="detail-section" data-left>
       <div class="detail-section-title">// フォロー</div>
       <div class="detail-row"><div class="label">次回予定</div><div class="value">${fmtDate(rec.followupDate)} (${relativeDate(rec.followupDate)})</div></div>
     </div>` : ''}
@@ -11160,7 +11573,7 @@ function buildDetailBody(id) {
       <div class="detail-row"><div class="label">詳細</div><div class="value" style="white-space:pre-wrap;">${esc(rec.cancel_detail || '—')}</div></div>
     </div>` : ''}
 
-    ${rec.memo ? `<div class="detail-section" data-sec="base">
+    ${rec.memo ? `<div class="detail-section" data-left>
       <div class="detail-section-title">// メモ</div>
       <div style="white-space:pre-wrap; font-size:13px; line-height:1.7; color:var(--text); background:var(--bg); padding:12px; border-radius:3px; border:1px solid var(--border);">${esc(rec.memo)}</div>
     </div>` : ''}
@@ -11174,12 +11587,14 @@ function buildDetailBody(id) {
       <div class="timeline-list">${timelineHTML}</div>
     </div>
 
-    <div class="detail-section" data-sec="base">
+    <div class="detail-section" data-left>
       <div class="detail-section-title">// 履歴</div>
       <div class="detail-row"><div class="label">登録</div><div class="value mono" style="font-size:12px; color:var(--text3);">${fmtDateTime(rec.createdAt)}</div></div>
       <div class="detail-row"><div class="label">最終更新</div><div class="value mono" style="font-size:12px; color:var(--text3);">${fmtDateTime(rec.updatedAt)}</div></div>
     </div>
   `;
+  // 基本情報は左（スマホは畳んだ帯）に移す。どのページでも見える
+  { const left = document.getElementById('recBase'); if (left) { left.replaceChildren(...body.querySelectorAll(':scope > [data-left]')); left.querySelectorAll('[data-stage]').forEach(btn => btn.addEventListener('click', () => stageAction(btn.dataset.stage, btn.dataset.to))); } }
   // 受注後の進み具合・中途解約
   body.querySelectorAll('[data-stage]').forEach(btn => btn.addEventListener('click', () => stageAction(btn.dataset.stage, btn.dataset.to)));
   // クイックアクションbind
@@ -11360,8 +11775,8 @@ function contractCardsHTML(rec, pays, today) {
       <div class="ord-meta">${rec.orderDate ? esc(fmtDate(rec.orderDate)) + '受注 ・ ' : ''}初期${yenH(rec.init_amount)} ・ 月${yenH(rec.monthly_amount)}${paySumHTML(prim, today)}</div>
       ${ended ? '' : prodStepperHTML(rec).replace('detail-section stage-box', 'ord-stage').replace('<div class="detail-section-title">// 受注後の進み具合', '<div class="ord-sub">受注後の進み具合')}
       ${payTilesHTML(prim, today)}
-      ${termHTML(rec, '')}
-      ${splitWarnHTML(rec, ended)}${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}${ended ? '' : splitBtnHTML(rec, '') + paydayBtnHTML(rec, '', prim) + termBtnHTML(rec, '')}</div>` : ''}
+      ${ended ? '' : payWayHTML(rec, '')}${termHTML(rec, '')}
+      ${splitWarnHTML(rec, ended)}${prim.length ? `<div class="quick-actions">${payBtnsHTML(prim)}${ended ? '' : splitBtnHTML(rec, '') + paydayBtnHTML(rec, '', prim) + payWayBtnHTML(rec, '') + termBtnHTML(rec, '')}</div>` : ''}
     </div>`);
   }
   addOrdersOf(rec).forEach(o => {
@@ -11377,8 +11792,8 @@ function contractCardsHTML(rec, pays, today) {
       <div class="ord-meta">${o.orderDate ? esc(fmtDate(o.orderDate)) + '受注 ・ ' : ''}初期${yenH(o.init_amount)} ・ 月${yenH(o.monthly_amount)}${paySumHTML(op, today)}</div>
       ${aoStepperHTML(rec, o)}
       ${payTilesHTML(op, today)}
-      ${termHTML(rec, o.dealId)}
-      ${splitWarnHTML(o, off)}${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${off ? '' : splitBtnHTML(o, o.dealId)}${paydayBtnHTML(o, o.dealId, op)}${termBtnHTML(rec, o.dealId)}${aoBtn}</div>` : ''}
+      ${off ? '' : payWayHTML(rec, o.dealId)}${termHTML(rec, o.dealId)}
+      ${splitWarnHTML(o, off)}${op.length || aoBtn ? `<div class="quick-actions">${payBtnsHTML(op)}${off ? '' : splitBtnHTML(o, o.dealId)}${paydayBtnHTML(o, o.dealId, op)}${off ? '' : payWayBtnHTML(rec, o.dealId)}${termBtnHTML(rec, o.dealId)}${aoBtn}</div>` : ''}
     </div>`);
   });
   const old = state.deals.filter(d => d.customerId === rec.id && d.dealPhase === 'changed');
@@ -11501,6 +11916,8 @@ async function stageAction(kind, to) {
   }
   if (kind === 'split') { openSplitFlow(rec, to || ''); return; }
   if (kind === 'term') { openTermFlow(rec, to || ''); return; }
+  if (kind === 'pay-who') { openPayWhoFlow(rec); return; }
+  if (kind === 'payway') { openPayWayFlow(rec, to || ''); return; }
   if (kind === 'refund-add') { openRefundFlow(rec, ''); return; }
   if (kind === 'refund-edit' || kind === 'refund-done') { openRefundFlow(rec, to || '', kind === 'refund-done'); return; }
   if (kind === 'refund-undo') { await undoRefund(rec, to || ''); return; }
@@ -12106,7 +12523,7 @@ document.getElementById('detailCloneBtn').addEventListener('click', () => {
   delete cloned.init_paid_date;
   delete cloned.addOrders;
   delete cloned.works;
-  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isRefundField(k) || isPaydayField(k) || k === 'term') delete cloned[k]; });
+  Object.keys(cloned).forEach(k => { if (/^m\d+_paid_date$/.test(k) || isSplitField(k) || isChargeField(k) || isRefundField(k) || isPaydayField(k) || k === 'term' || k === 'stripe_links' || k === 'pay_emails' || /^pay_way_/.test(k)) delete cloned[k]; });
   delete cloned.primaryDealId;
   delete cloned.m1_paid_date;
   delete cloned.m2_paid_date;
@@ -12175,6 +12592,7 @@ document.getElementById('allClearBtn').addEventListener('click', () => {
   renderAllTable(); tkSchedule();
 });
 
+document.getElementById('payWayFilter').addEventListener('change', e => { state.payWayFilter = e.target.value; state.paymentsPage = 1; renderPayments(); });
 document.getElementById('paymentsFilter').addEventListener('change', () => { state.paymentsFilter = document.getElementById('paymentsFilter').value; state.paymentsPage = 1; renderPayments(); });
 document.getElementById('activeFilter').addEventListener('change', () => { state.activeFilter = document.getElementById('activeFilter').value; state.activeStage = null; state.activePage = 1; renderActive(); });
 document.getElementById('activeSort').addEventListener('change', () => { state.activeSort = document.getElementById('activeSort').value; state.activePage = 1; renderActive(); });
@@ -12818,14 +13236,24 @@ service cloud.firestore {
       allow update: if false;
       allow delete: if isMember();
     }
+    // Stripeの入金: 入金済みにできる人だけが読める。変えられるのは「入れた・対象外・確かめた」の印だけ（額や名前は変えられない。足すのは裏側のプログラムだけ）
+    function isPayer() {
+      return isAdmin() && (access().get('payers', []).size() == 0 || myEmail() in access().get('payers', []));
+    }
+    match /crm_stripe/{sid} {
+      allow read: if isPayer() || isWiper();
+      allow update: if isPayer() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'link', 'refundSeen', 'disputeSeen']);
+      allow create: if false;
+      allow delete: if isWiper() && wipedNow();
+    }
     // 会計ノート: 「会計を許可」した人だけ
     match /acct_records/{rid} {
       allow read, write: if isAcct();
     }
     // それ以外の全データ: メンバーだけ（会計・メンバー一覧・申請・履歴・通知・保管庫・印はここでは扱わない）
     match /{coll}/{docId} {
-      allow read: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi', 'crm_chatimg', 'acct_records', 'acct_rulecheck']);
-      allow write: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi', 'crm_chatimg', 'acct_records', 'acct_rulecheck'])
+      allow read: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi', 'crm_chatimg', 'crm_stripe', 'acct_records', 'acct_rulecheck']);
+      allow write: if isMember() && !(coll in ['crm_requests', 'crm_history', 'crm_notifications', 'crm_vault', 'crm_public', 'crm_takumi', 'crm_chatimg', 'crm_stripe', 'acct_records', 'acct_rulecheck'])
         && !(coll == 'crm_meta' && docId == 'access');
     }
   }
@@ -13474,7 +13902,7 @@ const VAULT_COLLECTIONS = [
   ['records', 'crm_customers'], ['deals', 'crm_deals'], ['chatter', 'crm_chatter'], ['calls', 'crm_calls'],
   ['events', 'crm_events'], ['todos', 'crm_todos'], ['chatlog', 'crm_chatlog'], ['history', 'crm_history'], ['notifications', 'crm_notifications'], ['meta', 'crm_meta']
 ];
-const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests', 'crm_chatimg', 'crm_tomb'];
+const WIPE_ONLY_COLLECTIONS = ['crm_backups', 'crm_requests', 'crm_chatimg', 'crm_stripe', 'crm_tomb'];
 state.wipeGate = false;
 
 function iAmWiper() {

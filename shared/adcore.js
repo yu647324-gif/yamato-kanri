@@ -138,9 +138,17 @@ export function paydayDue(o, k) {
 // その月を先に延ばした間に期限が来る月も出す（請求が隠れないように）
 function nextMonthsOf(o, elapsed, start) {
   const ds = paydaysOf(o), unpaid = n => { while (o[`m${n}_paid_date`] && n < 600) n++; return n; };
-  if (!ds.length) return [unpaid(Math.max(4, elapsed + 1))];
+  // 支払い日の指定が無い契約: 最後に払われた月の次から、今日までに期限が来ている月と、その次の1つ（未入金の月を飛ばして次の月だけを出さない）
+  if (!ds.length) {
+    const last = Math.max(3, ...Object.keys(o).map(k => /^m(\d{1,3})_paid_date$/.exec(k)).filter(m => m && o[m[0]]).map(m => Number(m[1]))), f = unpaid(last + 1), late = monthsUntil(o, start, f + 1, todayStr()), out = [f, ...late], end = out[out.length - 1];
+    if (addMonths(start, end) <= todayStr()) out.push(unpaid(end + 1));   // 期限が過ぎた物だけの時は、これから来る1つも出す
+    const near = addMonths(todayStr(), -2), holes = []; for (let k = 4; k < last; k++) if (!o[`m${k}_paid_date`] && addMonths(start, k) >= near) holes.push(k);
+    return [...holes, ...out];
+  }
   const due = k => paydayDue(o, k) || addMonths(start, k), first = unpaid(Math.max(4, Math.min(...ds.map(x => x.from), elapsed + 1))), out = [first];
-  return out.concat(monthsUntil(o, start, first + 1, [todayStr(), due(first)].sort().pop()));
+  const res = out.concat(monthsUntil(o, start, first + 1, [todayStr(), due(first)].sort().pop()));
+  if (res.every(k => due(k) <= todayStr())) res.push(unpaid(Math.max(...res) + 1));   // 期限が過ぎた物だけの時は、これから来る1つも出す
+  return res;
 }
 // from ヶ月目から後で、until までに期限が来る未入金の月（途中に先へ延ばした月があっても、その後ろを見落とさない）
 function monthsUntil(o, start, from, until) {
@@ -563,3 +571,97 @@ export function adbStateChip(x, today) {
   return today >= x.run.from ? { t: `配信中（${adbMd(x.run.to)}まで）`, cls: 'on' } : { t: `${adbMd(x.run.from)}から配信`, cls: '' };
 }
 export const adbOverdueText = x => x.pay.overdue.length ? `未入金 ¥${x.pay.overdue.reduce((s, p) => s + (Number(p.amount) || 0), 0).toLocaleString('ja-JP')}（期限 ${adbMd(x.pay.overdue[0].due)}）` : '';
+
+// ============== Stripeの入金を、どの会社のどの請求か見分ける ==============
+// 取引先に stripe_links = { cus_…: { dealId } }（人が確かめて覚えた顧客ID）と pay_emails = [支払いに使うメアド] を持つ
+export const STRIPE_START = '2026-12-31';   // これより前の入金は、もう会計ノートに入っている
+export const normMail = v => String(v == null ? '' : v).normalize('NFKC').trim().toLowerCase();
+export const payEmailsOf = r => (Array.isArray(r && r.pay_emails) ? r.pay_emails : []).map(normMail).filter(Boolean);
+export const stripeLinksOf = r => { const x = r && r.stripe_links; return x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).filter(k => /^cus_[A-Za-z0-9]{4,60}$/.test(k) && x[k] && typeof x[k] === 'object').map(cus => ({ cus, dealId: typeof x[cus].dealId === 'string' ? x[cus].dealId : '' })) : []; };
+// 請求の印（key）から契約（dealId。1件目は空）
+export const payDealOf = key => { const m = /^x:(.+):(?:init(?:~[a-z0-9]+)?|m\d+)$/.exec(String(key)); return m ? m[1] : ''; };
+const pairs2 = t => { const o = new Map(); for (let i = 0; i < t.length - 1; i++) { const k = t.slice(i, i + 2); o.set(k, (o.get(k) || 0) + 1); } return o; };
+export function nameAlike(x, y) {   // 0〜1。書き間違いを拾うため
+  const p = nameParts(x).base || nameParts(x).full, q = nameParts(y).base || nameParts(y).full;
+  if (!p || !q) return 0; if (p === q) return 1;
+  if (p.length < 2 || q.length < 2) return 0;
+  const m = pairs2(p), n = pairs2(q); let c = 0; m.forEach((v, k) => { c += Math.min(v, n.get(k) || 0); });
+  return 2 * c / (p.length + q.length - 2);
+}
+// ch = { cus, email, biz, card } → [{ rid, dealId（分からない時は null）, known, why:[…] }]
+export function stripeWho(ch, recs) {
+  const list = (recs || []).filter(r => r && recKind(r) !== 'lead'), hit = [];
+  if (ch.cus) list.forEach(r => stripeLinksOf(r).forEach(l => { if (l.cus === ch.cus) hit.push({ rid: r.id, dealId: l.dealId, known: true, score: 100, why: ['前に確かめたお客さん'] }); }));
+  if (hit.length === 1) return hit;
+  if (hit.length > 1) return hit.map(h => ({ ...h, known: false }));   // 2社に覚えてしまっている時は、人が選ぶ
+  const by = new Map(), add = (rid, why, score) => { const c = by.get(rid) || { rid, dealId: null, known: false, score: 0, why: [] }; if (!c.why.includes(why)) { c.why.push(why); c.score += score; } by.set(rid, c); };
+  const mail = normMail(ch.email), link = makeNameLinker(list.map(r => ({ id: r.id, name: r.name })));
+  if (mail) list.forEach(r => { if (normMail(r.email) === mail || payEmailsOf(r).includes(mail)) add(r.id, 'メアドが一致', 50); });
+  const names = (nm, same, alike) => {
+    if (!nameParts(nm).full) return;
+    const l = link(nm); l.ids.forEach(id => add(id, l.exact ? same : alike, l.exact ? 40 : 25));
+    if (!l.exact) list.map(r => ({ id: r.id, s: nameAlike(nm, r.name) })).filter(x => x.s >= 0.4 && !l.ids.includes(x.id)).sort((x, y) => y.s - x.s).slice(0, 3).forEach(x => add(x.id, alike, 10 + x.s * 10));
+  };
+  names(ch.biz, '会社名が一致', '会社名が似ている'); names(ch.card, 'カードの名前が会社名と一致', 'カードの名前が会社名と似ている');
+  const card = nameParts(ch.card).full; if (card) list.forEach(r => { if (nameParts(r.rep_name).full === card) add(r.id, '代表者の名前が一致', 30); });
+  return [...by.values()].sort((x, y) => y.score - x.score).slice(0, 6);
+}
+// その会社の請求から、この入金に当てはまりそうな物を並べる。used = もう別のStripe入金につないだ請求の印
+// → { opts: [{ id, keys, label, total, linked（CRMではもう入金済み）, diff（額が違う） }], pick（最初に選んでおく物。決められない時は空） }
+export function stripeOptions(rec, ch, dealId, used) {
+  const taken = used || new Set(), amt = Number(ch.amount) || 0, name = p => { const d = payDealOf(p.key), o = d && addOrdersOf(rec).find(x => x.dealId === d); return o && !String(p.kind).includes(addOrderLabel(o)) ? `${p.kind}（${addOrderLabel(o)}）` : p.kind; };
+  const lim = p => p.due ? `（期限 ${adbMd(p.due)}）` : '';
+  const all = paymentsOf(rec).filter(p => !taken.has(p.key) && (dealId == null || payDealOf(p.key) === dealId)), opts = [];
+  const grp = p => payDealOf(p.key) + '|' + (/(?:^|:)m\d+$/.test(p.key) ? 'm' : p.key), day = s => dayNo(String(s).slice(0, 10));
+  const near = all.filter(p => p.isPaid && p.amount === amt && Math.abs(day(p.paid) - day(ch.paidDate)) <= 7).sort((x, y) => Math.abs(day(x.paid) - day(ch.paidDate)) - Math.abs(day(y.paid) - day(ch.paidDate)));
+  near.forEach(p => opts.push({ id: p.key, keys: [p.key], label: `${name(p)}（CRMはもう入金済み ${adbMd(String(p.paid).slice(0, 10))}）`, total: p.amount, linked: true, diff: false }));
+  const open = all.filter(p => !p.isPaid).sort((x, y) => (payDealOf(x.key) < payDealOf(y.key) ? -1 : payDealOf(x.key) > payDealOf(y.key) ? 1 : (x.monthIndex || 0) - (y.monthIndex || 0) || String(x.due || '9999').localeCompare(String(y.due || '9999'))));
+  const same = open.filter(p => p.amount === amt); same.forEach(p => opts.push({ id: p.key, keys: [p.key], label: name(p) + lim(p), total: p.amount, linked: false, diff: false }));
+  // 何か月分かをまとめて払った時
+  [{ d: '', o: rec }, ...addOrdersOf(rec).map(o => ({ d: o.dealId, o }))].filter(x => dealId == null || x.d === dealId).forEach(({ d, o }) => {
+    const m = Number(o.monthly_amount) || 0, n = m > 0 ? amt / m : 0; if (!Number.isInteger(n) || n < 2 || n > 12) return;
+    const pre = d ? `x:${d}:` : '', first = open.find(p => payDealOf(p.key) === d && /(?:^|:)m\d+$/.test(p.key)); if (!first) return;
+    const ks = []; for (let k = Number(/m(\d+)$/.exec(first.key)[1]); ks.length < n && k < 600; k++) if (!o[`m${k}_paid_date`] && !taken.has(`${pre}m${k}`)) ks.push(k);
+    opts.push({ id: ks.map(k => pre + 'm' + k).join('+'), keys: ks.map(k => pre + 'm' + k), label: `${ks[0]}〜${ks[ks.length - 1]}ヶ月目の${n}か月分${d ? `（${addOrderLabel(o)}）` : ''}`, total: amt, linked: false, diff: false, multi: true });
+  });
+  open.filter(p => p.amount !== amt).forEach(p => opts.push({ id: p.key, keys: [p.key], label: `${name(p)} ¥${p.amount.toLocaleString()}（額が違う）`, total: p.amount, linked: false, diff: true }));
+  const linked = opts.filter(o => o.linked), multi = opts.filter(o => o.multi);
+  let pick = '';
+  // もう入金済みの月と、まだの月の両方に同じ額がある時は、どちらのお金か人が決める（新しい入金を消さない）
+  if (linked.length) pick = linked.length === 1 && !same.length && !multi.length ? linked[0].id : '';
+  else if (same.length) pick = new Set(same.map(grp)).size === 1 && !multi.length ? same[0].key : '';
+  return { opts, pick, both: linked.length > 0 && (same.length > 0 || multi.length > 0) };
+}
+// 手取りを、請求ごとの額で分ける（合計は必ず手取りと同じ）
+export function splitNet(net, amounts) {
+  const sum = amounts.reduce((t, x) => t + x, 0); let left = net;
+  return amounts.map((x, i) => { const v = i === amounts.length - 1 ? left : Math.round(net * x / (sum || 1)); left -= v; return v; });
+}
+
+// ============== 支払い方法 ============== 契約ごとに pay_way_init（初期費用）と pay_way_m（月額）を持つ。一覧は設定で足せる（crm_meta/payways）
+export const PAY_WAYS_DEFAULT = [{ id: 'card', label: 'クレカ', auto: true }, { id: 'bank', label: '口座振込', auto: false }, { id: 'debit', label: '口座振替', auto: true }, { id: 'cash', label: '現金', auto: false }];
+export const payWayKey = key => /(?:^|:)m\d+$/.test(String(key)) ? 'pay_way_m' : /(?:^|:)init(?:~[a-z0-9]+)?$/.test(String(key)) ? 'pay_way_init' : '';
+// 請求（key）の契約に入っている支払い方法のid
+export function payWayOf(rec, key) {
+  const f = payWayKey(key); if (!f) return '';
+  const d = payDealOf(key), o = d ? addOrdersOf(rec).find(x => x.dealId === d) : rec, v = o ? o[f] : '';
+  return typeof v === 'string' ? v : '';
+}
+// 月額が毎月何日か。次の未入金の月から決める → { next: 次の期限, day: '28日'|'末日'|''（その月だけずらした時は空）, amount }
+export function payDayInfo(rec, dealId) {
+  const o = dealId ? addOrdersOf(rec).find(x => x.dealId === dealId) : rec; if (!o) return null;
+  const p = paymentsOf(rec).filter(x => !x.isPaid && x.due && payDealOf(x.key) === (dealId || '') && /(?:^|:)m\d+$/.test(x.key)).sort((x, y) => x.due < y.due ? -1 : 1)[0]; if (!p) return null;
+  const q = adbParse(p.due); if (!q) return null;
+  const k = p.monthIndex, ds = paydaysOf(o), own = ds.find(x => x.m === k), base = ds.filter(x => !x.once && x.m <= k).pop(), start = String(o.contract_start || rec.contract_start || '').slice(0, 10);
+  // 「毎月◯日」と言えるのは、この先も同じ日になる時だけ（月ごとに違う日になる契約は「次は」だけ見せる）
+  let day = '';
+  if (!(own && own.once) && !ds.some(x => x.m > k)) {
+    const b = base && adbParse(base.date), eom = x => x.d === adbDim(x.y, x.m);
+    if (b) day = base.eom || b.d === 31 ? '末日' : `${b.d}日`;
+    else {
+      const next = [1, 2].map(n => adbParse(paydayDue(o, k + n) || (k + n <= 3 && o[`m${k + n}_due`]) || addMonths(start, k + n)));
+      if (next.every(x => x && x.d === q.d)) day = `${q.d}日`; else if (next.every(x => x && eom(x)) && eom(q)) day = '末日';
+    }
+  }
+  return { next: p.due, amount: p.amount, day };
+}

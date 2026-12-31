@@ -1220,7 +1220,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js';
 import {
   recKind, paymentsOf, adStateOf, adbInfo, ADB_CAP, CONTRACT_PHASES, makeNameLinker, matchPayments, acctEmailsOf, adbStateChip, adbOverdueText
-} from './shared/adcore.js?v=7';
+} from './shared/adcore.js?v=8';
 
 'use strict';
 window.__bootOk();
@@ -2490,12 +2490,12 @@ async function restoreFromFile(file) {
 
     // 今サーバーにある記録と比べる（画面に届いた分ではなく、読み直した物で）
     const nowSnap = await getDocsFromServer(collection(state.db, COLLECTION));
-    const existingIds = new Set(), existingContentKeys = new Set(), existingCrmKeys = new Set();
+    const existingIds = new Set(), existingContentKeys = new Set(), existingCrmKeys = new Set(), crmOnce = r => r.crmKey + (typeof r.stripeCh === 'string' && r.stripeCh ? '|' + r.stripeCh : '');   // 払い直しは別のStripeの入金なので、2件とも残す
     nowSnap.docs.forEach(s => {
       const r = s.data(); existingIds.add(s.id); if (!r) return;
       if (r.type === 'income') existingContentKeys.add(`income|${r.date}|${r.company}|${r.amount}|${r.note || ''}`);
       if (r.type === 'expense') existingContentKeys.add(`expense|${r.date}|${r.item}|${r.amount}|${r.category || ''}`);
-      if (r.crmKey) existingCrmKeys.add(r.crmKey);
+      if (r.crmKey) existingCrmKeys.add(crmOnce(r));
     });
 
     const toUpload = [];
@@ -2552,7 +2552,7 @@ async function restoreFromFile(file) {
         : `expense|${r.date}|${r.item}|${amount}|${r.category || ''}`;
       // 内容で比べるのは、IDの無い古い形式だけ（同じ日・同じ相手・同じ額の別の記録を消さない）
       if (!(typeof r.id === 'string' && r.id) && existingContentKeys.has(contentKey)) { skipped++; continue; }
-      if (r.type === 'income' && typeof r.crmKey === 'string' && r.crmKey && existingCrmKeys.has(r.crmKey)) { skipped++; continue; }   // 同じCRM入金を2件にしない
+      if (r.type === 'income' && typeof r.crmKey === 'string' && r.crmKey && existingCrmKeys.has(crmOnce(r))) { skipped++; continue; }   // 同じCRM入金を2件にしない
 
       // 広告費・照合・版数用のIDは通常の経費/入金に使わせない(細工ファイルで広告費の記録を上書きさせない)
       const safeId = (typeof r.id === 'string' && r.id && !/^(ad_|adcheck_|adver_|config_|crmlink_|__)/.test(r.id) && !r.id.includes('/')) ? r.id : uid();
@@ -2566,7 +2566,7 @@ async function restoreFromFile(file) {
         newRec.company = String(r.company || '(未設定)').slice(0, 200);
         newRec.note = String(r.note || '').slice(0, 500);
         // CRMの入金とのつながりも戻す（落とすと、もう一度「未記帳」に出て二重になる）
-        if (typeof r.crmKey === 'string' && r.crmKey && r.crmKey.length <= 200) { newRec.crmKey = r.crmKey; existingCrmKeys.add(r.crmKey); }
+        if (typeof r.crmKey === 'string' && r.crmKey && r.crmKey.length <= 200) { newRec.crmKey = r.crmKey; if (typeof r.stripeCh === 'string' && /^ch_\w{4,80}$/.test(r.stripeCh)) newRec.stripeCh = r.stripeCh; existingCrmKeys.add(crmOnce(newRec)); }
         if (Number.isSafeInteger(r.crmAmount) && r.crmAmount >= 0) newRec.crmAmount = r.crmAmount;
         if (typeof r.payMethod === 'string' && r.payMethod) newRec.payMethod = r.payMethod.slice(0, 20);
       } else {
@@ -3630,7 +3630,8 @@ function crmPayRows(m, incomes) {
   const say = r => `${ymdLabel(r.date)} ${r.company} ¥${fmt(r.amount)}`;
   byKey.forEach((rs, k) => {
     const p = live.get(k), r = rs[0];
-    if (rs.length > 1) add('dup|' + k + '|' + rs.length, `同じCRMの入金が${rs.length}件記帳されています: ${rs.map(say).join(' と ')}`);
+    const chs = rs.map(x => x.stripeCh).filter(Boolean), apart = chs.length === rs.length && new Set(chs).size === rs.length;   // 別々のStripeの入金（取り消して払い直した時）
+    if (rs.length > 1) add('dup|' + k + '|' + rs.length, apart ? `同じ請求に、別々のStripeの入金が${rs.length}件あります（払い直し）。どちらも本物なので消さずに、返金した分が「出金」に入っているか確かめてください: ${rs.map(say).join(' と ')}` : `同じCRMの入金が${rs.length}件記帳されています: ${rs.map(say).join(' と ')}`);
     if (Number.isFinite(r.crmAmount) && r.crmAmount !== p.amount) add(`amt|${k}|${p.amount}`, `記帳した後にCRMの金額が変わりました（¥${fmt(r.crmAmount)} → ¥${fmt(p.amount)}）: ${say(r)}`);
   });
   if (m.rids.size) orphans.filter(r => !used.has(r.id)).forEach(r => {
