@@ -392,6 +392,14 @@ button { font-family: inherit; cursor: pointer; }
 .pw-set, .pw-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; } .pw-name { flex: 1 1 120px; font-weight: 700; overflow-wrap: anywhere; } .pw-set.off .pw-name { color: var(--text3); font-weight: 400; } .pw-set select, .pw-add input, .pw-add select { min-height: 40px; padding: 8px 10px; font-size: 16px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; appearance: none; -webkit-appearance: none; } .pw-add input { flex: 1 1 140px; min-width: 0; }
 .pw-set2 { border: 0; margin: 12px 0 0; padding: 0; min-width: 0; } .pw-set2 legend { font-size: 13px; font-weight: 700; margin-bottom: 6px; padding: 0; } .pw-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; } .pw-pick label { position: relative; cursor: pointer; } .pw-pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
 .pw-pick span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 8px; border: 1px solid var(--border2); border-radius: 8px; font-size: 20px; text-align: center; } .pw-pick b { font-size: 14px; overflow-wrap: anywhere; } .pw-pick small { font-size: 11px; color: var(--text2); } .pw-pick input:checked + span { border: 2px solid var(--accent); background: var(--accent-dim); } .pw-pick input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; } @media (max-width: 999px) { .pl-grid { grid-template-columns: minmax(0, 1fr); } }
+.pl-form { display: grid; gap: 14px; padding: 16px; } .pl-form > *, .pl-form details > * { min-width: 0; } .pl-form details > * + * { margin-top: 12px; } .pl-form summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 14px; } .pl-lab { display: block; font-size: 12px; color: var(--text2); margin-bottom: 4px; }
+.pl-form :is(input[type=text], input[type=url], textarea) { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 12px; font-size: 16px; font-family: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; } .pl-form textarea { line-height: 1.7; font-size: 14px; resize: vertical; }
+.pl-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; } .pl-seg { display: flex; flex-wrap: wrap; gap: 6px; } .pl-form .pl-seg label { position: relative; cursor: pointer; margin: 0; text-transform: none; letter-spacing: normal; font-family: inherit; color: var(--text); } .pl-seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .pl-seg span { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--border2); border-radius: 6px; font-size: 14px; } .pl-seg input:checked + span { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); font-weight: 700; } .pl-seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pl-note { padding: 10px 12px; border: 1px solid var(--border2); border-radius: 6px; font-size: 13px; line-height: 1.7; margin-bottom: 12px; } .pl-note.bad { border-color: var(--red); color: var(--red); } .pl-sum { font-size: 14px; line-height: 1.8; } .pl-sum b { font-size: 18px; } #plGo { min-height: 48px; font-size: 15px; } #plQ { min-height: 40px; padding: 8px 10px; font-size: 16px; width: 180px; max-width: 50%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
+.pl-mini { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: center; font-size: 13px; }
+.pl-done { border-color: var(--green); } .pl-url { display: flex; flex-wrap: wrap; gap: 8px; } .pl-url input { flex: 1 1 260px; width: auto !important; } .pl-url a { display: inline-flex; align-items: center; text-decoration: none; }
+.pl-row { padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; } .pl-row.off { opacity: .7; } .pl-rt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 15px; } .pl-sub { font-size: 12px; color: var(--text2); } .pl-link { display: block; font-size: 12px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .stp-body { padding: 12px 14px; } .stp-card { border: 1px solid var(--border2); border-radius: 8px; padding: 12px; margin-bottom: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .stp-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 15px; } .stp-top > :first-child { min-width: 0; }
 .stp-tag { display: inline-block; margin: 4px 0; padding: 1px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--green); border: 1px solid var(--green); } .stp-tag.bad { color: var(--red); border-color: var(--red); }
@@ -1318,7 +1326,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
 <!-- ==================== APP ==================== -->
 <div class="app" id="app">
   <header class="header">
-    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v48</span></div>
+    <div class="header-brand"><img id="brandLogo" alt="" hidden />YAMATO<span class="sub">CRM v49</span></div>
     <div class="nav-tabs" id="navTabs">
       <button class="nav-tab active" data-tab="dashboard"><span class="nav-ic">📊</span> <span class="nav-lb"><span class="lb-full">ダッシュボード</span><span class="lb-short">ホーム</span></span></button>
       <button class="nav-tab" data-tab="todo"><span class="nav-ic">✅</span> <span class="nav-lb">TODO</span> <span class="badge orange" id="todoBadge" style="display:none;">0</span></button>
@@ -1821,6 +1829,8 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
     </section>
 
     <!-- PAYMENTS -->
+    <section class="view" id="view-paylink"><div id="payLinkBody"></div></section>
+
     <section class="view" id="view-payments">
       <div class="section-head">
         <div>
@@ -1853,6 +1863,7 @@ label.chk, .form-group label.chk { display: flex; gap: 8px; align-items: center;
         </div>
       </div>
 
+      <div id="payLinkGo"></div>
       <div id="stripeBox"></div>
 
       <div class="panel">
@@ -3144,7 +3155,7 @@ import {
   PHASES, PHASE_MAP, recKind, inferKind, todayStr, addMonths, fmtDate, PROD_STAGES, PROD_STAGE_KEYS, PROD_MANUAL, PLAN_TYPES, waitingStart, addOrdersOf, addOrderLabel, aoStageOf, aoWaitingStart, paymentsOf, hasSnsAd, adStateOf, ADB_CAP, adbMd, adbCycleStart, adbCycleEnd, adbRunOf, adbRunMonths, adbCheckRunDates, adbCheckRun, adbInfo, ADB_GROUPS, adbParse, makeNameLinker, acctEmailsOf, isAdRecord, adbStateChip, adbOverdueText,
   splitPartsOf, splitGap, initPaidDate, chargesOf, CHARGE_TYPES, paydaysOf, paydayDue, adbAddDays, aoAfterEnd, liveAfterEnd, keepAfterEnd, termOf, termView, onceContracts, refundsOf, REFUND_METHODS,
   STRIPE_START, stripeWho, stripeOptions, stripeLinksOf, payEmailsOf, normMail, splitNet, payDealOf, PAY_WAYS_DEFAULT, payWayOf, payWayKey, payDayInfo
-} from '../shared/adcore.js?v=8';
+} from '../shared/adcore.js?v=9';
 
 'use strict';
 window.__bootOk();
@@ -3153,7 +3164,7 @@ window.__bootOk();
 // ・この版の番号。新しい index.html を上げる時は必ず1つ上げる（画面左上の「CRM vXX」と同じ数字）
 // ・誰かが新しい版を開くと、古い版の画面は「読むだけ」になる（古い計算で上書きして壊すのを防ぐ）
 // ・新しい版を最初に開いた時、何かを書き込む前に全データを自動バックアップする（毎日1回も自動）
-const APP_VERSION = 48;
+const APP_VERSION = 49;
 let writeLocked = false;
 function guardWrite() {
   if (writeLocked) { const m = 'この画面は古い版です。ページを再読み込みしてから操作してください（データは保護されています）'; throw Object.assign(new Error(m), { userMessage: m }); }
@@ -4308,6 +4319,234 @@ function openPayWhoFlow(rec) {
   document.getElementById('pw-add').addEventListener('click', () => document.getElementById('pw-rows').insertAdjacentHTML('beforeend', row({ cus: '', dealId: '' })));
 }
 
+// ============== 支払いURL発行（StripeのPayment Link） ==============
+// Stripeを呼ぶのはサーバー（Netlify）だけ。ここからは、ログイン証と入力した内容を送る
+const PAYLINK_API = '';   // サーバーの場所。空の間はどこにも送らない
+// 履歴はStripeのリンク自身が持つ（CRMのデータベースには置かない。書き換えて別のURLを混ぜられないように）
+const PAYLINK_OPEN = false;   // 入金管理にボタンを出すか（OKが出るまでは、管理者が #/paylink を直接開いた時だけ）
+const PL_TYPES = { init: '初期費用のみ', both: '初期費用＋月額', month: '月額のみ' }, PL_LOGOS = { yamato: '大和通信', kizuna: '絆design', none: 'なし', url: '画像URL' };
+const PL_EVERY = { 1: '毎月', 3: '3か月ごと', 6: '6か月ごと', 12: '12か月ごと' }, PL_DELAY = { 0: '同時に始める', 7: '7日後', 14: '14日後', 30: '30日後', 60: '60日後' };
+const plNew = () => ({ company: '', rid: '', honor: '御中', type: 'both', init: '', month: '', logo: 'yamato', image: '', service: '', every: 1, delay: 0, once: false });
+const pl = { f: null, id: '', at: '', sig: '', live: null, err: '', done: null, list: [], cut: false, loadedAt: 0, uid: '', q: '', busy: null, more: false };
+const plId = () => 'pl_' + [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+const plYen = n => '¥' + Number(n || 0).toLocaleString();
+const plCan = () => !!(state.appEntered && state.authUser && state.loginMethod === 'google' && (PAYLINK_OPEN || iAmAdmin()));
+async function plCall(body) {
+  if (!PAYLINK_API) throw new Error('支払いURLのサーバーは、まだ準備中です');
+  let r, j = null;
+  try {
+    const t = await state.authUser.getIdToken();
+    r = await withTimeout(fetch(PAYLINK_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify(body) }), 45000);
+    j = await r.json();
+  } catch (e) { throw new Error('サーバーから返事がありません。電波を確認して、もう一度押してください（同じ内容なら、二重には発行されません）'); }
+  if (!r.ok || !j || !j.ok) throw Object.assign(new Error((j && j.error) || 'サーバーで失敗しました'), { code: j && j.code });
+  return j;
+}
+// 履歴を読む。画面を開いた時・発行した時・「更新」を押した時
+function plLoad(force) {
+  const uid = state.authUser && (state.authUser.uid || state.authUser.email) || '';
+  if (!plCan() || pl.uid !== uid) Object.assign(pl, { uid, list: [], loadedAt: 0, live: null, f: null, done: null, err: '' });
+  if (!plCan()) return Promise.resolve();
+  if (pl.busy) return pl.busy;
+  if (!force && (pl.err || Date.now() - pl.loadedAt < 300000)) return Promise.resolve();
+  return pl.busy = (async () => {
+    try { const r = await plCall({ op: 'list' }); if (pl.uid !== uid) return; Object.assign(pl, { live: r.live === true, list: Array.isArray(r.rows) ? r.rows.filter(plOK) : [], cut: !!r.more, err: '', loadedAt: Date.now() }); plForget(); }
+    catch (e) { Object.assign(pl, { live: null, err: e.message }); }
+    finally { pl.busy = null; if (currentRoute.name === 'paylink') { renderPlMode(); renderPlHist(); } else if (state.recTabFor && currentRoute.type !== 'tab') refreshOpenPage(); }
+  })();
+}
+const plOK = x => !!x && typeof x.url === 'string' && /^https:\/\//.test(x.url);
+// 無効になったURLの番号は、もう使い回さない
+const plForget = () => { const dead = new Set(pl.list.filter(x => !x.active).map(x => x.id)), o = plWaits(); Object.keys(o).filter(k => o[k] && dead.has(o[k].id)).forEach(k => plWaitSet(k, null)); if (dead.has(pl.id)) { pl.id = ''; pl.sig = ''; } };
+const plPut = row => { if (!plOK(row)) throw new Error('サーバーの返事が正しくありません'); pl.list = [row, ...pl.list.filter(x => x.plink !== row.plink)].sort((x, y) => x.at < y.at ? 1 : -1); };
+function openPayLink(rec) {
+  plLoad(); pl.f = plNew(); pl.done = null;
+  if (rec) { pl.f.company = String(rec.name || '').slice(0, 80); pl.f.pick = { rid: rec.id, name: pl.f.company }; pl.f.logo = plLogoOf(rec); }
+  navigate({ type: 'tab', name: 'paylink' }); renderPayLink(true);
+}
+const plLogoOf = rec => rec && coOf(rec) === 'kizuna' ? 'kizuna' : 'yamato';
+// 返事が無かった発行の番号。成功するまで覚えておき、同じ内容なら同じ番号で送り直す（開き直しても二重に発行しない）
+const PL_WAIT = 'yamato-crm-paylink-wait';
+const plWaits = () => { try { const o = JSON.parse(sessionStorage.getItem(PL_WAIT) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch { return pl.waits || {}; } };
+function plWaitSet(sig, v) { const o = plWaits(); Object.keys(o).forEach(k => { if (!o[k] || !(Date.now() - Date.parse(o[k].at) < 43200000)) delete o[k]; }); if (v) o[sig] = v; else delete o[sig]; pl.waits = o; try { sessionStorage.setItem(PL_WAIT, JSON.stringify(o)); } catch {} }
+function plStop() { Object.assign(pl, { f: null, id: '', at: '', sig: '', live: null, err: '', done: null, list: [], cut: false, loadedAt: 0, uid: '', q: '', waits: {} }); try { sessionStorage.removeItem(PL_WAIT); } catch {} const el = document.getElementById('payLinkBody'); if (el) el.innerHTML = ''; }
+// ---- 受注前の支払い方法 ---- pre_pay_init / pre_pay_m = 支払い方法のid。受注した時に、その契約の初期費用と月額の支払い方法になる
+const PRE_PAY = [['pre_pay_init', 'pay_way_init', '初期費用', 'init_amount'], ['pre_pay_m', 'pay_way_m', '月額', 'monthly_amount']];
+const prePayOK = r => !!r && recKind(r) !== 'lead' && !(PHASE_MAP[r.phase] && PHASE_MAP[r.phase].group === 'active');
+const prePayOf = (r, k) => r && typeof r[k] === 'string' ? r[k] : '', prePaySig = r => PRE_PAY.map(([k]) => prePayOf(r, k)).join('|');
+const prePayDrop = r => { PRE_PAY.forEach(([k]) => { delete r[k]; }); return r; };
+const prePayTake = (rec, o) => { PRE_PAY.forEach(([k, f, , amt]) => { const w = prePayOf(rec, k); if (w && !o[f] && Number(o[amt]) > 0) o[f] = w; }); };
+// 受注を取り消した時は、契約の支払い方法を予定に戻す
+const prePayBack = (from, to) => { PRE_PAY.forEach(([k, f]) => { if (from[f]) to[k] = from[f]; }); };
+// 編集画面などで契約中になった時も引き継ぐ。解約の取り消しは前の契約が戻るだけなので、次の契約の予定は捨てる
+function prePayFix(c, before) { if (prePaySig(c) !== '|' && !prePayOK(c)) { if (recKind(c) !== 'lead' && !(before && before.phase === 'cancelled')) prePayTake(c, c); prePayDrop(c); } return c; }
+function prePayHTML(rec) {
+  if (!prePayOK(rec)) return '';
+  const any = prePaySig(rec) !== '|';
+  return `<div class="detail-row"><div class="label">支払い<br><span style="font-size:11px;">受注前の予定</span></div><div class="value"><div class="pw-line">${any ? PRE_PAY.map(([k, , t]) => `<div><span class="pw-k">${t}</span>${prePayOf(rec, k) ? payWayChip(prePayOf(rec, k)) : '<span class="pw-chip none">未入力</span>'}</div>`).join('') : '<div><span class="pw-chip none">支払い方法 未入力</span></div>'}</div><button type="button" class="pw-edit" data-stage="prepay">${any ? '変える' : '決める'}</button></div></div>`;
+}
+function openPrePayFlow(rec) {
+  const s0 = prePaySig(rec), ws = payWaysAll();
+  openFlow('💳 支払い方法（受注前）', `<p class="stage-note"><b>${esc(rec.name)}</b><br>受注にした時、そのまま契約の支払い方法になります。</p>${PRE_PAY.map(([k, , t]) => { const w0 = prePayOf(rec, k); return `<fieldset class="pw-set2"><legend>${t}</legend><div class="pw-pick">${[...ws.filter(w => !w.off || w.id === w0), ...(w0 && !ws.some(w => w.id === w0) ? [payWay(w0)] : [])].map(w => `<label><input type="radio" name="${k}" value="${esc(w.id)}"${w.id === w0 ? ' checked' : ''}><span>${payWay(w.id).icon}<b>${esc(w.label)}</b><small>${w.auto ? '自動で引き落とし' : 'お客さんが振り込む・渡す'}</small></span></label>`).join('')}<label><input type="radio" name="${k}" value=""${w0 ? '' : ' checked'}><span>－<b>未入力</b><small>まだ決まっていない・無い</small></span></label></div></fieldset>`; }).join('')}`, 'この内容にする', () => prePaySave(rec.id, s0, Object.fromEntries(PRE_PAY.map(([k]) => [k, document.querySelector(`#flowBody input[name="${k}"]:checked`)?.value || '']))));
+}
+async function prePaySave(rid, before, v, quiet) {
+  const cur = state.records.find(r => r.id === rid);
+  if (!cur || !prePayOK(cur) || prePaySig(cur) !== before) { if (!quiet) alert('開いている間に、ほかの人が変えたか、受注になりました。画面を確かめてください（まだ保存していません）'); return true; }
+  const n = { ...cur }; PRE_PAY.forEach(([k]) => { if (k in v) { if (v[k]) n[k] = v[k]; else delete n[k]; } });
+  if (prePaySig(n) === before) return true;
+  return await saveStage(cur, n, `💳 支払い方法（受注前）: ${PRE_PAY.map(([k, , t]) => `${t} ${prePayOf(n, k) ? payWay(prePayOf(n, k)).label : '未入力'}`).join('・')}`);
+}
+// 発行した料金タイプの分だけ、まだ決めていなければクレカにする
+const prePayPlan = (c, o) => c && prePayOK(c) && c.phase !== 'cancelled' ? Object.fromEntries(PRE_PAY.filter(([k]) => o.type === 'both' || (o.type === 'init') === (k === 'pre_pay_init')).filter(([k]) => !prePayOf(c, k)).map(([k]) => [k, 'card'])) : {};
+// 取引先ページに出す、この会社の支払いURL
+function recLinksHTML(rec) {
+  if (!PAYLINK_OPEN || recKind(rec) === 'lead' || !plCan()) return '';
+  plLoad();
+  const mine = pl.list.filter(x => x.rid === rec.id && x.active).slice(0, 3);
+  return `<div class="detail-row"><div class="label">支払いURL</div><div class="value">${mine.map(x => `<div class="pl-mini"><span>${x.live ? '' : '【テスト】'}${esc(PL_TYPES[x.type] || '')} ${plYen(plFirst(x))}</span><button type="button" class="pw-edit" data-stage="plcopy" data-to="${esc(x.plink)}">URLをコピー</button></div>`).join('')}<button type="button" class="btn-action primary" data-stage="paylink">🔗 支払いURLを発行</button></div></div>`;
+}
+function renderPayLinkGo() {
+  const el = document.getElementById('payLinkGo'); if (!el) return;
+  el.innerHTML = PAYLINK_OPEN && plCan() ? '<button type="button" class="btn-action primary" id="payLinkGoBtn" style="margin-bottom:14px;">🔗 支払いURLを発行</button>' : '';
+  const b = document.getElementById('payLinkGoBtn'); if (b) b.addEventListener('click', () => openPayLink(null));
+}
+// 入力 → 送る形。だめな所があれば { bad }
+function plRead() {
+  const f = pl.f, name = f.company.normalize('NFC').replace(/\s+/g, ' ').trim(), o = { company: name, rid: f.rid, honor: f.honor, type: f.type, logo: f.logo, service: f.service.trim(), once: f.once };
+  const yen = (v, t) => { const n = yenInput(v); if (!(n >= 50)) throw t + 'を、50円以上の数字で入れてください'; if (n > 9999999) throw t + 'が大きすぎます（999万9,999円まで）'; return n; };
+  try {
+    if (!name) throw '先方の企業名を入れてください'; if ([...name].length > 80) throw '企業名は80文字までです';
+    if (f.type !== 'month') o.init = yen(f.init, '初期費用');
+    if (f.type !== 'init') { o.month = yen(f.month, '月額'); o.every = f.every; o.delay = f.delay; }
+    if (f.logo === 'url') { o.image = f.image.trim(); if (!/^https:\/\/[^\s]+$/.test(o.image)) throw '画像URLは https:// で始まる物を入れてください'; }
+    if ([...o.service].length > 60) throw 'サービス名は60文字までです';
+  } catch (e) { if (typeof e !== 'string') throw e; return { bad: e }; }
+  return { o };
+}
+const plItem = (o, w) => [o.company, o.honor, o.service, w].filter(Boolean).join(' ');
+const plFirst = o => (o.type !== 'month' ? o.init : 0) + (o.type !== 'init' && !o.delay ? o.month : 0);
+// お客様に送る案内文
+function plMail(x) {
+  const from = { yamato: '大和通信です。', kizuna: '絆designです。' }[x.logo] || '', every = { 1: '毎月', 3: '3か月ごと', 6: '6か月ごと', 12: '12か月ごと' }[x.every] || '毎月';
+  return [[x.company, x.honor].filter(Boolean).join(' '), '', `お世話になっております。${from}`, '下記のURLより、お支払いのお手続きをお願いいたします。', '', '■ お支払い内容（税込）', x.service ? `サービス：${x.service}` : null, x.type !== 'month' ? `初期費用：${plYen(x.init)}` : null, x.type !== 'init' ? `月額費：${plYen(x.month)}${x.every > 1 ? `（${every}のお支払い額）` : `（${every}）`}` : null,
+    x.type !== 'init' && x.delay ? `月額費の開始：お手続きの${x.delay}日後から` : null, x.type !== 'init' && x.delay ? '※お支払い画面の「無料トライアル」は、月額費が始まるまでの期間のことです。' : null, '', '■ お支払いURL', x.url, '', 'ご不明な点がございましたら、お気軽にご連絡ください。', 'よろしくお願いいたします。'].filter(t => t !== null).join('\n');
+}
+function renderPlMode() {
+  const el = document.getElementById('plMode'); if (!el) return;
+  el.innerHTML = pl.err ? `<div class="pl-note bad">⚠ ${esc(pl.err)} <button type="button" class="pw-edit" id="plRetry">もう一度確かめる</button></div>` : pl.live === false ? '<div class="pl-note bad">テスト用のキーでつながっています。発行したURLでは、本物のお金は動きません</div>' : '';
+  const b = document.getElementById('plRetry'); if (b) b.addEventListener('click', () => plLoad(true));
+  const go = document.getElementById('plGo'); if (go) go.disabled = pl.live === null;
+}
+function renderPayLink(force) {
+  const el = document.getElementById('payLinkBody'); if (!el) return;
+  if (!plCan()) { el.innerHTML = '<div class="stage-note">この画面は、まだ使えません</div>'; return; }
+  plLoad();
+  if (!pl.f) pl.f = plNew();
+  const names = [...new Set(state.records.filter(r => recKind(r) !== 'lead').map(r => String(r.name || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ja')).map(n => `<option value="${esc(n)}"></option>`).join('');
+  if (!force && document.getElementById('plForm')) { const dl = document.getElementById('pl-recs'); if (dl.innerHTML !== names) dl.innerHTML = names; renderPlHist(); return; }   // 入力の途中で描き直さない（候補だけ新しくする）
+  const f = pl.f, seg = (k, list, cur) => `<div class="pl-seg" role="radiogroup">${Object.entries(list).map(([v, t]) => `<label><input type="radio" name="pl-${k}" value="${esc(v)}"${String(cur) === v ? ' checked' : ''}><span>${esc(t)}</span></label>`).join('')}</div>`;
+  el.innerHTML = `<div class="section-head"><div><div class="section-title"><span class="eyebrow">// PAYMENT LINK</span></div><div style="font-size:22px; font-weight:700; margin-top:6px;">支払いURL発行</div><p class="section-sub">入力して発行すると、お客様がカードで払えるURLができます</p></div><button type="button" class="btn-action" id="plBack">← 入金管理</button></div>
+  <div id="plMode"></div><div id="plDone"></div>
+  <div class="pl-grid"><div class="panel"><div class="panel-head"><div class="panel-title">入力</div></div><form class="pl-form" id="plForm" autocomplete="off">
+    <div class="form-group"><label for="pl-company">先方の企業名</label><input type="text" id="pl-company" list="pl-recs" maxlength="100" placeholder="CRMの顧客から選ぶか、そのまま入力" value="${esc(f.company)}"><datalist id="pl-recs">${names}</datalist><div class="stage-note" id="plWho"></div></div>
+    <div class="form-group"><span class="pl-lab">敬称</span>${seg('honor', { '御中': '御中', '様': '様', '': 'なし' }, f.honor)}</div>
+    <div class="form-group"><span class="pl-lab">料金タイプ</span>${seg('type', PL_TYPES, f.type)}</div>
+    <div class="pl-two"><div class="form-group" id="plInitBox"><label for="pl-init">初期費用（税込・円）</label><input type="text" inputmode="numeric" id="pl-init" maxlength="13" placeholder="例 110000" value="${esc(f.init)}"></div>
+    <div class="form-group" id="plMonthBox"><label for="pl-month" id="plMonthLab">月額（税込・円）</label><input type="text" inputmode="numeric" id="pl-month" maxlength="13" placeholder="例 19800" value="${esc(f.month)}"></div></div>
+    <div class="form-group"><span class="pl-lab">ロゴ（商品の画像として出ます）</span>${seg('logo', PL_LOGOS, f.logo)}<input type="url" id="pl-image" maxlength="2000" placeholder="https://…" aria-label="画像URL" value="${esc(f.image)}" style="margin-top:8px;"><div class="stage-note">決済画面の一番上の事業者名は「大和通信」のままです</div></div>
+    <details id="plMore"${pl.more ? ' open' : ''}><summary>その他（なくてもよい）</summary>
+      <div class="form-group"><label for="pl-service">サービス名</label><input type="text" id="pl-service" maxlength="60" placeholder="例 ホームページ制作" value="${esc(f.service)}"></div>
+      <div id="plSubBox"><div class="form-group"><span class="pl-lab">支払い間隔</span>${seg('every', PL_EVERY, f.every)}<div class="stage-note" id="plEveryNote"></div></div>
+      <div class="form-group"><span class="pl-lab">継続課金の開始</span>${seg('delay', PL_DELAY, f.delay)}<div class="pl-note bad" id="plDelayNote">決済画面に「無料トライアル」と出ます。お客様には、月額が始まるまでの期間だと伝えてください（案内文にも入ります）</div></div></div>
+      <label class="stp-opt"><input type="checkbox" id="pl-once"${f.once ? ' checked' : ''}><span>1回支払われたら、URLを閉じる</span></label>
+    </details>
+    <div class="pl-sum" id="plSum" role="status"></div>
+    <button type="submit" class="btn-action primary" id="plGo">内容を確かめる</button></form></div>
+  <div class="panel"><div class="panel-head"><div class="panel-title">履歴 <button type="button" class="pw-edit" id="plReload">更新</button></div><input type="search" id="plQ" placeholder="企業名で探す" aria-label="企業名で探す" value="${esc(pl.q)}"></div><div id="plHist"></div></div></div>`;
+  const $ = id => document.getElementById(id), form = $('plForm');
+  $('plBack').addEventListener('click', () => navigate({ type: 'tab', name: 'payments' }));
+  $('plMore').addEventListener('toggle', () => { pl.more = $('plMore').open; });
+  const sync = ev => {
+    const g = k => form.querySelector(`input[name="pl-${k}"]:checked`)?.value;
+    Object.assign(f, { company: $('pl-company').value, honor: g('honor') ?? '', type: g('type'), init: $('pl-init').value, month: $('pl-month').value, logo: g('logo'), image: $('pl-image').value, service: $('pl-service').value, every: +g('every'), delay: +g('delay'), once: $('pl-once').checked });
+    const before = f.rid, m = plMatch(f); f.rid = m.rec ? m.rec.id : '';
+    if (ev && ev.target && ev.target.name === 'pl-logo') f.logoSet = true;
+    if (f.rid && f.rid !== before && ev && !f.logoSet) { f.logo = plLogoOf(m.rec); form.querySelector(`input[name="pl-logo"][value="${f.logo}"]`).checked = true; }
+    $('plWho').innerHTML = !f.company.trim() ? '' : m.rec ? `✓ CRMの会社につながります${plWarn(m.rec)}` : m.n > 1 ? `<span style="color:var(--red);">同じ名前の会社が${m.n}件あります。つなげる時は、その取引先のページから発行してください</span>` : 'CRMに無い会社名です（このまま発行できます）';
+    const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+    show('plInitBox', f.type !== 'month'); show('plMonthBox', f.type !== 'init'); show('plSubBox', f.type !== 'init'); show('pl-image', f.logo === 'url'); show('plDelayNote', f.delay > 0);
+    $('plMonthLab').textContent = f.every > 1 ? `${f.every}か月ごとの支払額（税込・円）` : '月額（税込・円）';
+    $('plEveryNote').textContent = f.every > 1 ? `入れた額が、${f.every}か月ごとに1回かかります（${f.every}倍にはなりません）` : '';
+    const { o } = plRead();
+    $('plSum').innerHTML = !o ? '' : `<div>最初に払う額 <b>${plYen(plFirst(o))}</b></div>${o.type !== 'init' ? `<div>${o.delay ? `${o.delay}日後から ` : 'その後 '}${PL_EVERY[o.every]} <b>${plYen(o.month)}</b></div>` : ''}`;
+  };
+  form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
+  form.addEventListener('submit', e => { e.preventDefault(); sync(); plConfirm(); });
+  $('plReload').addEventListener('click', () => { document.getElementById('plHist').innerHTML = '<div class="stage-note" style="padding:16px;">読み込んでいます…</div>'; plLoad(true); });
+  $('plQ').addEventListener('input', () => { pl.q = $('plQ').value; renderPlHist(); });
+  renderPlMode(); renderPlDone(); renderPlHist();
+}
+// 企業名 → CRMの会社。取引先のページから開いた時は、名前を変えるまでその会社
+function plMatch(f) {
+  if (f.pick && f.pick.name === f.company) { const rec = state.records.find(r => r.id === f.pick.rid); if (rec) return { rec, n: 1 }; }
+  const t = f.company.trim(), hit = t ? state.records.filter(r => recKind(r) !== 'lead' && String(r.name || '').trim() === t) : [];
+  return { rec: hit.length === 1 ? hit[0] : null, n: hit.length };
+}
+const plWarn = rec => `${apoNgOf(rec) ? ' <b style="color:var(--red);">🚫 アポ禁の会社です</b>' : ''}${rec.phase === 'cancelled' ? ' <b style="color:var(--red);">解約済みの会社です</b>' : ''}`;
+function plConfirm() {
+  const { o, bad } = plRead(); if (bad) { toast(bad, true); return; }
+  if (pl.live === null) { toast('サーバーにつながっていません', true); return; }
+  // 同じ内容のやり直しは同じ発行番号（二重に発行しない）。内容を変えたら新しい番号
+  const sig = stableJson([o, pl.live]); { const w = plWaits()[sig]; if (w && Date.now() - Date.parse(w.at) < 43200000) Object.assign(pl, { sig, id: w.id, at: w.at }); else if (sig !== pl.sig || !pl.id || !(Date.now() - Date.parse(pl.at) < 43200000)) Object.assign(pl, { sig, id: plId(), at: new Date().toISOString() }); }
+  const id = pl.id, at = pl.at, live = pl.live, row = (k, v) => `<div class="detail-row"><div class="label">${k}</div><div class="value">${v}</div></div>`;
+  const rec = o.rid && state.records.find(x => x.id === o.rid), plan = live ? prePayPlan(rec, o) : {}, other = rec && prePayOK(rec) ? PRE_PAY.filter(([k]) => prePayOf(rec, k) && prePayOf(rec, k) !== 'card' && (o.type === 'both' || (o.type === 'init') === (k === 'pre_pay_init'))) : [];
+  const dup = pl.list.find(x => x.active && x.live === live && x.company === o.company && x.type === o.type && (x.init || 0) === (o.init || 0) && (x.month || 0) === (o.month || 0) && Date.now() - Date.parse(x.at) < 86400000);
+  openFlow('この内容で発行しますか？', `${live ? '' : '<div class="pl-note bad">テスト用です。本物のお金は動きません</div>'}${dup ? `<div class="pl-note bad">同じ企業・同じ額のURLを、${esc(fmtDateTime(dup.at))} に ${esc(dup.by || '')} さんが発行しています。もう1つ作りますか？</div>` : ''}
+    ${row('お客様', `<b>${esc([o.company, o.honor].filter(Boolean).join(' '))}</b>${rec ? plWarn(rec) : ''}<br><span style="font-size:12px;">${rec ? `CRMの会社につながります${Object.keys(plan).length ? `。受注前の支払い方法（${PRE_PAY.filter(([k]) => k in plan).map(x => x[2]).join('・')}）はクレカになります` : ''}` : 'CRMの会社にはつながりません'}</span>${other.length ? `<br><span style="color:var(--red); font-size:12px;">支払いの予定は、${other.map(([k, , t]) => `${t}が「${esc(payWay(prePayOf(rec, k)).label)}」`).join('、')}になっています</span>` : ''}`)}${row('料金タイプ', PL_TYPES[o.type])}${o.type !== 'month' ? row('初期費用', `<b>${plYen(o.init)}</b>（税込）`) : ''}${o.type !== 'init' ? row('月額', `<b>${plYen(o.month)}</b>（税込）／${PL_EVERY[o.every]}`) + row('継続課金の開始', o.delay ? `${PL_DELAY[o.delay]}<br><span style="color:var(--red); font-size:12px;">決済画面に「無料トライアル」と出ます</span>` : '同時に始める') : ''}
+    ${row('最初に払う額', `<b style="font-size:18px;">${plYen(plFirst(o))}</b>`)}${row('商品名', [o.type !== 'month' ? plItem(o, '初期費用') : '', o.type !== 'init' ? plItem(o, '月額費') : ''].filter(Boolean).map(esc).join('<br>'))}${row('ロゴ', PL_LOGOS[o.logo] + (o.logo === 'url' ? `<br><span style="font-size:12px; overflow-wrap:anywhere;">${esc(o.image)}</span>` : ''))}${row('1回で閉じる', o.once ? 'はい' : 'いいえ（何回でも払えます）')}`, '発行する', async () => {
+    showLoading(true);
+    plWaitSet(sig, { id, at });
+    try {
+      const r = await plCall({ op: 'create', id, at, live, order: o });
+      plPut(r.row); pl.done = r.row; plWaitSet(sig, null); pl.f = plNew(); pl.id = ''; pl.sig = '';
+      if (r.row.live && o.rid) { const c = state.records.find(x => x.id === o.rid), v = prePayPlan(c, o); if (Object.keys(v).length) { showLoading(false); await prePaySave(c.id, prePaySig(c), v, true); } }   // 受注前の会社は、発行した分の支払い方法をクレカにしておく
+      closeFlow(); renderPayLink(true); document.getElementById('plDone').scrollIntoView({ block: 'start', behavior: 'smooth' }); toast('✓ 支払いURLを発行しました'); return true;
+    } catch (e) {
+      if (['stripe', 'stripe_perm', 'stripe_key', 'again', 'dead'].includes(e.code)) { plWaitSet(sig, null); pl.id = ''; pl.sig = ''; closeFlow(); }   // 出来ていないと分かっている時だけ、次は新しい番号にする
+      if (e.code === 'mode') plLoad(true); alert('発行できませんでした\n\n' + e.message); return false; }
+    finally { showLoading(false); }
+  });
+}
+async function plCopy(text, btn) { const ok = await copyText(text); toast(ok ? '✓ コピーしました' : 'コピーできませんでした。長押しして選んでください', !ok); if (ok && btn) { const t = btn.textContent; btn.textContent = '✓ コピーしました'; setTimeout(() => { btn.textContent = t; }, 1500); } }
+function renderPlDone() {
+  const el = document.getElementById('plDone'), x = pl.done; if (!el) return;
+  if (!x) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="panel pl-done"><div class="panel-head"><div class="panel-title">✓ 発行しました${x.live ? '' : '（テスト）'}　${esc(x.company)}</div><button type="button" class="btn-action" id="plClose">閉じる</button></div><div class="pl-form">
+    <div class="pl-url"><input type="text" readonly value="${esc(x.url)}" aria-label="支払いURL"><button type="button" class="btn-action primary" id="plCopyUrl">URLをコピー</button><a class="btn-action" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">開いて見る</a></div>
+    <label for="plMailBox" class="pl-lab">お客様に送る案内文（直せます）</label><textarea id="plMailBox" rows="14">${esc(plMail(x))}</textarea><button type="button" class="btn-action primary" id="plCopyMail">案内文をコピー</button></div></div>`;
+  document.getElementById('plClose').addEventListener('click', () => { pl.done = null; renderPlDone(); });
+  document.getElementById('plCopyUrl').addEventListener('click', e => plCopy(x.url, e.currentTarget));
+  document.getElementById('plCopyMail').addEventListener('click', e => plCopy(document.getElementById('plMailBox').value, e.currentTarget));
+}
+function renderPlHist() {
+  const el = document.getElementById('plHist'); if (!el) return;
+  const q = normalText(pl.q || ''), list = pl.list.filter(x => !q || normalText(x.company).includes(q));
+  el.innerHTML = list.length ? list.slice(0, 100).map(x => `<div class="pl-row${x.active ? '' : ' off'}"><div class="pl-rt"><b>${esc([x.company, x.honor].filter(Boolean).join(' '))}</b><span class="stp-tag${x.active ? '' : ' bad'}">${x.active ? '有効' : x.once && !x.offAt ? '支払い済み・終了' : '無効'}</span>${x.live ? '' : '<span class="stp-tag bad">テスト</span>'}</div>
+    <div>${esc(PL_TYPES[x.type] || '')}　${x.type !== 'month' ? `初期 <b>${plYen(x.init)}</b>` : ''}${x.type === 'both' ? ' ＋ ' : ''}${x.type !== 'init' ? `月額 <b>${plYen(x.month)}</b>${x.every > 1 ? `／${PL_EVERY[x.every] || ''}` : ''}${x.delay ? `（${Number(x.delay)}日後から）` : ''}` : ''}${x.once ? '　1回で閉じる' : ''}</div>
+    <div class="pl-sub">${esc(fmtDateTime(x.at))}　${esc(x.by || '')}${!x.offAt ? '' : `　→ ${esc(fmtDateTime(x.offAt))} ${esc(x.offBy || '')} が無効に`}</div><a class="pl-link" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">${esc(x.url)}</a>
+    <div class="quick-actions"><button type="button" class="qa" data-pl="url" data-id="${esc(x.plink)}">URLをコピー</button><button type="button" class="qa" data-pl="mail" data-id="${esc(x.plink)}">案内文をコピー</button>${x.active ? `<button type="button" class="qa cancel" data-pl="off" data-id="${esc(x.plink)}">無効にする</button>` : ''}</div></div>`).join('') : `<div class="empty"><div class="empty-text">${pl.list.length ? '見つかりません' : pl.busy ? '読み込んでいます…' : pl.err ? '履歴を読めませんでした' : 'まだ発行していません'}</div></div>`;
+  if (pl.cut || list.length > 100) el.insertAdjacentHTML('beforeend', '<div class="stage-note" style="padding:12px 16px;">古い物は出ていません。Stripeの画面の「支払いリンク」で見られます</div>');
+  el.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', async () => {
+    const x = pl.list.find(y => y.plink === b.dataset.id); if (!x) return;
+    if (b.dataset.pl === 'url') { plCopy(x.url, b); return; }
+    if (b.dataset.pl === 'mail') { plCopy(plMail(x), b); return; }
+    if (!confirm(`「${x.company}」の支払いURLを無効にしますか？\n\nお客様はこのURLから払えなくなります。元に戻せません。\nもう始まっている月額の引き落としは止まりません。`)) return;
+    b.disabled = true; showLoading(true);
+    try { const r = await plCall({ op: 'off', plink: x.plink }); plPut(r.row); plForget(); renderPlHist(); toast('✓ 無効にしました'); }
+    catch (e) { alert('無効にできませんでした\n\n' + e.message); } finally { b.disabled = false; showLoading(false); }
+  }));
+}
+
 let adbImpOpen = false, adbImpBusy = false; const adbImpPick = {};
 function adbBindImport(el) {
   el.querySelector('[data-imp-again]')?.addEventListener('click', async () => {
@@ -4856,7 +5095,7 @@ function doLogout(fromAuth) {
   if (!fromAuth && state.auth && state.authUser) { signOut(state.auth).catch(() => {}); }
   syncClearAll();   // 端末に残したデータを消す（同じ端末を別の人が使っても見えないように）
   state.appEntered = false; state.loginMethod = ''; state.access = null;
-  acctStop(); acct.denied = false; { const x = document.getElementById('adbList'); if (x) x.innerHTML = ''; } adbImpOpen = false; Object.keys(adbImpPick).forEach(k => delete adbImpPick[k]);
+  plStop(); acctStop(); acct.denied = false; { const x = document.getElementById('adbList'); if (x) x.innerHTML = ''; } adbImpOpen = false; Object.keys(adbImpPick).forEach(k => delete adbImpPick[k]);
   state.googleSeen = {}; state.accessRequests = []; state.reqLoadedAt = 0;
   // 同じ端末を別の人が使う時に、前の人の名前のまま投稿しないように
   if (state.lockedName) { state.lockedName = ''; state.me = ''; try { localStorage.removeItem(STORAGE_KEY_ME); } catch {} }
@@ -4898,6 +5137,7 @@ async function saveRecord(rec, extra) {
     if (v === undefined) return; // skip undefined
     clean[k] = v;
   });
+  prePayFix(clean, rec[BASE]);
   // お金（初期費用・分割・違約金）か追加受注を変える時は、サーバーの最新を読んで比べ、同じトランザクションの中で書く。
   // 古い画面のまま押しても、ほかの人が先に入れた入金を消したり、同じお金を2回足したりしない
   if (rec[BASE] && Array.isArray(clean.addOrders)) clean.addOrders = keepAfterEnd(rec[BASE], clean);   // 解約の前からの契約か、後の契約かの印
@@ -4915,9 +5155,12 @@ async function saveRecord(rec, extra) {
       const ended = x => !!x && x.phase === 'cancelled';
       if (S && ((money && moneyClash(base, S, c)) || (touch && ended(S) !== ended(base) && ended(S) !== ended(c)))) throw Object.assign(new Error(MONEY_CONFLICT), { conflict: true, userMessage: MONEY_CONFLICT });
       if (extra) await extra.read(tx, S);
+      // 開いている間に、ほかの人が「受注前の支払い方法」を入れていた時も、引き継いで消す（契約中に隠れて残さない）
+      let base2 = base;
+      if (S && base && prePaySig(S) !== '|' && (!prePayOK(c) || !prePayOK(base))) { const add = Object.fromEntries(PRE_PAY.filter(([k]) => prePayOf(S, k) && !(k in base)).map(([k]) => [k, S[k]])); base2 = { ...base, ...add }; if (!prePayOK(c)) { Object.assign(c, add); prePayFix(c, base); } }
       const SA = S && Array.isArray(S.addOrders) ? S.addOrders : null;
       if (aos && SA && stableJson(SA) !== stableJson(base.addOrders || [])) c.addOrders = mergeAddOrders(base.addOrders || [], c.addOrders, SA);
-      await saveAudited(COLLECTION, ref, rec.id, c, base, {
+      await saveAudited(COLLECTION, ref, rec.id, c, base2, {
         cur: S,   // 履歴の「前」は、いま読んだサーバーの値
         set: (r, data, opts) => { const d = withU(r, data), o = opts === undefined ? undefined : withUOpts(r, opts); applied = true; syncLocalApply(r, d, o); if (o === undefined) tx.set(r, d); else tx.set(r, d, o); },
         log: (...x) => { logs.push(x); }
@@ -5043,7 +5286,7 @@ function auditLabel(k) {
   let m = /^m(\d+)_(paid_date|due)$/.exec(k);
   if (m) return `${m[1]}ヶ月目の${m[2] === 'due' ? '期限' : '入金日'}`;
   if (k === 'auto_cancelled_at') return '自動解約した日時';
-  if (k === 'term') return '解約の予定';
+  if (k === 'term') return '解約の予定'; if (k === 'pre_pay_init' || k === 'pre_pay_m') return `支払い方法（受注前・${k === 'pre_pay_m' ? '月額' : '初期費用'}）`;
   if (isPaydayField(k)) return `${k.slice(7)}ヶ月目の支払い日`;
   if (isSplitField(k)) return '初期費用の分割'; if (isChargeField(k)) return '違約金・その他の請求'; if (isRefundField(k)) return '返金'; if (k === 'apoNg') return 'アポ禁'; if (k === 'stripe_links') return 'Stripeの顧客ID'; if (k === 'pay_emails') return '支払いに使うメアド'; if (k === 'pay_way_init') return '初期費用の支払い方法'; if (k === 'pay_way_m') return '月額の支払い方法';
   { const ar = /^ad_run_(\d+)$/.exec(k); if (ar) return `${ar[1]}か月目の配信記録`; }
@@ -5076,7 +5319,7 @@ function auditValue(k, v) {
   if (k === 'phase') return (PHASE_MAP[v] && PHASE_MAP[v].label) || String(v);
   if (/^ad_run_\d+$/.test(k) && v && typeof v === 'object') return `${v.from || ''}〜${v.to || ''} ¥${Number(v.budget || 0).toLocaleString()}${v.note ? ' ' + String(v.note).slice(0, 40) : ''}`;
   if (k === 'stripe_links' && v && typeof v === 'object') return `${stripeLinksOf({ stripe_links: v }).length}件`;
-  if (/^pay_way_(init|m)$/.test(k) && v) return payWay(v).label;
+  if (/^(pay_way|pre_pay)_(init|m)$/.test(k) && v) return payWay(v).label;
   if (k === 'pay_emails' && Array.isArray(v)) return v.join('、').slice(0, 200);
   if (k === 'apoNg' && v && typeof v === 'object') return v.on ? `アポ禁${v.reason ? '（' + String(v.reason).slice(0, 60) + '）' : ''}` : '解除';
   if (isRefundField(k) && v && typeof v === 'object') return `¥${Number(v.amount || 0).toLocaleString()} ${v.done_date ? v.done_date + ' 返金済み' : v.due ? '予定 ' + v.due : '日付なし'}`;
@@ -5488,7 +5731,7 @@ async function addActivity(rec, type, text) {
 }
 
 // ============== TAB SWITCH ==============
-const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','adboard','active','cases','dup','reports','settings','record','dealpage'];
+const VIEW_NAMES = ['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','adboard','active','cases','dup','reports','settings','paylink','record','dealpage'];
 // タブ切替はURL（#/タブ名）経由で行う。戻るボタン・ブックマークが効くようにするため
 function switchTab(name) { navigate({ type: 'tab', name }); if (name === 'settings' && iAmAdmin()) loadRequests().then(renderAccessPanel); }
 function showTab(name) {
@@ -5508,6 +5751,7 @@ function showTab(name) {
   else if (name === 'deals') renderDealList();
   else if (name === 'payments') renderPayments();
   else if (name === 'adboard') renderAdBoard();
+  else if (name === 'paylink') renderPayLink();
   else if (name === 'active') renderActive();
   else if (name === 'cases') renderCases();
   else if (name === 'dup') renderDup();
@@ -5554,7 +5798,8 @@ function renderAll() {
 
   // Re-render currently active view
   const active = document.querySelector('.nav-tab.active')?.dataset.tab || 'dashboard';
-  if (active === 'dashboard') renderDashboard();
+  if (currentRoute.name === 'paylink') renderPayLink();
+  else if (active === 'dashboard') renderDashboard();
   else if (active === 'todo') renderTodo();
   else if (active === 'leadlist') renderLeadList();
   else if (active === 'deals') renderDealList();
@@ -8310,6 +8555,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           toast('⚠ この追加受注は入金済みのため、入金の記録は残しています', true);
           return;
         }
+        if (prePayOK(customer)) prePayBack(existingAdd, upd);
         upd.addOrders = addOrdersOf(upd).filter(x => x.dealId !== deal.id);
         act.unshift({ at: isoNow(), type: 'system', text: `↩ 追加受注「${existingAdd.dealName || dealName}」を取り消し (${sales})` });
       };
@@ -8332,6 +8578,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         o.salesOwner = sales;
         if (Number(o.init_amount) && !o.init_due) o.init_due = addDays(o.contract_start, 14);
         if (Number(o.monthly_amount)) [1, 2, 3].forEach(m => { if (!o[`m${m}_due`]) o[`m${m}_due`] = addMonths(o.contract_start, m); });
+        if (!existingAdd) { if (prePayOK(customer)) prePayTake(upd, o); prePayDrop(upd); }
         upd.addOrders = [...addOrdersOf(upd).filter(x => x.dealId !== deal.id), o];
         syncProduct('add');
         act.unshift({ at: isoNow(), type: 'system', text: `🎉 追加受注「${o.dealName}」(${sales}) 初期${yenQ(o.init_amount, !!deal.taxChecked)} / 月費${yenQ(o.monthly_amount, !!deal.taxChecked)}` });
@@ -8358,6 +8605,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
         }
         upd.init_amount = pI; upd.monthly_amount = pM;
         upd.planType = (pI && pM) ? 'full' : pI ? 'init_only' : pM ? 'monthly_only' : 'none';
+        if (!stayEnded) { prePayTake(upd, upd); prePayDrop(upd); }
         // 入金期限の基準日。未設定だと作成日基準になり即「期限超過」になるため必ず入れる
         upd.contract_start = upd.contract_start || startDay;
         if (pI && !upd.init_due) upd.init_due = addDays(startDay, 14);
@@ -8406,7 +8654,7 @@ document.getElementById('shodanConfirmBtn').addEventListener('click', async () =
           upd.phase = 'appo'; upd.orderDate = ''; upd.primaryDealId = '';
           // 入金予定（金額・期限）も消す。残すと商談中なのに「未入金」が出続ける
           ['init_due', 'm1_due', 'm2_due', 'm3_due', 'contract_start'].forEach(k => { upd[k] = ''; });
-          upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; dropPlan(upd);
+          upd.init_amount = 0; upd.monthly_amount = 0; upd.planType = 'none'; prePayBack(customer, upd); dropPlan(upd);
           delete upd.prodStage; delete upd.prodStageDates;   // 受注後の進み具合も消す（受注し直したら最初から）
           act.unshift({ at: isoNow(), type: 'system', text: `↩ 受注を取り消し → 商談中に戻しました (${sales})` });
         } else if (prevWin && !existingAdd && hasAnyPayment(customer)) {
@@ -9278,7 +9526,7 @@ function monthInCallsWindow(y, m) { return new Date(y, m, 1).getTime() >= callsC
 // ==================================================================
 // ============ 会社ごとのURL / 全画面ページ（Salesforce型） ============
 // ==================================================================
-const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','adboard','active','cases','dup','reports','settings']);
+const ROUTE_TABS = new Set(['dashboard','todo','chatter','calendar','leadlist','all','deals','payments','adboard','active','cases','dup','reports','settings','paylink']);
 let currentRoute = { type: 'tab', name: 'dashboard' };
 function parseHash() {
   const h = String(location.hash || '').replace(/^#\/?/, '');
@@ -10400,6 +10648,7 @@ function renderAllTable() {
 // ============== PAYMENTS VIEW ==============
 function renderPayments() {
   renderStripeBox();
+  renderPayLinkGo();
   const today = new Date(); today.setHours(0,0,0,0);
   const monthStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
   const nextMonth = new Date(today.getFullYear(), today.getMonth()+1, 1);
@@ -11511,7 +11760,7 @@ function buildDetailBody(id) {
       <div class="detail-section-title">// 基本情報</div>
       <div class="detail-row"><div class="label">フェーズ</div><div class="value">${phaseBadge(rec.phase)} <span class="health ${level}" style="margin-left:8px;"><span class="health-bar"><span class="fill" style="width:${score}%"></span></span>健康度 ${score}</span></div></div>
       <div class="detail-row"><div class="label">プラン</div><div class="value">${esc(plan.label)}</div></div>
-      ${payWayRowsHTML(rec)}
+      ${payWayRowsHTML(rec)}${prePayHTML(rec)}${recLinksHTML(rec)}
       <div class="detail-row"><div class="label">屋号</div><div class="value">${esc(rec.name)}</div></div>
       <div class="detail-row"><div class="label">電話</div><div class="value">${rec.tel ? `<a href="tel:${esc(rec.tel)}">${esc(rec.tel)}</a>` : '—'}</div></div>
       <div class="detail-row"><div class="label">メール</div><div class="value">${rec.email ? `<a href="mailto:${esc(rec.email)}">${esc(rec.email)}</a>` : '—'}</div></div>
@@ -11917,6 +12166,9 @@ async function stageAction(kind, to) {
   if (kind === 'split') { openSplitFlow(rec, to || ''); return; }
   if (kind === 'term') { openTermFlow(rec, to || ''); return; }
   if (kind === 'pay-who') { openPayWhoFlow(rec); return; }
+  if (kind === 'prepay') { openPrePayFlow(rec); return; }
+  if (kind === 'paylink') { openPayLink(rec); return; }
+  if (kind === 'plcopy') { const x = pl.list.find(y => y.plink === to); if (x) plCopy(x.url); return; }
   if (kind === 'payway') { openPayWayFlow(rec, to || ''); return; }
   if (kind === 'refund-add') { openRefundFlow(rec, ''); return; }
   if (kind === 'refund-edit' || kind === 'refund-done') { openRefundFlow(rec, to || '', kind === 'refund-done'); return; }
