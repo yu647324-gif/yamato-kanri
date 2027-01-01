@@ -2841,9 +2841,16 @@ function buildAdMonthPicker() {
     months.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   }
   sel.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}${m === months[0] ? '（今月・締め前）' : ''}</option>`).join('');
+  const wasCur = sel.dataset.built || '';
   sel.dataset.built = months[0];
-  // 初期表示は常に「先月」(月末締めの記帳対象)
-  if (!state.adMonth || !months.includes(state.adMonth)) state.adMonth = months[1];
+  // 初期表示は「今月」(今月の広告費が、気づかないうちに前の月の経費へ入らないように)。前の月の締めは月を選んで行う
+  if (!state.adMonth || !months.includes(state.adMonth)) state.adMonth = months[0];
+  // 開いたまま月が変わった時も今月へ進める。入力や修正の途中・自分で別の月を選んでいる時は動かさない
+  else if (wasCur && wasCur !== months[0] && state.adMonth === wasCur && !adBusy && !adEditing && !adPendingPlan
+    && !['adClient', 'adAmount', 'adAccount', 'adNote', 'adBulkText', 'adMetaTotal', 'adCheckTotal'].some(id => { const x = document.getElementById(id); return x && x.value; })) {
+    state.adMonth = months[0];
+    document.getElementById('adFormMonth').value = monthLabel(months[0]);
+  }
   sel.value = state.adMonth;
 }
 let adEditing = null; // 「修正」中の記録 { id, client, month }
@@ -3649,7 +3656,7 @@ const crmNewDay = () => {
     x.value = t; } });
   renderExpenseMonth();
   lastDay = t;
-  if (appEnteredUid) { buildPeriodPicker(); buildAdMonthPicker(); }
+  if (appEnteredUid) { buildPeriodPicker(); renderAds(); }   // 月が変わっていれば、広告費の月の選択肢も作り直す
   rebuildCrm();
 };
 setInterval(crmNewDay, 60000);
