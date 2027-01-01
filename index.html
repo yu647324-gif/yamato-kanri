@@ -909,6 +909,7 @@
             <option value="その他">その他</option>
           </select>
         </div>
+        <div class="field mem-field"><span class="field-label" id="expenseMonthLabel">何月分の経費か</span><div class="mem-pick" id="expenseMonthPick" role="group" aria-labelledby="expenseMonthLabel"></div></div>
         <div class="field mem-field"><span class="field-label" id="expensePaidLabel">払った人（立て替えた人）</span><div class="mem-pick" id="expensePaid" role="group" aria-labelledby="expensePaidLabel"></div></div>
         <div class="field mem-field"><span class="field-label">関係者（この経費を分ける人）</span><div class="mem-pick" id="expenseMembers"></div></div>
         <button type="submit" class="add-btn" id="expenseSubmitBtn">+ 追加</button>
@@ -1179,6 +1180,7 @@
   <div class="mem-modal-card" role="dialog" aria-modal="true" aria-labelledby="memberModalTitle">
     <div class="mem-modal-title" id="memberModalTitle">関係者</div>
     <div class="mem-modal-sub" id="memberModalSub"></div>
+    <div id="memberModalDateBox" hidden><div class="field-label" style="margin-bottom:6px;">何月分の経費か</div><div class="mem-pick" id="memberModalMonth"></div><input type="date" id="memberModalDate" aria-label="日付" style="margin:10px 0 16px; padding:9px 12px; min-height:44px; font-size:16px; border:1px solid var(--line); background:var(--bg); color:var(--ink);" /></div>
     <div id="memberModalPaidBox" hidden><div class="field-label" style="margin-bottom:6px;">払った人（立て替えた人）</div><div class="mem-pick" id="memberModalPaid"></div><div class="field-label" style="margin:16px 0 6px;">関係者（この経費を分ける人）</div></div>
     <div class="mem-pick" id="memberModalPick"></div>
     <div class="mem-modal-preview" id="memberModalPreview"></div>
@@ -2329,6 +2331,7 @@ function renderHistory() {
       if (!isValidMonthKey(targetMonth)) return;
       state.view = 'month';
       state.selectedMonth = targetMonth;
+      setExpenseDate(dateInMonth(targetMonth));
       state.incomeFilter.page = 1;
       state.expenseFilter.page = 1;
       document.querySelectorAll('.view-toggle button').forEach(b => b.classList.toggle('active', b.dataset.view === 'month'));
@@ -3266,6 +3269,29 @@ function renderPicker(el, selectedIds, onChange) {
 }
 const pickerValue = el => orderMemberIds(JSON.parse(el.dataset.sel || '[]'), state.members);
 
+// ---- 何月分の経費か ----
+// 経費は日付の月に入る。年や月が明けてから前の月の分を入れても今月に回らないよう、どの月に入るかを常に見せて、1回で選べるようにする
+const expMonthName = m => m.slice(0, 4) === todayStr().slice(0, 4) ? `${parseInt(m.slice(5), 10)}月分` : `${monthLabel(m)}分`;
+const dateInMonth = m => { const t = todayStr(); return m === monthOf(t) ? t : m < monthOf(t) ? lastDayOf(m) : m + '-01'; };
+function prevMonthKey(m) { const [y, mo] = m.split('-').map(Number); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, '0')}`; }
+function renderMonthPick(el, input, onChange) {
+  const now = monthOf(todayStr()), cur = monthOf(input.value);
+  const list = [...new Set([prevMonthKey(now), now, ...(isValidMonthKey(cur) ? [cur] : [])])].sort();
+  el.innerHTML = list.map(m => `<button type="button" class="mem-chip" data-exp-month="${m}" aria-pressed="${m === cur}">${escapeHtml(expMonthName(m))}</button>`).join('');
+  el.querySelectorAll('[data-exp-month]').forEach(b => b.addEventListener('click', () => {
+    if (monthOf(input.value) !== b.dataset.expMonth) input.value = dateInMonth(b.dataset.expMonth);
+    renderMonthPick(el, input, onChange); if (onChange) onChange();
+  }));
+}
+function renderExpenseMonth() {
+  const input = document.getElementById('expenseDate'), m = monthOf(input.value);
+  renderMonthPick(document.getElementById('expenseMonthPick'), input, renderExpenseMonth);
+  document.getElementById('expenseSubmitBtn').textContent = isValidMonthKey(m) ? `+ ${expMonthName(m)}に追加` : '+ 追加';
+}
+function setExpenseDate(v) { document.getElementById('expenseDate').value = v; renderExpenseMonth(); }
+['input', 'change'].forEach(ev => document.getElementById('expenseDate').addEventListener(ev, renderExpenseMonth));
+{ const d = document.getElementById('memberModalDate'), el = document.getElementById('memberModalMonth'); ['input', 'change'].forEach(ev => d.addEventListener(ev, () => renderMonthPick(el, d))); }
+
 // 払った人（1人だけ選ぶ。もう一度押すと外れる）
 const paidName = v => { const p = normPaidBy(v); return p === PAID_OFFICE ? '立て替えなし' : p ? memberName(p) : ''; };
 function renderPaidPicker(el, value, onChange) {
@@ -3283,7 +3309,7 @@ function paidCellHtml(r) {
   const p = normPaidBy(r.paidBy);
   const tag = p ? `<span class="mem-tag"${p === PAID_OFFICE ? ' style="background:var(--bg);color:var(--ink-soft);"' : ''}>${p === PAID_OFFICE ? '' : '💴 '}${escapeHtml(paidName(p))}</span>` : '<span class="mem-tag none">払った人 未設定</span>';
   if (!state.members.length) return tag;
-  return `<button type="button" class="mem-tags" data-mem-kind="expense" data-mem-id="${escapeHtml(r.id)}" title="払った人を変える">${tag}<span class="mem-tag edit">✎</span></button>`;
+  return `<button type="button" class="mem-tags" data-mem-kind="expense" data-mem-id="${escapeHtml(r.id)}" title="払った人・何月分かを変える">${tag}<span class="mem-tag edit">✎</span></button>`;
 }
 // 払った人ごとの合計（表の上。押すとその人の分だけ出る）と、絞り込みの選択肢
 function renderPaidSummary(records) {
@@ -3327,8 +3353,11 @@ function openMemberModal(kind, id) {
   if (!state.members.length) { alert('先に「分配」タブでメンバーを登録してください'); return; }
   const r = findRecord(kind, id);
   if (!r) { alert('その記録は見つかりません（削除された可能性があります）'); return; }
-  memberModalCtx = { kind, id, ver: r.adClient ? adVerOf(r.adMonth) : null, before: JSON.stringify([normMemberIds(r.members), normPaidBy(r.paidBy)]), amount: r.amount };
+  memberModalCtx = { kind, id, ver: r.adClient ? adVerOf(r.adMonth) : null, before: JSON.stringify([normMemberIds(r.members), normPaidBy(r.paidBy), r.date]), amount: r.amount };
   document.getElementById('memberModalPaidBox').hidden = kind !== 'expense';
+  // 広告費は「対象の月」で月が決まっているので、ここでは動かさない
+  document.getElementById('memberModalDateBox').hidden = kind !== 'expense' || !!r.adClient;
+  const dIn = document.getElementById('memberModalDate'); dIn.value = r.date; renderMonthPick(document.getElementById('memberModalMonth'), dIn);
   renderPaidPicker(document.getElementById('memberModalPaid'), kind === 'expense' ? r.paidBy : '');
   document.getElementById('memberModalTitle').textContent = kind === 'income' ? (r.company || '入金') : (r.item || '経費');
   document.getElementById('memberModalSub').textContent = `${r.date} ・ ${kind === 'income' ? '入金' : '経費'} ¥${fmt(r.amount)}`;
@@ -3354,7 +3383,10 @@ document.getElementById('memberModalSave').addEventListener('click', async () =>
   const paid = ctx.kind === 'expense' ? normPaidBy(document.getElementById('memberModalPaid').dataset.paid) : '';
   const r = findRecord(ctx.kind, ctx.id);
   if (!r) { alert('その記録は見つかりません（削除された可能性があります）'); closeMemberModal(); return; }
-  if (JSON.stringify([normMemberIds(r.members), normPaidBy(r.paidBy)]) !== ctx.before || r.amount !== ctx.amount) { alert('開いている間に、この記録が他の人に変更されました。もう一度開き直してください'); closeMemberModal(); return; }
+  if (JSON.stringify([normMemberIds(r.members), normPaidBy(r.paidBy), r.date]) !== ctx.before || r.amount !== ctx.amount) { alert('開いている間に、この記録が他の人に変更されました。もう一度開き直してください'); closeMemberModal(); return; }
+  const newDate = ctx.kind === 'expense' && !r.adClient ? document.getElementById('memberModalDate').value : r.date;
+  if (!isValidDateStr(newDate)) { alert('日付を正しく入力してください'); return; }
+  const moved = newDate !== r.date;
   memberSaving = true;
   try {
     if (r.adClient) {
@@ -3368,14 +3400,14 @@ document.getElementById('memberModalSave').addEventListener('click', async () =>
     } else {
       showLoading(true);
       try {
-        await setDoc(doc(state.db, COLLECTION, r.id), { members: ids, ...(ctx.kind === 'expense' ? { paidBy: paid } : {}), updatedAt: serverTimestamp() }, { merge: true });
+        await setDoc(doc(state.db, COLLECTION, r.id), { members: ids, ...(ctx.kind === 'expense' ? { paidBy: paid } : {}), ...(moved ? { date: newDate, month: monthOf(newDate) } : {}), updatedAt: serverTimestamp() }, { merge: true });
       } catch (err) {
         console.error('Member save error:', err);
         alert('保存に失敗しました: ' + (err.message || '')); return;
       } finally { showLoading(false); }
     }
     closeMemberModal();
-    toast((ctx.kind === 'expense' ? `✓ 払った人：${paidName(paid) || '未設定'} ／ ` : '✓ ') + (ids.length ? `関係者 ${ids.length}人` : '関係者 未設定'));
+    toast(monthOf(newDate) !== monthOf(r.date) ? `✓ ${expMonthName(monthOf(newDate))}に移しました` : (ctx.kind === 'expense' ? `✓ 払った人：${paidName(paid) || '未設定'} ／ ` : '✓ ') + (ids.length ? `関係者 ${ids.length}人` : '関係者 未設定'));
   } finally { memberSaving = false; }
 });
 
@@ -3611,7 +3643,11 @@ let lastDay = todayStr();
 const crmNewDay = () => {
   const t = todayStr(); if (t === lastDay) return;
   // 入力欄の「今日」も進める（開きっぱなしで年をまたいでも、前の日付で記帳しない）。手で変えた日付は触らない
-  ['incomeDate', 'expenseDate'].forEach(id => { const x = document.getElementById(id); if (x && x.value === lastDay) x.value = t; });
+  ['incomeDate', 'expenseDate'].forEach(id => { const x = document.getElementById(id); if (x && x.value === lastDay) {
+    // 打っている途中で月が変わった経費は、前の月のままにする
+    if (id === 'expenseDate' && monthOf(t) !== monthOf(lastDay) && (document.getElementById('expenseItem').value || document.getElementById('expenseAmount').value)) return;
+    x.value = t; } });
+  renderExpenseMonth();
   lastDay = t;
   if (appEnteredUid) { buildPeriodPicker(); buildAdMonthPicker(); }
   rebuildCrm();
@@ -4034,7 +4070,7 @@ document.querySelectorAll('.view-toggle button').forEach(b => {
 });
 
 document.getElementById('periodPicker').addEventListener('change', (e) => {
-  if (state.view === 'month') state.selectedMonth = e.target.value;
+  if (state.view === 'month') { state.selectedMonth = e.target.value; if (isValidMonthKey(state.selectedMonth)) setExpenseDate(dateInMonth(state.selectedMonth)); }
   else if (state.view === 'year') state.selectedYear = parseInt(e.target.value, 10) || new Date().getFullYear();
   state.incomeFilter.page = 1;
   state.expenseFilter.page = 1;
@@ -4160,14 +4196,14 @@ document.getElementById('expenseForm').addEventListener('submit', async (e) => {
     await addExpense(rec);
     document.getElementById('expenseForm').reset();
     formPaid = ''; renderPaidPicker(document.getElementById('expensePaid'), '', v => { formPaid = v; });
-    document.getElementById('expenseDate').value = todayStr();
+    setExpenseDate(rec.date);   // 続けて入れる時に、勝手に今月へ戻さない
     document.getElementById('expenseCategory').value = '家賃';
     if (state.view === 'month' && monthOf(rec.date) !== state.selectedMonth) {
       state.selectedMonth = monthOf(rec.date);
       state.expenseFilter.page = 1;
       buildPeriodPicker();
     }
-    toast(`✓ 経費 ¥${fmt(rec.amount)} を保存`);
+    toast(`✓ 経費 ¥${fmt(rec.amount)} を${expMonthName(monthOf(rec.date))}に保存`);
   } catch (err) {
     console.error('Add expense error:', err);
     alert('経費の保存に失敗しました: ' + (err.message || ''));
@@ -4235,7 +4271,7 @@ document.getElementById('expenseExport').addEventListener('click', exportExpense
 // ============== INIT ==============
 async function init() {
   document.getElementById('incomeDate').value = todayStr();
-  document.getElementById('expenseDate').value = todayStr();
+  setExpenseDate(todayStr());
   renderCategoryFilter();
 
   const t = new Date();
